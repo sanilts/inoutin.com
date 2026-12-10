@@ -27,6 +27,13 @@ deploy/
 storage/logs/          php-error.log (not in git)
 ```
 
+## Pages
+
+- `/` holding page
+- `/plan` trip planner (preview, `noindex` until launch): tap-only chat flow, GPS or typed start point, day-out and trip tracks, trip brief
+- `/api/geo/search?q=` and `/api/geo/reverse?lat=&lon=` place lookups via OpenStreetMap Nominatim (server-side, cached, 1 request/second)
+- `/health` deploy and database check
+
 ## Workflow
 
 1. Code changes are committed and pushed to `main` on GitHub.

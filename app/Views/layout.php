@@ -11,6 +11,8 @@ $canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e($description) ?>">
 <link rel="canonical" href="<?= e($canonical) ?>">
+<?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>">
+<?php endif; ?>
 <meta name="theme-color" content="#F0306E">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
