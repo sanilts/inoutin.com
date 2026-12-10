@@ -38,7 +38,9 @@ storage/logs/          php-error.log (not in git)
 
 ## Destination data
 
-`php bin/import-destinations.php` loads every country and territory from Wikidata (CC0), then the top 60 places per country that have an English Wikivoyage guide, ranked by how many Wikipedia language editions cover them, then photo credits from Commons. Options: `--country=IN,LK`, `--limit=100`, `--countries-only`, `--credits-only`. Safe to re-run; page URLs never change once created.
+`php bin/import-destinations.php` loads every country and territory from Wikidata (CC0), then the top 60 places per country that have an English Wikivoyage guide, ranked by how many Wikipedia language editions cover them, then photo credits from Commons. Options: `--country=IN,LK`, `--limit=100`, `--countries-only`, `--credits-only`, `--fix-small`. After the main pass, territories and city-states with fewer than 5 places get a second pass that looks inside them (Hong Kong, Reunion) and lists the territory itself when it is the destination (Monaco). Safe to re-run; page URLs never change once created.
+
+`sudo -u www-data php bin/cache-photos.php` downloads every credited photo once into `storage/media/d`, top places first, so visitors never wait for Wikimedia. Photos are only shown once their author and licence are saved.
 
 ## Workflow
 

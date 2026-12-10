@@ -16,11 +16,25 @@ final class Wikidata
         'AM' => 'Asia', 'EG' => 'Africa', 'ID' => 'Asia', 'TL' => 'Asia', 'PA' => 'North America', 'TT' => 'North America',
     ];
 
+    /**
+     * Fixes for countries where the item that carries the ISO code is not the one travellers mean.
+     * NL: the code sits on "Kingdom of the Netherlands" (Q29999); Dutch places point to Q55.
+     */
+    private const COUNTRY_OVERRIDE = [
+        'NL' => ['qid' => 'Q55', 'name' => 'Netherlands', 'slug' => 'netherlands'],
+        'CN' => ['name' => 'China', 'slug' => 'china'],
+    ];
+
     public static function sparql(string $query, int $tries = 3): ?array
     {
         // offline testing only: IMPORT_FIXTURES=/dir serves countries.json / dest-Q123.json
         if ($dir = getenv('IMPORT_FIXTURES')) {
-            $file = preg_match('/wdt:P17 wd:(Q\d+)/', $query, $m) ? "{$dir}/dest-{$m[1]}.json" : "{$dir}/countries.json";
+            $file = match (true) {
+                (bool) preg_match('/VALUES \?item \{ wd:(Q\d+) \}/', $query, $m) => "{$dir}/self-{$m[1]}.json",
+                (bool) preg_match('/wdt:P131\+ wd:(Q\d+)/', $query, $m)         => "{$dir}/dest-deep-{$m[1]}.json",
+                (bool) preg_match('/wdt:P17 wd:(Q\d+)/', $query, $m)             => "{$dir}/dest-{$m[1]}.json",
+                default                                                       => "{$dir}/countries.json",
+            };
             return is_file($file) ? (json_decode((string) file_get_contents($file), true)['results']['bindings'] ?? []) : [];
         }
         for ($i = 1; $i <= $tries; $i++) {
@@ -52,23 +66,33 @@ GROUP BY ?c ?iso2 ?name ?sitelinks
 SPARQL;
     }
 
-    /** Top destinations in a country: items with an English Wikivoyage guide, ranked by Wikipedia sitelinks */
-    public static function destinationsQuery(string $countryQid, int $limit): string
+    /**
+     * Top destinations in a country: items with an English Wikivoyage guide, ranked by Wikipedia sitelinks.
+     * $scope: 'country' = places whose country is this item (the normal case)
+     *         'deep'    = also places inside it or part of it (territories and city-states whose places point to the parent country)
+     *         'self'    = the item itself (Monaco, Vatican City: the country is the destination)
+     */
+    public static function destinationsQuery(string $countryQid, int $limit, string $scope = 'country'): string
     {
         $qid = preg_replace('/[^Q0-9]/', '', $countryQid);
+        $where = match ($scope) {
+            'self'  => "VALUES ?item { wd:{$qid} }",
+            'deep'  => "{ ?item wdt:P131+ wd:{$qid} } UNION { ?item wdt:P17 wd:{$qid} } UNION { ?item wdt:P361 wd:{$qid} }",
+            default => "?item wdt:P17 wd:{$qid} .",
+        };
+        $filters = $scope === 'self' ? '' : "FILTER NOT EXISTS { ?item wdt:P31 wd:Q6256 }\n  FILTER NOT EXISTS { ?item wdt:P31 wd:Q3624078 }\n  FILTER(?item != wd:{$qid})";
         return <<<SPARQL
 SELECT ?item (SAMPLE(?label) AS ?name) (SAMPLE(?desc) AS ?description) (SAMPLE(?coord) AS ?coords)
        (SAMPLE(?image) AS ?img) (MAX(?sl) AS ?sitelinks) (SAMPLE(?voyTitle) AS ?voyage)
        (GROUP_CONCAT(DISTINCT ?typeLabel; separator="|") AS ?types) WHERE {
-  ?item wdt:P17 wd:{$qid} ; wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  {$where}
+  ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
   ?voy schema:about ?item ; schema:isPartOf <https://en.wikivoyage.org/> ; schema:name ?voyTitle .
   ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
   OPTIONAL { ?item schema:description ?desc . FILTER(LANG(?desc) = "en") }
   OPTIONAL { ?item wdt:P18 ?image }
   OPTIONAL { ?item wdt:P31 ?t . ?t rdfs:label ?typeLabel . FILTER(LANG(?typeLabel) = "en") }
-  FILTER NOT EXISTS { ?item wdt:P31 wd:Q6256 }
-  FILTER NOT EXISTS { ?item wdt:P31 wd:Q3624078 }
-  FILTER(?item != wd:{$qid})
+  {$filters}
 }
 GROUP BY ?item
 ORDER BY DESC(?sitelinks)
@@ -95,6 +119,11 @@ SPARQL;
             ] + self::point($r['coords']['value'] ?? '');
             if (!isset($out[$iso]) || $row['sitelinks'] > $out[$iso]['sitelinks']) {
                 $out[$iso] = $row;
+            }
+        }
+        foreach (self::COUNTRY_OVERRIDE as $iso => $fix) {
+            if (isset($out[$iso])) {
+                $out[$iso] = $fix + $out[$iso];
             }
         }
         return array_values($out);

@@ -25,7 +25,7 @@ final class Places
     {
         $rows = DB::run(
             'SELECT c.id, c.name, c.slug, c.iso2, c.continent, c.dest_count,
-               (SELECT d.id FROM destinations d WHERE d.country_id = c.id AND d.image_file IS NOT NULL
+               (SELECT d.id FROM destinations d WHERE d.country_id = c.id AND d.image_file IS NOT NULL AND d.image_license IS NOT NULL
                  ORDER BY d.rank_in_country LIMIT 1) AS cover_id
              FROM countries c WHERE c.dest_count > 0 ORDER BY c.name'
         )->fetchAll();
@@ -48,7 +48,7 @@ final class Places
 
     public static function destinations(int $countryId, ?string $category = null): array
     {
-        $sql = 'SELECT id, name, slug, description, category, type_label, image_file, rank_in_country FROM destinations WHERE country_id = ?';
+        $sql = 'SELECT id, name, slug, description, category, type_label, ' . self::PHOTO . ', rank_in_country FROM destinations WHERE country_id = ?';
         $args = [$countryId];
         if ($category !== null) {
             $sql .= ' AND category = ?';
@@ -69,12 +69,23 @@ final class Places
 
     public static function destination(int $countryId, string $slug): ?array
     {
-        return DB::run('SELECT * FROM destinations WHERE country_id = ? AND slug = ?', [$countryId, $slug])->fetch() ?: null;
+        return self::credited(DB::run('SELECT * FROM destinations WHERE country_id = ? AND slug = ?', [$countryId, $slug])->fetch() ?: null);
     }
 
     public static function byId(int $id): ?array
     {
-        return DB::run('SELECT d.*, c.slug AS country_slug, c.name AS country_name FROM destinations d JOIN countries c ON c.id = d.country_id WHERE d.id = ?', [$id])->fetch() ?: null;
+        return self::credited(DB::run('SELECT d.*, c.slug AS country_slug, c.name AS country_name FROM destinations d JOIN countries c ON c.id = d.country_id WHERE d.id = ?', [$id])->fetch() ?: null);
+    }
+
+    /** A photo is only shown once its author and licence are known (the credit line is a licence condition) */
+    private const PHOTO = 'IF(image_license IS NULL, NULL, image_file) AS image_file';
+
+    private static function credited(?array $d): ?array
+    {
+        if ($d && $d['image_license'] === null) {
+            $d['image_file'] = null;
+        }
+        return $d;
     }
 
     /** Destinations in the same country within $km, closest first */
@@ -85,7 +96,7 @@ final class Places
         }
         return DB::run(
             'SELECT id, name, slug, description, category, image_file, distance_km FROM (
-               SELECT id, name, slug, description, category, image_file,
+               SELECT id, name, slug, description, category, ' . self::PHOTO . ',
                  6371 * 2 * ASIN(SQRT(POWER(SIN(RADIANS(lat - ?) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS(lat)) * POWER(SIN(RADIANS(lon - ?) / 2), 2))) AS distance_km
                FROM destinations WHERE country_id = ? AND id <> ? AND lat IS NOT NULL
              ) t WHERE distance_km <= ? ORDER BY distance_km LIMIT ' . (int) $limit,
