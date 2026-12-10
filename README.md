@@ -65,3 +65,11 @@ Run as root on a fresh Ubuntu droplet, in order:
 
 - Hibiscus `#F0306E` (primary), Ink `#0E1024`, White
 - Logo: continuous-line round-trip pin, files in `public/assets/img/`
+
+## Members, reviews and admin
+
+- Members sign up at `/signup` (18+, accept terms), confirm their email, then can review any thing to do. One review per place; authors can edit or delete. Automatic checks (links, contact details, offensive words, capitals, copied text, bursts) hold a review for a person; star ratings never affect checks.
+- Admin area `/admin`: review queue (held and reported), integrations (SMTP email, AI provider, Google Routes key, company and legal details), members. Secrets are encrypted with libsodium using `storage/app.key` (or `APP_KEY` in `.env`).
+- Make an admin after signing up on the site: `php bin/make-admin.php you@example.com`
+- Daily clean-up (declined reviews after 180 days, expired links, old sign-in records): `bin/housekeeping.php`, run by cron.
+- Policy pages: `/privacy`, `/terms`, `/review-guidelines`. Bump `Users::TERMS_VERSION` when they change materially.

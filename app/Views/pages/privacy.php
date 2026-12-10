@@ -1,0 +1,63 @@
+<?php require APP_PATH . '/Views/partials/site-header.php'; require APP_PATH . '/Views/pages/_style.php';
+$contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privacy) . '</a>' : 'the contact details on this page'; ?>
+<main class="wrap"><article class="doc">
+<h1>Privacy notice</h1>
+<p class="upd">Version <?= e($version) ?></p>
+
+<h2>Who we are</h2>
+<p>inoutin.com is run by <?= e($operator) ?><?= $address !== '' ? ', ' . e(preg_replace('/\s*\n\s*/', ', ', trim($address))) : '' ?>. We decide how your personal data is used on this website (we are the "controller" or "data fiduciary"). For anything about your data, write to <?= $contact ?>. This address also reaches our grievance officer.</p>
+
+<h2>What we collect</h2>
+<table>
+<tr><th>What</th><th>When</th><th>Why</th></tr>
+<tr><td>Name you choose, email address, password (stored only as a one-way hash)</td><td>When you create an account</td><td>To run your account, confirm your email, sign you in and send account emails</td></tr>
+<tr><td>Reviews, ratings, when you visited, who you went with, helpful votes and reports</td><td>When you write or interact with reviews</td><td>To publish reviews and keep them trustworthy</td></tr>
+<tr><td>The date you accepted our terms, and the version</td><td>At sign-up</td><td>To keep a record of your agreement</td></tr>
+<tr><td>Your answers in the trip planner and, if you allow it, your device's location</td><td>When you use the planner</td><td>To suggest places. Kept in your browser for this visit; location is only used if you tap to share it</td></tr>
+<tr><td>Technical data: IP address, browser type, pages requested</td><td>Every visit (server logs)</td><td>To keep the site secure and working, and to stop abuse such as password guessing</td></tr>
+</table>
+<p>We do not ask for sensitive data and we do not buy data about you from others.</p>
+
+<h2>Our legal grounds</h2>
+<ul>
+<li><strong>Running your account and publishing your reviews:</strong> to provide the service you asked for (contract), and your consent when you sign up.</li>
+<li><strong>Security, fraud and fake-review prevention:</strong> our legitimate interest, and our legal duties to keep reviews honest.</li>
+<li><strong>Location in the planner:</strong> your consent, given by tapping to share it. You can refuse and type a place instead.</li>
+</ul>
+
+<h2>Cookies</h2>
+<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in or fill in a form. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use advertising or analytics cookies. If we add links to partner sites that set their own cookies, we will ask for your consent first.</p>
+
+<h2>Who we share it with</h2>
+<p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean) and our email delivery provider. Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>
+
+<h2>Where it is stored</h2>
+<p>Our servers may be in a different country from yours. Where the law requires, transfers are protected by safeguards such as standard contractual clauses.</p>
+
+<h2>How long we keep it</h2>
+<ul>
+<li>Account data and published reviews: until you delete them or your account.</li>
+<li>Reviews that were rejected or removed: up to 180 days after the decision, so we can handle appeals and complaints, then deleted.</li>
+<li>Sign-in attempt records: 1 day. Unused email links: deleted after they expire.</li>
+<li>Server logs: up to 30 days.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>Depending on where you live (for example under the EU and UK GDPR, India's Digital Personal Data Protection Act 2023, or California's CCPA), you can:</p>
+<ul>
+<li>see the data we hold about you and get a copy (use "Download my data" on your account page);</li>
+<li>correct it (change your name on your account page, or write to us);</li>
+<li>delete it (use "Delete my account", which removes your account and reviews straight away);</li>
+<li>withdraw consent, object to or restrict some uses;</li>
+<li>nominate someone to exercise your rights if you die or become unable to (India);</li>
+<li>complain to us, and then to your data protection authority (for example the Data Protection Board of India, the UK ICO or your EU authority).</li>
+</ul>
+<p>We will not treat you differently for using these rights. We answer requests within one month, or sooner where the law requires.</p>
+
+<h2>Children</h2>
+<p>Accounts are only for people aged 18 or over. If you believe a child has created an account, write to us and we will delete it.</p>
+
+<h2>Changes</h2>
+<p>If we change this notice in a way that matters, we will update the version above and tell members by email or on the site.</p>
+</article></main>
+<?php require APP_PATH . '/Views/partials/site-footer.php'; ?>

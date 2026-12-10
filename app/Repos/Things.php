@@ -24,7 +24,7 @@ final class Things
     public const PER_PAGE = 48;
 
     /** A photo is only shown once its author and licence are known */
-    private const COLS = 'a.id, a.name, a.slug, a.description, a.category, a.type_label, a.heritage, a.rank_in_country, a.rank_in_dest,
+    private const COLS = 'a.id, a.name, a.slug, a.description, a.category, a.type_label, a.heritage, a.rank_in_country, a.rank_in_dest, a.rating_avg, a.rating_count,
                           IF(a.image_license IS NULL, NULL, a.image_file) AS image_file';
 
     /**

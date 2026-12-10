@@ -1,0 +1,167 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Auth;
+use App\Core\DB;
+use App\Core\Session;
+use App\Core\View;
+use App\Repos\Reviews;
+use App\Services\AI;
+use App\Services\Mailer;
+use App\Services\Settings;
+
+/** /admin : review moderation, integrations (SMTP, AI, maps) and company details. Admins only. */
+final class AdminController
+{
+    private function admin(): array
+    {
+        $u = Auth::requireUser();
+        if (!Auth::isAdmin()) {
+            http_response_code(404);
+            View::render('errors/404', ['title' => 'Page not found']);
+            exit;
+        }
+        return $u;
+    }
+
+    private function page(string $view, array $data): void
+    {
+        View::render($view, $data + ['robots' => 'noindex, nofollow', 'flash' => Session::takeFlash(), 'counts' => Reviews::counts()]);
+    }
+
+    private function post(string $back): void
+    {
+        if (!Session::checkCsrf()) {
+            Session::flash('That form had expired. Please try again.', 'error');
+            redirect($back);
+        }
+    }
+
+    public function dashboard(): void
+    {
+        $this->admin();
+        $stats = DB::run("SELECT (SELECT COUNT(*) FROM users) AS members, (SELECT COUNT(*) FROM users WHERE created_at > UTC_TIMESTAMP() - INTERVAL 7 DAY) AS new_members,
+                                 (SELECT COUNT(*) FROM reviews WHERE status = 'published') AS reviews, (SELECT COUNT(*) FROM attractions) AS things,
+                                 (SELECT COUNT(*) FROM destinations) AS destinations")->fetch();
+        $setup = [];
+        foreach (['mail_host' => 'Email (SMTP)', 'ai_api_key' => 'AI', 'google_routes_key' => 'Maps and traffic', 'legal_operator' => 'Company and legal'] as $k => $label) {
+            $setup[$label] = Settings::isSet($k);
+        }
+        $this->page('admin/dashboard', ['title' => 'Admin | inoutin', 'stats' => $stats, 'setup' => $setup]);
+    }
+
+    /* ---------------------------------------------------------------- reviews */
+    public function reviews(): void
+    {
+        $this->admin();
+        $tab = in_array($_GET['tab'] ?? '', ['pending', 'reported', 'recent'], true) ? $_GET['tab'] : 'pending';
+        $this->page('admin/reviews', ['title' => 'Reviews | Admin', 'tab' => $tab, 'rows' => Reviews::queue($tab)]);
+    }
+
+    public function decide(string $id): void
+    {
+        $u = $this->admin();
+        $this->post('/admin/reviews');
+        $r = ctype_digit($id) ? Reviews::find((int) $id) : null;
+        $action = (string) ($_POST['action'] ?? '');
+        if ($r && in_array($action, ['publish', 'reject', 'remove', 'keep'], true)) {
+            if ($action === 'keep') { // reports looked at, review stays up
+                DB::run('UPDATE review_reports SET resolved_at = UTC_TIMESTAMP() WHERE review_id = ? AND resolved_at IS NULL', [$r['id']]);
+                DB::run('UPDATE reviews SET report_count = 0 WHERE id = ?', [$r['id']]);
+                Session::flash('Reports cleared. The review stays published.');
+            } else {
+                if ($action === 'reject' && $r['status'] === 'published') {
+                    $action = 'remove';
+                }
+                Reviews::decide($r, $action, (string) ($_POST['reason'] ?? ''), (string) ($_POST['note'] ?? ''), (int) $u['id']);
+                Session::flash($action === 'publish' ? 'Published.' : 'Done. The author has been emailed the reason.');
+            }
+        }
+        redirect('/admin/reviews?tab=' . rawurlencode((string) ($_POST['tab'] ?? 'pending')));
+    }
+
+    /* ---------------------------------------------------------------- integrations */
+    public function settings(): void
+    {
+        $this->admin();
+        $this->page('admin/settings', ['title' => 'Integrations | Admin']);
+    }
+
+    public function saveSettings(string $group): void
+    {
+        $this->admin();
+        $this->post('/admin/settings');
+        if (!isset(Settings::GROUPS[$group])) {
+            redirect('/admin/settings');
+        }
+        foreach (Settings::GROUPS[$group][2] as $key => [$label, $type]) {
+            $val = trim((string) ($_POST[$key] ?? ''));
+            if ($type === 'secret') {
+                if (!empty($_POST[$key . '__clear'])) {
+                    Settings::set($key, null);
+                } elseif ($val !== '') {
+                    Settings::set($key, $val);
+                }
+                continue; // blank means keep the saved secret
+            }
+            if ($type === 'email' && $val !== '' && !filter_var($val, FILTER_VALIDATE_EMAIL)) {
+                Session::flash("{$label}: that is not a valid email address, so it was not saved.", 'error');
+                continue;
+            }
+            if ($type === 'number') {
+                $val = $val === '' ? '' : (string) (int) $val;
+            }
+            if (str_starts_with($type, 'select:')) {
+                $opts = [];
+                foreach (explode('|', substr($type, 7)) as $o) {
+                    $opts[] = explode('=', $o, 2)[0];
+                }
+                if (!in_array($val, $opts, true)) {
+                    continue;
+                }
+            }
+            Settings::set($key, mb_substr($val, 0, 1000));
+        }
+        Session::flash(Settings::GROUPS[$group][0] . ' saved.');
+        redirect('/admin/settings#' . $group);
+    }
+
+    public function testMail(): void
+    {
+        $u = $this->admin();
+        $this->post('/admin/settings#mail');
+        $to = trim((string) ($_POST['to'] ?? '')) ?: $u['email'];
+        if (!Settings::isSet('mail_host')) {
+            Session::flash('No SMTP server is saved, so the test was written to storage/logs/mail.log instead of being sent.', 'error');
+            Mailer::send($to, 'inoutin test email', 'This is a test from the inoutin admin area.');
+        } elseif (Mailer::send($to, 'inoutin test email', "This is a test from the inoutin admin area.\n\nIf you can read this, email sending works.")) {
+            Session::flash("Test email sent to {$to}. Check the inbox and the spam folder.");
+        } else {
+            Session::flash('Sending failed: ' . (Mailer::$lastError ?? 'unknown error'), 'error');
+        }
+        redirect('/admin/settings#mail');
+    }
+
+    public function testAi(): void
+    {
+        $this->admin();
+        $this->post('/admin/settings#ai');
+        $r = AI::complete('You are a test. Answer in five words or fewer.', 'Say hello to the inoutin team.', 40);
+        Session::flash($r['ok'] ? 'AI is connected. It replied: ' . mb_substr(trim((string) $r['text']), 0, 120) : 'AI test failed: ' . $r['error'], $r['ok'] ? 'ok' : 'error');
+        redirect('/admin/settings#ai');
+    }
+
+    /* ---------------------------------------------------------------- members */
+    public function members(): void
+    {
+        $this->admin();
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $rows = DB::run("SELECT u.id, u.email, u.display_name, u.role, u.email_verified_at, u.created_at, u.last_login_at,
+                                (SELECT COUNT(*) FROM reviews r WHERE r.user_id = u.id) AS reviews
+                         FROM users u" . ($q !== '' ? ' WHERE u.email LIKE ? OR u.display_name LIKE ?' : '') . ' ORDER BY u.created_at DESC LIMIT 200',
+            $q !== '' ? ["%{$q}%", "%{$q}%"] : [])->fetchAll();
+        $this->page('admin/members', ['title' => 'Members | Admin', 'rows' => $rows, 'q' => $q]);
+    }
+}

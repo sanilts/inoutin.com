@@ -33,6 +33,7 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
         <?php if ($a['dest_name'] && (int) $a['rank_in_dest'] <= 30): ?><span>#<?= (int) $a['rank_in_dest'] ?> of things to do in <?= e($a['dest_name']) ?></span><?php endif; ?>
         <?php if ($osm): ?><a href="<?= e($osm) ?>" rel="noopener">View on map</a><?php endif; ?>
       </div>
+      <?php if ((int) $a['rating_count'] > 0): ?><p style="margin:14px 0 0"><a class="rating-line" href="#reviews"><?php $value = (float) $a['rating_avg']; require APP_PATH . '/Views/partials/stars.php'; ?> <?= e(number_format((float) $a['rating_avg'], 1)) ?> <small><?= (int) $a['rating_count'] ?> <?= (int) $a['rating_count'] === 1 ? 'review' : 'reviews' ?></small></a></p><?php endif; ?>
       <?php if ($a['summary']): ?>
         <p class="summary"><?= e($a['summary']) ?></p>
         <p class="src">From the <a href="<?= e(\App\Services\Wikipedia::pageUrl($a['wikipedia_title'])) ?>" rel="noopener">Wikipedia article <?= e($a['wikipedia_title']) ?></a>, CC BY-SA 4.0.</p>
@@ -43,6 +44,8 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
       </div>
     </div>
   </section>
+
+  <?php require APP_PATH . '/Views/partials/reviews.php'; ?>
 
   <?php if ($nearby): ?>
     <section class="near">

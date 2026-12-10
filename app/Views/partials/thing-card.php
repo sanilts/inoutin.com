@@ -14,6 +14,7 @@ $cat = App\Repos\Things::CATEGORIES[$t['category']] ?? '';
     <h3><?= e($t['name']) ?></h3>
     <?php if (!empty($showPlace) && !empty($t['dest_name'])): ?><p><?= e($t['dest_name']) ?></p>
     <?php elseif (!empty($t['description'])): ?><p><?= e(ucfirst($t['description'])) ?></p><?php endif; ?>
+    <?php if ((int) ($t['rating_count'] ?? 0) > 0): ?><span class="rating-line"><?php $value = (float) $t['rating_avg']; require APP_PATH . '/Views/partials/stars.php'; ?> <small><?= (int) $t['rating_count'] ?></small></span><?php endif; ?>
     <?php if ($cat): ?><span class="tag"><?= e($cat) ?></span><?php endif; ?>
   </div>
 </a>

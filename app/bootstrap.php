@@ -65,6 +65,23 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Redirect and stop. Only same-site paths are allowed. */
+function redirect(string $path, int $code = 303): never
+{
+    if (!str_starts_with($path, '/') || str_starts_with($path, '//')) {
+        $path = '/';
+    }
+    header('Location: ' . $path, true, $code);
+    exit;
+}
+
+/** A same-site "next" path from the query string, or $default */
+function safe_next(?string $next, string $default = '/'): string
+{
+    $next = (string) $next;
+    return (str_starts_with($next, '/') && !str_starts_with($next, '//') && !str_contains($next, "\\")) ? $next : $default;
+}
+
 function slugify(string $text): string
 {
     $t = $text;

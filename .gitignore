@@ -8,3 +8,5 @@ Thumbs.db
 storage/media/
 storage/*.lock
 storage/import/
+storage/sessions/
+storage/app.key

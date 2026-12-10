@@ -36,6 +36,26 @@ final class Http
         return [$code, (string) $body];
     }
 
+    /** POST a JSON body. @return array{0:int,1:string} [status, body] */
+    public static function postJson(string $url, array $payload, array $headers = [], int $timeout = 30): array
+    {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT        => $timeout,
+            CURLOPT_USERAGENT      => self::UA,
+            CURLOPT_HTTPHEADER     => array_merge(['Content-Type: application/json', 'Accept: application/json'], $headers),
+        ]);
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $err  = curl_error($ch);
+        curl_close($ch);
+        return $body === false ? [0, $err] : [$code, (string) $body];
+    }
+
     public static function json(string $url, array $headers = [], int $timeout = 20): ?array
     {
         [$code, $body] = self::get($url, array_merge(['Accept: application/json'], $headers), $timeout);

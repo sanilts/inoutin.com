@@ -5,7 +5,9 @@ namespace App\Controllers;
 
 use App\Core\DB;
 use App\Core\View;
+use App\Core\Auth;
 use App\Repos\Places;
+use App\Repos\Reviews;
 use App\Repos\Things;
 use App\Services\Commons;
 use App\Services\Wikipedia;
@@ -52,6 +54,9 @@ final class ThingsController
             }
         }
         $where = $a['dest_name'] ? "{$a['dest_name']}, {$c['name']}" : $c['name'];
+        $sort = isset(Reviews::SORTS[$_GET['sort'] ?? '']) ? (string) $_GET['sort'] : 'newest';
+        $rpage = max(1, (int) ($_GET['rpage'] ?? 1));
+        [$reviews, $rtotal] = Reviews::forSubject('attraction', (int) $a['id'], $sort, $rpage, Auth::id());
         View::render('things/show', [
             'title'       => "{$a['name']}, {$where} | inoutin",
             'description' => ($a['description'] ? ucfirst($a['description']) . '. ' : '') . "Photos, map and nearby things to do in {$where}.",
@@ -59,6 +64,12 @@ final class ThingsController
             'country'     => $c,
             'thing'       => $a,
             'nearby'      => Things::nearby($a),
+            'reviews'     => $reviews,
+            'rtotal'      => $rtotal,
+            'rpage'       => $rpage,
+            'sort'        => $sort,
+            'dist'        => Reviews::distribution('attraction', (int) $a['id']),
+            'mine'        => Auth::id() ? Reviews::mine((int) Auth::id(), 'attraction', (int) $a['id']) : null,
         ]);
     }
 

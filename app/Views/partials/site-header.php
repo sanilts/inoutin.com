@@ -63,14 +63,34 @@
 .pager{display:flex;gap:8px;justify-content:center;margin-top:28px}
 .pager a,.pager span{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}
 .pager span{background:var(--ink);color:#fff;border-color:var(--ink)}
-@media (max-width:560px){.near h2{font-size:22px}.site-head nav a{padding:9px 10px;font-size:14px}.site-head img{height:26px}.cards{grid-template-columns:repeat(2,1fr);gap:12px}.card h3{font-size:15.5px}.card p{display:none}}
+[id]{scroll-margin-top:84px}
+a.rating-line{text-decoration:none}
+.site-head .me{display:inline-flex;align-items:center;gap:8px}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--hibiscus-soft);color:var(--hibiscus-dark);font-weight:800;font-size:14px}
+.flash{margin:18px 0 0;padding:14px 18px;border-radius:14px;background:#E3F6EF;color:#0B5A43;font-weight:600}
+.flash.error{background:#FFE8E8;color:#9B1C1C}
+.stars{display:inline-flex;gap:2px;color:var(--hibiscus);vertical-align:-2px}
+.stars svg{width:16px;height:16px}
+.rating-line{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.rating-line small{color:var(--muted);font-weight:600}
+@media (max-width:560px){.hide-sm{display:none!important}.near h2{font-size:22px}.site-head nav a{padding:9px 10px;font-size:14px}.site-head img{height:26px}.cards{grid-template-columns:repeat(2,1fr);gap:12px}.card h3{font-size:15.5px}.card p{display:none}}
 </style>
 <header class="site-head">
   <div class="wrap">
     <a href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"></a>
     <nav aria-label="Main">
+      <?php $me = \App\Core\Auth::user(); ?>
       <a href="/destinations"<?= preg_match('~^/(destinations|things-to-do)~', (string) ($_SERVER['REQUEST_URI'] ?? '')) ? ' aria-current="page"' : '' ?>>Destinations</a>
+      <?php if ($me): ?>
+        <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin" class="hide-sm"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/admin') ? ' aria-current="page"' : '' ?>>Admin</a><?php endif; ?>
+        <a href="/account" class="me" title="Your account"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/account') ? ' aria-current="page"' : '' ?>><span class="av"><?= e(mb_strtoupper(mb_substr($me['display_name'], 0, 1))) ?></span><span class="hide-sm"><?= e(mb_substr($me['display_name'], 0, 14)) ?></span></a>
+      <?php else: ?>
+        <a href="/signin?next=<?= e(rawurlencode((string) ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">Sign in</a>
+      <?php endif; ?>
       <a href="/plan" class="cta">Plan a trip</a>
     </nav>
   </div>
 </header>
+<?php $flash = $flash ?? \App\Core\Session::takeFlash(); if ($flash): ?>
+<div class="wrap"><p class="flash <?= e($flash[0]) ?>" role="status"><?= e($flash[1]) ?></p></div>
+<?php endif; ?>

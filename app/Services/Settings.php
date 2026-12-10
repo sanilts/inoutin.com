@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\DB;
+
+/**
+ * Integration and site settings, edited by admins at /admin/settings and stored in app_settings.
+ * Passwords and API keys are encrypted (libsodium) with a key kept outside the database:
+ * APP_KEY in .env if set, otherwise storage/app.key (created on first use).
+ * A value saved in the admin area wins over the same name in .env.
+ */
+final class Settings
+{
+    /** Group => [title, intro, fields]. Field: key => [label, type, help, default] */
+    public const GROUPS = [
+        'mail' => ['Email (SMTP)', 'Used for sign-up confirmations, password resets and review decisions. Any SMTP provider works: Postmark, Brevo, Amazon SES, Microsoft 365, Zoho.', [
+            'mail_host'      => ['SMTP server', 'text', 'For example smtp.postmarkapp.com. Leave empty to write emails to storage/logs/mail.log instead of sending.', ''],
+            'mail_port'      => ['Port', 'number', '587 (STARTTLS) or 465 (SSL).', '587'],
+            'mail_user'      => ['Username', 'text', '', ''],
+            'mail_pass'      => ['Password', 'secret', 'Stored encrypted. Leave blank to keep the saved one.', ''],
+            'mail_from'      => ['From address', 'email', 'Must be a sender your provider has verified, for example noreply@inoutin.com.', 'noreply@inoutin.com'],
+            'mail_from_name' => ['From name', 'text', '', 'inoutin'],
+        ]],
+        'ai' => ['AI', 'The language model behind the trip planner. Pick a provider and paste an API key from its console.', [
+            'ai_provider' => ['Provider', 'select:anthropic=Anthropic Claude|openai=OpenAI|gemini=Google Gemini', '', 'anthropic'],
+            'ai_api_key'  => ['API key', 'secret', 'Stored encrypted. Leave blank to keep the saved one.', ''],
+            'ai_model'    => ['Model', 'text', 'For example claude-haiku-5-5 or claude-sonnet-5-5 (Anthropic), or the model name from your OpenAI or Gemini console.', 'claude-haiku-5-5'],
+        ]],
+        'maps' => ['Maps and traffic', 'Travel times that account for traffic by time of day and day of week.', [
+            'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console, with the Routes API enabled. Stored encrypted.', ''],
+        ]],
+        'company' => ['Company and legal', 'Shown in the privacy notice, terms and review guidelines. Have a lawyer check those pages before launch.', [
+            'legal_operator'   => ['Company that runs inoutin', 'text', 'The registered name, for example a Pvt Ltd.', ''],
+            'legal_address'    => ['Registered address', 'textarea', '', ''],
+            'legal_email'      => ['General contact email', 'email', '', ''],
+            'privacy_email'    => ['Privacy and grievance email', 'email', 'Published as the contact for privacy requests and complaints (GDPR, UK GDPR, India DPDP, CCPA).', ''],
+            'legal_law'        => ['Governing law', 'text', 'For example: the laws of India, with courts in Bengaluru.', ''],
+        ]],
+    ];
+
+    private static ?array $cache = null;
+
+    public static function get(string $key, ?string $default = null): ?string
+    {
+        if (self::$cache === null) {
+            self::$cache = [];
+            try {
+                foreach (DB::run('SELECT setting_key, setting_value FROM app_settings')->fetchAll() as $r) {
+                    self::$cache[$r['setting_key']] = $r['setting_value'];
+                }
+            } catch (\Throwable $e) {
+                error_log('settings: ' . $e->getMessage());
+            }
+        }
+        $v = self::$cache[$key] ?? null;
+        if ($v !== null && $v !== '') {
+            return str_starts_with($v, 'enc:') ? self::decrypt($v) : $v;
+        }
+        $fromEnv = env(strtoupper($key));
+        if ($fromEnv !== null && $fromEnv !== '') {
+            return $fromEnv;
+        }
+        return $default ?? self::field($key)[3] ?? null;
+    }
+
+    public static function isSet(string $key): bool
+    {
+        return (string) self::get($key, '') !== '';
+    }
+
+    public static function set(string $key, ?string $value): void
+    {
+        $field = self::field($key);
+        if ($value !== null && $value !== '' && ($field[1] ?? '') === 'secret') {
+            $value = self::encrypt($value);
+        }
+        DB::run('INSERT INTO app_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)', [$key, $value]);
+        self::$cache = null;
+    }
+
+    public static function field(string $key): ?array
+    {
+        foreach (self::GROUPS as [, , $fields]) {
+            if (isset($fields[$key])) {
+                return $fields[$key];
+            }
+        }
+        return null;
+    }
+
+    private static function key(): string
+    {
+        $k = (string) env('APP_KEY', '');
+        if ($k !== '') {
+            return sodium_crypto_generichash($k, '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+        }
+        $file = STORAGE_PATH . '/app.key';
+        if (!is_file($file)) {
+            $old = umask(0027);
+            file_put_contents($file, base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), LOCK_EX);
+            umask($old);
+            if (function_exists('posix_getuid') && posix_getuid() === 0) {
+                @chown($file, fileowner(STORAGE_PATH)); // created by a root CLI run: hand it to the web user
+                @chgrp($file, filegroup(STORAGE_PATH));
+            }
+        }
+        return base64_decode(trim((string) file_get_contents($file)));
+    }
+
+    private static function encrypt(string $plain): string
+    {
+        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        return 'enc:' . base64_encode($nonce . sodium_crypto_secretbox($plain, $nonce, self::key()));
+    }
+
+    private static function decrypt(string $stored): ?string
+    {
+        $raw = base64_decode(substr($stored, 4), true);
+        if ($raw === false || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
+            return null;
+        }
+        $plain = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), self::key());
+        return $plain === false ? null : $plain;
+    }
+}
