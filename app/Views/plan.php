@@ -74,4 +74,5 @@ body{background:#FFF7F9}
   <section class="dock" id="dock" aria-label="Your answer"></section>
 </div>
 <noscript><p class="wrap" style="padding:20px">The trip planner needs JavaScript turned on.</p></noscript>
-<script src="<?= e(asset('assets/js/planner.js')) ?>" defer></script>
+<?php if (!empty($prefill)): ?><script type="application/json" id="plan-prefill"><?= json_encode($prefill, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+<?php endif; ?><script src="<?= e(asset('assets/js/planner.js')) ?>" defer></script>

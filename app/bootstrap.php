@@ -65,6 +65,18 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function slugify(string $text): string
+{
+    $t = $text;
+    if (function_exists('transliterator_transliterate')) {
+        $t = (string) transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $t);
+    } else {
+        $t = strtolower((string) @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $t));
+    }
+    $t = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($t)), '-');
+    return $t !== '' ? substr($t, 0, 120) : 'place';
+}
+
 function asset(string $path): string
 {
     $file = BASE_PATH . '/public/' . ltrim($path, '/');

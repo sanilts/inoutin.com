@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+/** Small cURL wrapper for server-side calls to open-data APIs */
+final class Http
+{
+    public const UA = 'inoutin.com trip planner (+https://inoutin.com; travel data import)';
+
+    /** @return array{0:int,1:string} [status, body] */
+    public static function get(string $url, array $headers = [], int $timeout = 20, bool $follow = true): array
+    {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => $follow,
+            CURLOPT_MAXREDIRS      => 4,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT        => $timeout,
+            CURLOPT_USERAGENT      => self::UA,
+            CURLOPT_HTTPHEADER     => $headers,
+            CURLOPT_ENCODING       => '',
+        ]);
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $err  = curl_error($ch);
+        curl_close($ch);
+        if ($body === false) {
+            return [0, $err];
+        }
+        return [$code, (string) $body];
+    }
+
+    public static function json(string $url, array $headers = [], int $timeout = 20): ?array
+    {
+        [$code, $body] = self::get($url, array_merge(['Accept: application/json'], $headers), $timeout);
+        if ($code !== 200) {
+            return null;
+        }
+        $data = json_decode($body, true);
+        return is_array($data) ? $data : null;
+    }
+}

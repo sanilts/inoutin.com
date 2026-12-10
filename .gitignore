@@ -5,3 +5,5 @@ storage/logs/*
 .DS_Store
 Thumbs.db
 *.swp
+storage/media/
+storage/*.lock

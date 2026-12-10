@@ -13,6 +13,11 @@
   try { const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && Array.isArray(saved.history)) S = saved; } catch (e) { /* storage unavailable */ }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
+  /* a destination handed over from a destination page (/plan?to=ID) */
+  let PREFILL = null;
+  try { const n = document.getElementById('plan-prefill'); if (n) PREFILL = JSON.parse(n.textContent); } catch (e) { /* ignore */ }
+  if (PREFILL && S.prefillId !== PREFILL.id) { S = { history: [], state: {}, prefillId: PREFILL.id }; save(); }
+
   /* ---------------- helpers ---------------- */
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
@@ -58,7 +63,7 @@
 
   const STEPS = {
     start: {
-      ask: () => ["Hi! I'll help you plan a trip that fits your time, budget and mood.", 'First, where are you starting from?'],
+      ask: () => [PREFILL ? `Hi! Let's plan your trip to ${PREFILL.label}.` : "Hi! I'll help you plan a trip that fits your time, budget and mood.", 'First, where are you starting from?'],
       type: 'location',
       next: () => 'mode'
     },
@@ -114,10 +119,11 @@
       ask: () => ['Do you already have a place in mind?'],
       type: 'choice', key: 'destMode',
       options: () => [
-        { v: 'known', label: 'Yes, I know where' },
+        ...(PREFILL ? [{ v: 'prefill', label: `Yes, ${PREFILL.label}`, sub: PREFILL.detail, values: { destMode: 'known', dest: PREFILL } }] : []),
+        { v: 'known', label: PREFILL ? 'Somewhere else' : 'Yes, I know where' },
         { v: 'surprise', label: 'Surprise me', sub: 'Suggest places that fit' }
       ],
-      next: (s) => (s.destMode === 'known' ? 'destSearch' : 'dates')
+      next: (s) => (s.destMode === 'known' && !s.dest ? 'destSearch' : 'dates')
     },
     destSearch: {
       ask: () => ['Lovely. Where to?'],
@@ -268,6 +274,7 @@
         type: 'button', class: 'chip', style: { '--i': i },
         onclick: () => {
           if (o.v === '__pick') return pickDateDock(id, step.key);
+          if (o.values) return answer(id, o.values, o.label);
           answer(id, { [step.key]: o.v }, o.sub && step.key === 'date' ? `${o.label} (${o.sub})` : o.label);
         }
       }, o.label, o.sub ? el('small', {}, o.sub) : null));
@@ -433,7 +440,7 @@
   }
 
   function restart() {
-    S = { history: [], state: {} };
+    S = { history: [], state: {}, prefillId: PREFILL ? PREFILL.id : undefined };
     save();
     chat.innerHTML = '';
     ask('start', true);

@@ -32,7 +32,13 @@ storage/logs/          php-error.log (not in git)
 - `/` holding page
 - `/plan` trip planner (preview, `noindex` until launch): tap-only chat flow, GPS or typed start point, day-out and trip tracks, trip brief
 - `/api/geo/search?q=` and `/api/geo/reverse?lat=&lon=` place lookups via OpenStreetMap Nominatim (server-side, cached, 1 request/second)
+- `/destinations` all countries by continent, `/destinations/{country}` top destinations with type filters, `/destinations/{country}/{place}` detail with photo credit and Wikivoyage extract (all `noindex` until launch)
+- `/media/d/{id}` destination photo, fetched once from Wikimedia Commons, resized and cached in `storage/media/`
 - `/health` deploy and database check
+
+## Destination data
+
+`php bin/import-destinations.php` loads every country and territory from Wikidata (CC0), then the top 60 places per country that have an English Wikivoyage guide, ranked by how many Wikipedia language editions cover them, then photo credits from Commons. Options: `--country=IN,LK`, `--limit=100`, `--countries-only`, `--credits-only`. Safe to re-run; page URLs never change once created.
 
 ## Workflow
 

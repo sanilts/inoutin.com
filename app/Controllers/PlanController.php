@@ -11,7 +11,16 @@ final class PlanController
     public function index(): void
     {
         header('X-Robots-Tag: noindex');
+        $prefill = null;
+        if (isset($_GET['to']) && ctype_digit((string) $_GET['to'])) {
+            $d = \App\Repos\Places::byId((int) $_GET['to']);
+            if ($d) {
+                $prefill = ['id' => (int) $d['id'], 'label' => $d['name'], 'detail' => $d['country_name'],
+                    'lat' => $d['lat'] !== null ? (float) $d['lat'] : null, 'lon' => $d['lon'] !== null ? (float) $d['lon'] : null, 'source' => 'destination'];
+            }
+        }
         View::render('plan', [
+            'prefill'     => $prefill,
             'title'       => 'Plan a trip | inoutin',
             'description' => 'Tell inoutin where you are, how much time you have and what you enjoy, and get a plan that fits.',
             'robots'      => 'noindex',

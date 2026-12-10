@@ -1,0 +1,98 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Services;
+
+/**
+ * Wikimedia Commons photos: licence and author lookup (for the credit line) and a local
+ * thumbnail cache, so visitors' browsers load photos from inoutin.com, not from a third party.
+ */
+final class Commons
+{
+    private const API = 'https://commons.wikimedia.org/w/api.php';
+    public const THUMB_WIDTH = 720;
+
+    /**
+     * @param string[] $files Commons file names (without "File:")
+     * @return array<string, array{author:?string, license:?string, license_url:?string}>
+     */
+    public static function credits(array $files): array
+    {
+        $out = [];
+        foreach (array_chunk(array_values(array_unique($files)), 50) as $chunk) {
+            $titles = implode('|', array_map(static fn($f) => 'File:' . $f, $chunk));
+            $fixture = getenv('IMPORT_FIXTURES') ? getenv('IMPORT_FIXTURES') . '/commons.json' : null;
+            $data = $fixture ? json_decode((string) @file_get_contents($fixture), true) : Http::json(self::API . '?' . http_build_query([
+                'action' => 'query', 'format' => 'json', 'formatversion' => 2,
+                'prop' => 'imageinfo', 'iiprop' => 'extmetadata',
+                'iiextmetadatafilter' => 'Artist|LicenseShortName|LicenseUrl',
+                'titles' => $titles,
+            ]));
+            foreach ($data['query']['pages'] ?? [] as $page) {
+                $name = preg_replace('/^File:/', '', (string) ($page['title'] ?? ''));
+                $meta = $page['imageinfo'][0]['extmetadata'] ?? [];
+                $out[$name] = [
+                    'author'      => self::clean($meta['Artist']['value'] ?? null, 255),
+                    'license'     => self::clean($meta['LicenseShortName']['value'] ?? null, 80),
+                    'license_url' => self::clean($meta['LicenseUrl']['value'] ?? null, 255),
+                ];
+            }
+            if (!$fixture) {
+                usleep(300000);
+            }
+        }
+        return $out;
+    }
+
+    /** Commons file page (for the credit link) */
+    public static function pageUrl(string $file): string
+    {
+        return 'https://commons.wikimedia.org/wiki/File:' . rawurlencode(str_replace(' ', '_', $file));
+    }
+
+    /** Path of the cached JPEG for a destination photo, fetching and resizing it on first use */
+    public static function cachedThumb(int $id, string $file): ?string
+    {
+        $dir = STORAGE_PATH . '/media/d';
+        $path = "{$dir}/{$id}.jpg";
+        if (is_file($path) && filesize($path) > 0) {
+            return $path;
+        }
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return null;
+        }
+        $url = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode(str_replace(' ', '_', $file)) . '?width=960';
+        [$code, $bytes] = Http::get($url, ['Accept: image/*'], 25);
+        if ($code !== 200 || $bytes === '') {
+            error_log("commons thumb {$id} failed: HTTP {$code}");
+            return null;
+        }
+        $img = @imagecreatefromstring($bytes);
+        if ($img === false) {
+            return null;
+        }
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $nw = min(self::THUMB_WIDTH, $w);
+        $nh = (int) round($h * $nw / max(1, $w));
+        $dst = imagecreatetruecolor($nw, $nh);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+        imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        imageinterlace($dst, true);
+        $tmp = $path . '.tmp';
+        imagejpeg($dst, $tmp, 78);
+        imagedestroy($img);
+        imagedestroy($dst);
+        rename($tmp, $path);
+        return $path;
+    }
+
+    private static function clean(?string $html, int $max): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+        $t = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        return $t === '' ? null : mb_substr($t, 0, $max);
+    }
+}
