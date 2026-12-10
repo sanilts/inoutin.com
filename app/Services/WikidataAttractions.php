@@ -4,66 +4,85 @@ declare(strict_types=1);
 namespace App\Services;
 
 /**
- * Things to do from Wikidata (CC0): items of well-known visitor types, plus every
- * UNESCO World Heritage Site, ranked by how many Wikipedia language editions cover them.
- * Used only by the CLI importer.
+ * Things to do from Wikidata (CC0). One small query per visitor type, worldwide (a few
+ * thousand rows each), instead of one heavy query per country, which times out for big
+ * countries. The importer then sorts results into countries and destinations itself.
  */
 final class WikidataAttractions
 {
-    /** Browsing category => Wikidata "instance of" classes. Matched by ID, so labels in other languages do not matter. */
+    /** Category (in priority order) => Wikidata class => label. An item in several classes takes the first category. */
     public const TYPES = [
-        'family'    => ['Q43501', 'Q2281788', 'Q194195', 'Q2416723', 'Q740326'],          // zoo, public aquarium, amusement park, theme park, water park
-        'beaches'   => ['Q40080'],                                                          // beach
-        'museums'   => ['Q33506', 'Q207694', 'Q16735822', 'Q1970365', 'Q588140', 'Q3329412', 'Q756102', 'Q2668072', 'Q1007870'],
-                       // museum, art museum, history museum, natural history museum, science museum, archaeological museum, open-air museum, national museum, art gallery
-        'religious' => ['Q16970', 'Q2977', 'Q163687', 'Q32815', 'Q44539', 'Q842402', 'Q5393308', 'Q845945', 'Q44613', 'Q160742', 'Q34627', 'Q180987', 'Q199451', 'Q697295'],
-                       // church building, cathedral, basilica, mosque, temple, Hindu temple, Buddhist temple, Shinto shrine, monastery, abbey, synagogue, stupa, pagoda, shrine
-        'markets'   => ['Q37654', 'Q132510'],                                               // market, marketplace
-        'venues'    => ['Q24354', 'Q153562', 'Q1060829', 'Q483110'],                        // theatre, opera house, concert hall, stadium
-        'historic'  => ['Q23413', 'Q16560', 'Q57821', 'Q1785071', 'Q839954', 'Q109607', 'Q15661340', 'Q16748868', 'Q381885', 'Q162875', 'Q12516', 'Q1081138', 'Q17715832', 'Q676050'],
-                       // castle, palace, fortification, fort, archaeological site, ruins, ancient city, city walls, tomb, mausoleum, pyramid, historic site, castle ruin, old town
-        'nature'    => ['Q46169', 'Q179049', 'Q34038', 'Q23397', 'Q35509', 'Q150784', 'Q177380', 'Q35666', 'Q22698', 'Q22746', 'Q1107656', 'Q167346'],
-                       // national park, nature reserve, waterfall, lake, cave, canyon, hot spring, glacier, park, urban park, garden, botanical garden
-        'landmarks' => ['Q570116', 'Q4989906', 'Q5003624', 'Q179700', 'Q12518', 'Q1440300', 'Q12280', 'Q11303', 'Q174782', 'Q39715'],
-                       // tourist attraction, monument, memorial, statue, tower, observation tower, bridge, skyscraper, town square, lighthouse
+        'family'    => ['Q43501' => 'zoo', 'Q2281788' => 'aquarium', 'Q194195' => 'amusement park', 'Q2416723' => 'theme park', 'Q740326' => 'water park'],
+        'beaches'   => ['Q40080' => 'beach'],
+        'museums'   => ['Q33506' => 'museum', 'Q207694' => 'art museum', 'Q16735822' => 'history museum', 'Q1970365' => 'natural history museum',
+                        'Q588140' => 'science museum', 'Q3329412' => 'archaeological museum', 'Q756102' => 'open-air museum',
+                        'Q2668072' => 'national museum', 'Q1007870' => 'art gallery'],
+        'religious' => ['Q16970' => 'church', 'Q2977' => 'cathedral', 'Q163687' => 'basilica', 'Q32815' => 'mosque', 'Q44539' => 'temple',
+                        'Q842402' => 'Hindu temple', 'Q5393308' => 'Buddhist temple', 'Q845945' => 'Shinto shrine', 'Q44613' => 'monastery',
+                        'Q160742' => 'abbey', 'Q34627' => 'synagogue', 'Q180987' => 'stupa', 'Q199451' => 'pagoda', 'Q697295' => 'shrine'],
+        'markets'   => ['Q37654' => 'market', 'Q132510' => 'marketplace'],
+        'venues'    => ['Q24354' => 'theatre', 'Q153562' => 'opera house', 'Q1060829' => 'concert hall', 'Q483110' => 'stadium'],
+        'historic'  => ['Q23413' => 'castle', 'Q16560' => 'palace', 'Q57821' => 'fortification', 'Q1785071' => 'fort', 'Q839954' => 'archaeological site',
+                        'Q109607' => 'ruins', 'Q15661340' => 'ancient city', 'Q16748868' => 'city walls', 'Q381885' => 'tomb', 'Q162875' => 'mausoleum',
+                        'Q12516' => 'pyramid', 'Q1081138' => 'historic site', 'Q17715832' => 'castle ruin', 'Q676050' => 'old town'],
+        'nature'    => ['Q46169' => 'national park', 'Q179049' => 'nature reserve', 'Q34038' => 'waterfall', 'Q23397' => 'lake', 'Q35509' => 'cave',
+                        'Q150784' => 'canyon', 'Q177380' => 'hot spring', 'Q35666' => 'glacier', 'Q22698' => 'park', 'Q22746' => 'urban park',
+                        'Q1107656' => 'garden', 'Q167346' => 'botanical garden'],
+        'landmarks' => ['Q570116' => 'tourist attraction', 'Q4989906' => 'monument', 'Q5003624' => 'memorial', 'Q179700' => 'statue', 'Q12518' => 'tower',
+                        'Q1440300' => 'observation tower', 'Q12280' => 'bridge', 'Q11303' => 'skyscraper', 'Q174782' => 'town square', 'Q39715' => 'lighthouse'],
     ];
 
-    private const WORLD_HERITAGE = 'Q9259';
+    /** Very common classes need more Wikipedia coverage to count (keeps village churches and small lakes out) */
+    private const MIN_SITELINKS = [
+        'Q16970' => 10, 'Q23397' => 12, 'Q22698' => 7, 'Q22746' => 7, 'Q483110' => 10, 'Q12518' => 7, 'Q12280' => 7, 'Q174782' => 7,
+        'Q11303' => 8, 'Q1107656' => 6, 'Q5003624' => 7, 'Q179700' => 7, 'Q4989906' => 6, 'Q1081138' => 5, 'Q44613' => 5,
+        'Q32815' => 5, 'Q24354' => 5, 'Q37654' => 5, 'Q132510' => 5, 'Q33506' => 4, 'Q839954' => 4, 'Q23413' => 4, 'Q179049' => 5,
+    ];
 
-    public static function query(string $countryQid, int $limit, ?string $onlyCategory = null): string
+    public const HERITAGE = 'WHS';
+
+    /** @return array<int, array{0:string,1:string,2:string,3:int}> [class or WHS, category, label, min sitelinks] in priority order */
+    public static function plan(): array
     {
-        $qid = preg_replace('/[^Q0-9]/', '', $countryQid);
-        $types = $onlyCategory ? self::TYPES[$onlyCategory] : array_merge(...array_values(self::TYPES));
-        $values = implode(' ', array_map(static fn($q) => 'wd:' . $q, $types));
-        $whs = $onlyCategory ? '' : 'UNION { ?item wdt:P1435 wd:' . self::WORLD_HERITAGE . ' . }';
-        $whsQ = self::WORLD_HERITAGE;
+        $out = [];
+        foreach (self::TYPES as $cat => $classes) {
+            foreach ($classes as $q => $label) {
+                $out[] = [$q, $cat, $label, self::MIN_SITELINKS[$q] ?? 3];
+            }
+        }
+        $out[] = [self::HERITAGE, '', 'UNESCO World Heritage Site', 1];
+        return $out;
+    }
+
+    public static function query(string $type, int $minSitelinks): string
+    {
+        $whs = $type === self::HERITAGE;
+        $match = $whs ? '?item wdt:P1435 wd:Q9259 .' : '?item wdt:P31 wd:' . preg_replace('/[^Q0-9]/', '', $type) . ' .';
+        $typesSel = $whs ? '(GROUP_CONCAT(DISTINCT CONCAT(STRAFTER(STR(?t), "/entity/"), "~", COALESCE(?tl, "")); separator="|") AS ?types)' : '';
+        $typesPart = $whs ? 'OPTIONAL { ?item wdt:P31 ?t . OPTIONAL { ?t rdfs:label ?tl . FILTER(LANG(?tl) = "en") } }' : '';
+        $min = max(1, $minSitelinks);
         return <<<SPARQL
-#inoutin attractions
-SELECT ?item (SAMPLE(?label) AS ?name) (SAMPLE(?desc) AS ?description) (SAMPLE(?coord) AS ?coords)
-       (SAMPLE(?image) AS ?img) (MAX(?sl) AS ?sitelinks) (SAMPLE(?wpTitle) AS ?wp) (SAMPLE(?site) AS ?website)
-       (GROUP_CONCAT(DISTINCT CONCAT(STRAFTER(STR(?t), "/entity/"), "~", COALESCE(?tl, "")); separator="|") AS ?types)
-       (MAX(?w) AS ?whs) WHERE {
-  {
-    SELECT ?item (MAX(?s) AS ?sl) WHERE {
-      { VALUES ?type { {$values} } ?item wdt:P31 ?type . } {$whs}
-      ?item wdt:P17 wd:{$qid} ; wikibase:sitelinks ?s .
-      FILTER(?s >= 3)
-      FILTER NOT EXISTS { ?item wdt:P576 ?gone }
-    } GROUP BY ?item ORDER BY DESC(?sl) LIMIT {$limit}
-  }
-  ?item wdt:P625 ?coord ; rdfs:label ?label . FILTER(LANG(?label) = "en")
+#inoutin attractions type={$type} min={$min}
+SELECT ?item (SAMPLE(?cty) AS ?country) (SAMPLE(?label) AS ?name) (SAMPLE(?desc) AS ?description) (SAMPLE(?coord) AS ?coords)
+       (SAMPLE(?image) AS ?img) (MAX(?sl) AS ?sitelinks) (SAMPLE(?wpTitle) AS ?wp) (SAMPLE(?site) AS ?website) {$typesSel} WHERE {
+  {$match}
+  ?item wikibase:sitelinks ?sl .
+  FILTER(?sl >= {$min})
+  ?item wdt:P17 ?cty ; wdt:P625 ?coord .
+  FILTER NOT EXISTS { ?item wdt:P576 ?gone }
+  ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
   OPTIONAL { ?item schema:description ?desc . FILTER(LANG(?desc) = "en") }
   OPTIONAL { ?item wdt:P18 ?image }
   OPTIONAL { ?item wdt:P856 ?site }
   OPTIONAL { ?wpa schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wpTitle }
-  OPTIONAL { ?item wdt:P31 ?t . OPTIONAL { ?t rdfs:label ?tl . FILTER(LANG(?tl) = "en") } }
-  BIND(IF(EXISTS { ?item wdt:P1435 wd:{$whsQ} }, 1, 0) AS ?w)
+  {$typesPart}
 }
 GROUP BY ?item
 SPARQL;
     }
 
-    public static function parse(array $rows): array
+    /** @return array<string, array> qid => item */
+    public static function parse(array $rows, string $category, string $typeLabel): array
     {
         $out = [];
         foreach ($rows as $r) {
@@ -72,42 +91,59 @@ SPARQL;
             if ($qid === '' || $name === '' || preg_match('/^Q\d+$/', $name)) {
                 continue;
             }
-            $typeIds = [];
-            $labels = [];
-            foreach (array_filter(explode('|', (string) ($r['types']['value'] ?? ''))) as $pair) {
-                [$tid, $tl] = array_pad(explode('~', $pair, 2), 2, '');
-                $typeIds[] = $tid;
-                if ($tl !== '' && !preg_match('/^Q\d+$/', $tl)) {
-                    $labels[] = $tl;
+            $labels = $category !== '' ? [$typeLabel] : [];
+            $cat = $category;
+            if ($category === '') { // World Heritage list: category from the item's own classes
+                $ids = [];
+                foreach (array_filter(explode('|', (string) ($r['types']['value'] ?? ''))) as $pair) {
+                    [$tid, $tl] = array_pad(explode('~', $pair, 2), 2, '');
+                    $ids[] = $tid;
+                    if ($tl !== '' && !preg_match('/^Q\d+$/', $tl)) {
+                        $labels[] = $tl;
+                    }
                 }
+                $cat = self::category($ids, $labels);
             }
             $img = (string) ($r['img']['value'] ?? '');
             $site = (string) ($r['website']['value'] ?? '');
             $out[$qid] = [
                 'qid'         => $qid,
+                'country_qid' => Wikidata::qid($r['country']['value'] ?? ''),
                 'name'        => mb_substr($name, 0, 190),
                 'description' => isset($r['description']['value']) ? mb_substr($r['description']['value'], 0, 255) : null,
                 'sitelinks'   => (int) ($r['sitelinks']['value'] ?? 0),
                 'wikipedia'   => isset($r['wp']['value']) ? mb_substr($r['wp']['value'], 0, 255) : null,
                 'website'     => preg_match('~^https?://~i', $site) && strlen($site) <= 255 ? $site : null,
                 'image_file'  => $img !== '' ? rawurldecode(basename(parse_url($img, PHP_URL_PATH) ?: '')) : null,
-                'type_label'  => $labels ? mb_substr(implode(', ', array_slice(array_unique($labels), 0, 2)), 0, 190) : null,
-                'category'    => self::category($typeIds, $labels),
-                'heritage'    => (int) ($r['whs']['value'] ?? 0) === 1 ? 1 : 0,
+                'labels'      => $labels,
+                'category'    => $cat,
+                'heritage'    => $category === '' ? 1 : 0,
             ] + Wikidata::point($r['coords']['value'] ?? '');
         }
-        return array_values($out);
+        return $out;
     }
 
-    /** First matching category in TYPES order (zoo before park, museum before palace, and so on) */
+    /** Merge a later (lower priority) result into what we have: first category wins, labels and heritage add up */
+    public static function merge(array &$all, array $items): void
+    {
+        foreach ($items as $q => $it) {
+            if (!isset($all[$q])) {
+                $all[$q] = $it;
+                continue;
+            }
+            $all[$q]['labels'] = array_values(array_unique(array_merge($all[$q]['labels'], $it['labels'])));
+            $all[$q]['heritage'] = max($all[$q]['heritage'], $it['heritage']);
+        }
+    }
+
+    /** Category from class IDs (used for World Heritage items that matched no listed class) */
     public static function category(array $typeIds, array $labels): string
     {
         foreach (self::TYPES as $cat => $ids) {
-            if (array_intersect($typeIds, $ids)) {
+            if (array_intersect($typeIds, array_keys($ids))) {
                 return $cat;
             }
         }
-        // only on the World Heritage list: guess from the type names
         $t = strtolower(implode(' ', $labels));
         foreach (['nature' => ['park', 'forest', 'reserve', 'mountain', 'lake', 'island', 'reef', 'river', 'desert', 'cave'],
                   'religious' => ['church', 'temple', 'monastery', 'mosque', 'cathedral', 'shrine']] as $cat => $words) {

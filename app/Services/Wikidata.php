@@ -30,7 +30,7 @@ final class Wikidata
         // offline testing only: IMPORT_FIXTURES=/dir serves countries.json / dest-Q123.json
         if ($dir = getenv('IMPORT_FIXTURES')) {
             $file = match (true) {
-                (bool) preg_match('/^#inoutin attractions.*?wdt:P17 wd:(Q\d+)/s', $query, $m) => "{$dir}/attr-{$m[1]}.json",
+                (bool) preg_match('/^#inoutin attractions type=(\w+) min=(\d+)/', $query, $m) => "{$dir}/attr-type-{$m[1]}.json",
                 (bool) preg_match('/VALUES \?item \{ wd:(Q\d+) \}/', $query, $m) => "{$dir}/self-{$m[1]}.json",
                 (bool) preg_match('/wdt:P131\+ wd:(Q\d+)/', $query, $m)         => "{$dir}/dest-deep-{$m[1]}.json",
                 (bool) preg_match('/wdt:P17 wd:(Q\d+)/', $query, $m)             => "{$dir}/dest-{$m[1]}.json",
@@ -39,12 +39,13 @@ final class Wikidata
             return is_file($file) ? (json_decode((string) file_get_contents($file), true)['results']['bindings'] ?? []) : [];
         }
         for ($i = 1; $i <= $tries; $i++) {
-            [$code, $body] = Http::get(self::ENDPOINT . '?format=json&query=' . rawurlencode($query), ['Accept: application/sparql-results+json'], 70);
+            [$code, $body] = Http::get(self::ENDPOINT, ['Accept: application/sparql-results+json'], 75, true, ['query' => $query]);
             if ($code === 200) {
                 $data = json_decode($body, true);
                 return $data['results']['bindings'] ?? null;
             }
-            fwrite(STDERR, "  wikidata HTTP {$code}, retry {$i}/{$tries}\n");
+            $why = preg_match('/(\w+(?:Exception|Error)[^\n]{0,90})/', $body, $em) ? ' ' . $em[1] : '';
+            fwrite(STDERR, "  wikidata HTTP {$code}{$why}, retry {$i}/{$tries}\n");
             sleep($code === 429 ? 30 : 5 * $i);
         }
         return null;

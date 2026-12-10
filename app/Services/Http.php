@@ -9,9 +9,13 @@ final class Http
     public const UA = 'inoutin.com trip planner (+https://inoutin.com; travel data import)';
 
     /** @return array{0:int,1:string} [status, body] */
-    public static function get(string $url, array $headers = [], int $timeout = 20, bool $follow = true): array
+    public static function get(string $url, array $headers = [], int $timeout = 20, bool $follow = true, ?array $post = null): array
     {
         $ch = curl_init($url);
+        if ($post !== null) {
+            // long SPARQL queries go as a form POST (URL length limits)
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
+        }
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => $follow,

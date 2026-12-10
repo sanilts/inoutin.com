@@ -7,3 +7,4 @@ Thumbs.db
 *.swp
 storage/media/
 storage/*.lock
+storage/import/
