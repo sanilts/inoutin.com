@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * inoutin.com bootstrap: paths, .env, error handling, autoloader.
+ * Plain PHP 8.1+, no Composer.
+ */
+
+define('BASE_PATH', dirname(__DIR__));
+define('APP_PATH', BASE_PATH . '/app');
+define('STORAGE_PATH', BASE_PATH . '/storage');
+
+/* ---------- .env loader (KEY=VALUE, # comments, optional quotes) ---------- */
+(function (): void {
+    $file = BASE_PATH . '/.env';
+    if (!is_readable($file)) {
+        return;
+    }
+    foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || !str_contains($line, '=')) {
+            continue;
+        }
+        [$key, $value] = array_map('trim', explode('=', $line, 2));
+        if (strlen($value) >= 2 && ($value[0] === '"' || $value[0] === "'") && $value[-1] === $value[0]) {
+            $value = substr($value, 1, -1);
+        }
+        if (getenv($key) === false) {
+            putenv("$key=$value");
+            $_ENV[$key] = $value;
+        }
+    }
+})();
+
+function env(string $key, ?string $default = null): ?string
+{
+    $value = $_ENV[$key] ?? getenv($key);
+    return ($value === false || $value === null) ? $default : (string) $value;
+}
+
+/* ---------- errors ---------- */
+date_default_timezone_set('UTC');
+$debug = env('APP_DEBUG', 'false') === 'true';
+error_reporting(E_ALL);
+ini_set('display_errors', $debug ? '1' : '0');
+ini_set('log_errors', '1');
+if (is_dir(STORAGE_PATH . '/logs') && is_writable(STORAGE_PATH . '/logs')) {
+    ini_set('error_log', STORAGE_PATH . '/logs/php-error.log');
+}
+
+/* ---------- autoloader: App\Foo\Bar -> app/Foo/Bar.php ---------- */
+spl_autoload_register(static function (string $class): void {
+    if (!str_starts_with($class, 'App\\')) {
+        return;
+    }
+    $file = APP_PATH . '/' . str_replace('\\', '/', substr($class, 4)) . '.php';
+    if (is_file($file)) {
+        require $file;
+    }
+});
+
+/* ---------- small helpers ---------- */
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function asset(string $path): string
+{
+    $file = BASE_PATH . '/public/' . ltrim($path, '/');
+    $version = is_file($file) ? substr((string) filemtime($file), -6) : '1';
+    return '/' . ltrim($path, '/') . '?v=' . $version;
+}

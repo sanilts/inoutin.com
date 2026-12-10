@@ -1,0 +1,50 @@
+# inoutin.com
+
+AI trip planner for day outings and longer holidays. Listings, affiliate links and partner APIs only: no payments are taken on this site.
+
+## Stack
+
+- PHP 8.1+ (plain PHP, no Composer, no framework), MySQL 8, nginx + PHP-FPM on Ubuntu (DigitalOcean)
+- Self-hosted fonts (Plus Jakarta Sans, SIL OFL), no third-party requests on page load
+
+## Layout
+
+```
+app/
+  bootstrap.php        paths, .env loader, error handling, autoloader, e()/asset() helpers
+  routes.php           all routes
+  Core/                Router, View, DB (PDO)
+  Controllers/
+  Views/               layout.php + page views, errors/
+public/                web root (index.php front controller, assets, favicons)
+database/migrations/   NNNN_name.sql, applied once each, in order
+bin/
+  migrate.php          php bin/migrate.php [--status]
+  deploy.sh            installed on the server as `inoutin-deploy`
+deploy/
+  nginx/               site template
+  setup/               01..05 one-time server setup scripts
+storage/logs/          php-error.log (not in git)
+```
+
+## Workflow
+
+1. Code changes are committed and pushed to `main` on GitHub.
+2. On the server run `inoutin-deploy`: pulls `main`, lints every PHP file (rolls back on a syntax error), runs new migrations, reloads PHP-FPM.
+3. Check `https://inoutin.com/health`: returns the deployed revision and database status.
+
+## Server setup (once)
+
+Run as root on a fresh Ubuntu droplet, in order:
+
+1. `deploy/setup/01-packages.sh`: nginx, MySQL, PHP-FPM, certbot, swap, firewall
+2. `deploy/setup/02-deploy-key.sh`: read-only GitHub deploy key (add the printed key on GitHub)
+3. Clone: `git clone git@github-inoutin:sanilts/inoutin.com.git /var/www/inoutin.com`
+4. `deploy/setup/03-app.sh`: database, user, `.env`, first migration
+5. `deploy/setup/04-nginx-ssl.sh`: nginx site and Let's Encrypt SSL
+6. `deploy/setup/05-deploy-command.sh`: installs `inoutin-deploy`
+
+## Brand
+
+- Hibiscus `#F0306E` (primary), Ink `#0E1024`, White
+- Logo: continuous-line round-trip pin, files in `public/assets/img/`
