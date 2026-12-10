@@ -9,7 +9,7 @@ declare(strict_types=1);
  *   php bin/import-attractions.php --country=IN,LK  save only these countries (still downloads all types)
  *   php bin/import-attractions.php --limit=400      keep more per country (default 250)
  *   php bin/import-attractions.php --refresh        download again even if today's download is saved
- *   php bin/import-attractions.php --assign-only    only re-file saved attractions under destinations
+ *   php bin/import-attractions.php --assign-only    only re-file saved attractions under destinations (uses saved area data)
  *   php bin/import-attractions.php --credits-only   only fill missing photo credits
  *
  * Each type's download is saved in storage/import for 24 hours, so a stopped run picks up where it left off.
@@ -40,11 +40,12 @@ foreach (DB::run('SELECT id, qid, iso2, name FROM countries')->fetchAll() as $c)
     $countries[(int) $c['id']] = $c;
     $byQid[$c['qid']] = (int) $c['id'];
 }
-$destQids = [];
+$destQids = [];    // destination qid => [id, country id, lat, lon, is region]
 $grid = [];        // "lat|lon" 1 degree cells => destinations
 foreach (DB::run('SELECT id, qid, country_id, lat, lon, category FROM destinations WHERE lat IS NOT NULL')->fetchAll() as $d) {
-    $destQids[$d['qid']] = true;
-    $grid[(int) floor((float) $d['lat']) . '|' . (int) floor((float) $d['lon'])][] = [(int) $d['id'], (int) $d['country_id'], (float) $d['lat'], (float) $d['lon'], $d['category'] === 'regions'];
+    $row = [(int) $d['id'], (int) $d['country_id'], (float) $d['lat'], (float) $d['lon'], $d['category'] === 'regions'];
+    $destQids[$d['qid']] = $row;
+    $grid[(int) floor((float) $d['lat']) . '|' . (int) floor((float) $d['lon'])][] = $row;
 }
 
 function km(float $lat1, float $lon1, float $lat2, float $lon2): float
@@ -97,11 +98,120 @@ function nearest(array $grid, float $lat, float $lon, ?int $countryId): array
     return [$pick[0], $pick[1], round($pick[2], 1)];
 }
 
+/**
+ * Which administrative areas (district, state...) each attraction is in, from Wikidata.
+ * Saved in storage/import/admin.json; only missing ones are asked for.
+ * @return array<string, string[]> attraction qid => area qids
+ */
+function admin_areas(array $qids, bool $refresh, callable $log): array
+{
+    $file = STORAGE_PATH . '/import/admin.json';
+    @mkdir(dirname($file), 0775, true);
+    $known = (!$refresh && is_file($file)) ? (json_decode((string) file_get_contents($file), true) ?: []) : [];
+    $missing = array_values(array_filter($qids, static fn($q) => !isset($known[$q])));
+    if ($missing) {
+        $batches = array_chunk($missing, 250);
+        $log('Asking Wikidata which district and state ' . count($missing) . ' things to do are in (' . count($batches) . ' small queries)...');
+        foreach ($batches as $i => $batch) {
+            $rows = Wikidata::sparql(Wikidata::adminQuery($batch), 3);
+            if ($rows === null) {
+                continue; // filed by distance this time, asked again on the next run
+            }
+            foreach ($batch as $q) {
+                $known[$q] = [];
+            }
+            foreach ($rows as $r) {
+                $item = Wikidata::qid($r['item']['value'] ?? '');
+                $anc = Wikidata::qid($r['anc']['value'] ?? '');
+                if ($item !== '' && $anc !== '') {
+                    $known[$item][] = $anc;
+                }
+            }
+            if (($i + 1) % 20 === 0) {
+                $log(sprintf('  %d of %d done', $i + 1, count($batches)));
+                file_put_contents($file, json_encode($known));
+            }
+            if (!getenv('IMPORT_FIXTURES')) {
+                usleep(800000);
+            }
+        }
+        file_put_contents($file, json_encode($known));
+    }
+    return $known;
+}
+
+/**
+ * File one attraction under a destination in its own country. Returns [destination id or null, km or null].
+ * 1. a town, park, island or beach destination it is inside (from Wikidata's areas): "In Mumbai"
+ * 2. the nearest town, park, island or beach within 35 km: "7 km from Delhi"
+ * 3. a state or region destination it is inside: "In Assam"
+ * 4. the nearest town, park, island or beach within 80 km
+ * otherwise none (listed on the country page only). Regions are never picked by distance alone.
+ */
+function file_under(array $grid, array $destQids, float $lat, float $lon, int $countryId, array $areas): array
+{
+    $insidePlace = $insideRegion = [null, INF];
+    foreach ($areas as $q) {
+        if (!isset($destQids[$q]) || $destQids[$q][1] !== $countryId) {
+            continue;
+        }
+        [$id, , $dlat, $dlon, $isRegion] = $destQids[$q];
+        $k = km($lat, $lon, $dlat, $dlon);
+        if ($isRegion && $k < $insideRegion[1]) {
+            $insideRegion = [$id, $k];
+        } elseif (!$isRegion && $k < $insidePlace[1]) {
+            $insidePlace = [$id, $k];
+        }
+    }
+    if ($insidePlace[0]) {
+        return [$insidePlace[0], null];
+    }
+    $near = [null, INF];
+    $la = (int) floor($lat);
+    $lo = (int) floor($lon);
+    for ($i = $la - 1; $i <= $la + 1; $i++) {
+        for ($j = $lo - 2; $j <= $lo + 2; $j++) {
+            foreach ($grid[$i . '|' . (($j + 540) % 360 - 180)] ?? [] as [$id, $cid, $dlat, $dlon, $isRegion]) {
+                if ($cid !== $countryId || $isRegion) {
+                    continue;
+                }
+                $k = km($lat, $lon, $dlat, $dlon);
+                if ($k < $near[1]) {
+                    $near = [$id, $k];
+                }
+            }
+        }
+    }
+    if ($near[1] <= 35) {
+        return [$near[0], round($near[1], 1)];
+    }
+    if ($insideRegion[0]) {
+        return [$insideRegion[0], null];
+    }
+    if ($near[1] <= 80) {
+        return [$near[0], round($near[1], 1)];
+    }
+    return [null, null];
+}
+
+/** Re-file every saved attraction using Wikidata's areas, then rank and count */
+function refile(array $grid, array $destQids, bool $refresh, callable $log): void
+{
+    $rows = DB::run('SELECT id, qid, country_id, lat, lon FROM attractions WHERE lat IS NOT NULL')->fetchAll();
+    $areas = admin_areas(array_column($rows, 'qid'), $refresh, $log);
+    foreach ($rows as $a) {
+        [$destId, $dist] = file_under($grid, $destQids, (float) $a['lat'], (float) $a['lon'], (int) $a['country_id'], $areas[$a['qid']] ?? []);
+        DB::run('UPDATE attractions SET destination_id = ?, distance_km = ? WHERE id = ?', [$destId, $dist, $a['id']]);
+    }
+    rerank_and_count();
+    $log('Things to do filed under ' . (int) DB::run('SELECT COUNT(DISTINCT destination_id) FROM attractions')->fetchColumn() . ' destinations.');
+}
+
 function rerank_and_count(): void
 {
     DB::run('UPDATE attractions a JOIN (
-               SELECT id, ROW_NUMBER() OVER (PARTITION BY country_id ORDER BY sitelinks * (2 + heritage) DESC, id) AS rc,
-                      ROW_NUMBER() OVER (PARTITION BY destination_id ORDER BY sitelinks * (2 + heritage) DESC, id) AS rd
+               SELECT id, ROW_NUMBER() OVER (PARTITION BY country_id ORDER BY sitelinks * (5 + heritage) DESC, id) AS rc,
+                      ROW_NUMBER() OVER (PARTITION BY destination_id ORDER BY sitelinks * (5 + heritage) DESC, id) AS rd
                FROM attractions
              ) r ON r.id = a.id SET a.rank_in_country = r.rc, a.rank_in_dest = r.rd');
     DB::run('UPDATE countries c SET attr_count = (SELECT COUNT(*) FROM attractions a WHERE a.country_id = c.id)');
@@ -153,7 +263,7 @@ if (!isset($opt['assign-only']) && !isset($opt['credits-only'])) {
         }
         $a['destination_id'] = $destId;
         $a['distance_km'] = $dist;
-        $a['score'] = $a['sitelinks'] * (2 + $a['heritage']);
+        $a['score'] = $a['sitelinks'] * (5 + $a['heritage']); // World Heritage counts 20% extra
         $perCountry[$cid][] = $a;
     }
     unset($all);
@@ -202,18 +312,13 @@ if (!isset($opt['assign-only']) && !isset($opt['credits-only'])) {
             $total++;
         }
     }
-    rerank_and_count();
     $log("{$total} things to do saved across " . count($perCountry) . ' countries.');
+    refile($grid, $destQids, isset($opt['refresh']), $log);
 }
 
 /* ------------------------------------------------------------ re-file only */
 if (isset($opt['assign-only'])) {
-    foreach (DB::run('SELECT id, country_id, lat, lon FROM attractions WHERE lat IS NOT NULL')->fetchAll() as $a) {
-        [$destId, $cid, $dist] = nearest($grid, (float) $a['lat'], (float) $a['lon'], (int) $a['country_id']);
-        DB::run('UPDATE attractions SET destination_id = ?, distance_km = ? WHERE id = ?', [$destId, $dist, $a['id']]);
-    }
-    rerank_and_count();
-    $log('Things to do re-filed under destinations.');
+    refile($grid, $destQids, isset($opt['refresh']), $log);
 }
 
 /* ------------------------------------------------------------ photo credits */

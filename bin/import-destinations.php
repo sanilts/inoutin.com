@@ -10,6 +10,7 @@ declare(strict_types=1);
  *   php bin/import-destinations.php --limit=100        more per country
  *   php bin/import-destinations.php --countries-only   just the country list
  *   php bin/import-destinations.php --credits-only     just fill missing photo credits
+ *   php bin/import-destinations.php --cleanup          only remove non-places (languages and so on) already saved
  *   php bin/import-destinations.php --fix-small        only the extra pass for territories and city-states
  *                                                      with fewer than 5 places (runs by itself after a full import)
  *
@@ -25,7 +26,7 @@ use App\Core\DB;
 use App\Services\Commons;
 use App\Services\Wikidata;
 
-$opt = getopt('', ['country:', 'limit:', 'countries-only', 'credits-only', 'fix-small']);
+$opt = getopt('', ['country:', 'limit:', 'countries-only', 'credits-only', 'fix-small', 'cleanup']);
 $limit = max(5, min(300, (int) ($opt['limit'] ?? 60)));
 $only = isset($opt['country']) ? array_filter(array_map('strtoupper', array_map('trim', explode(',', (string) $opt['country'])))) : [];
 $t0 = microtime(true);
@@ -85,6 +86,30 @@ function rerank_and_count(): void
                SELECT id, ROW_NUMBER() OVER (PARTITION BY country_id ORDER BY sitelinks DESC, id) AS rn FROM destinations
              ) r ON r.id = d.id SET d.rank_in_country = r.rn');
     DB::run('UPDATE countries c SET dest_count = (SELECT COUNT(*) FROM destinations d WHERE d.country_id = c.id)');
+}
+
+/** Remove saved rows that are not places to visit (language phrasebooks, cuisines...). Returns how many. */
+function cleanup_destinations(): int
+{
+    $gone = 0;
+    foreach (DB::run('SELECT id, wikivoyage_title, type_label FROM destinations')->fetchAll() as $d) {
+        if (Wikidata::isNotPlace((string) $d['wikivoyage_title'], (string) $d['type_label'])) {
+            DB::run('DELETE FROM destinations WHERE id = ?', [$d['id']]);
+            @unlink(STORAGE_PATH . '/media/d/' . $d['id'] . '.jpg');
+            $gone++;
+        }
+    }
+    return $gone;
+}
+
+$removed = cleanup_destinations();
+if ($removed > 0) {
+    rerank_and_count();
+    $log("Removed {$removed} entries that are not places to visit (languages, cuisines and similar).");
+}
+if (isset($opt['cleanup'])) {
+    $log('Done.');
+    exit(0);
 }
 
 /* ------------------------------------------------------------ countries */

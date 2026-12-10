@@ -20,6 +20,16 @@ final class Wikidata
      * Fixes for countries where the item that carries the ISO code is not the one travellers mean.
      * NL: the code sits on "Kingdom of the Netherlands" (Q29999); Dutch places point to Q55.
      */
+    /**
+     * Things that have a Wikivoyage page and a map position but are not places to visit:
+     * languages (Wikivoyage phrasebooks), scripts, cuisines, religions, peoples, festivals.
+     */
+    public const NOT_PLACES = ['Q34770', 'Q1288568', 'Q33742', 'Q25295', 'Q436240', 'Q45762', 'Q8192', 'Q1778821', 'Q9174', 'Q41710', 'Q132241', 'Q17376908'];
+
+    /** The same, as stored type labels (for cleaning rows imported before the filter existed) */
+    public const NOT_PLACE_LABELS = ['language', 'modern language', 'natural language', 'language family', 'ancient language', 'dead language',
+        'extinct language', 'writing system', 'cuisine', 'religion', 'ethnic group', 'festival', 'languoid', 'dialect', 'macrolanguage'];
+
     private const COUNTRY_OVERRIDE = [
         'NL' => ['qid' => 'Q55', 'name' => 'Netherlands', 'slug' => 'netherlands'],
         'CN' => ['name' => 'China', 'slug' => 'china'],
@@ -30,6 +40,7 @@ final class Wikidata
         // offline testing only: IMPORT_FIXTURES=/dir serves countries.json / dest-Q123.json
         if ($dir = getenv('IMPORT_FIXTURES')) {
             $file = match (true) {
+                str_starts_with($query, '#inoutin admin')                                 => "{$dir}/admin.json",
                 (bool) preg_match('/^#inoutin attractions type=(\w+) min=(\d+)/', $query, $m) => "{$dir}/attr-type-{$m[1]}.json",
                 (bool) preg_match('/VALUES \?item \{ wd:(Q\d+) \}/', $query, $m) => "{$dir}/self-{$m[1]}.json",
                 (bool) preg_match('/wdt:P131\+ wd:(Q\d+)/', $query, $m)         => "{$dir}/dest-deep-{$m[1]}.json",
@@ -82,7 +93,11 @@ SPARQL;
             'deep'  => "{ ?item wdt:P131+ wd:{$qid} } UNION { ?item wdt:P17 wd:{$qid} } UNION { ?item wdt:P361 wd:{$qid} }",
             default => "?item wdt:P17 wd:{$qid} .",
         };
-        $filters = $scope === 'self' ? '' : "FILTER NOT EXISTS { ?item wdt:P31 wd:Q6256 }\n  FILTER NOT EXISTS { ?item wdt:P31 wd:Q3624078 }\n  FILTER(?item != wd:{$qid})";
+        $notPlaces = implode(' ', array_map(static fn($q) => 'wd:' . $q, self::NOT_PLACES));
+        $filters = "FILTER(!CONTAINS(LCASE(?voyTitle), \"phrasebook\"))\n  FILTER NOT EXISTS { ?item wdt:P31 ?np . VALUES ?np { {$notPlaces} } }";
+        if ($scope !== 'self') {
+            $filters .= "\n  FILTER NOT EXISTS { ?item wdt:P31 wd:Q6256 }\n  FILTER NOT EXISTS { ?item wdt:P31 wd:Q3624078 }\n  FILTER(?item != wd:{$qid})";
+        }
         return <<<SPARQL
 SELECT ?item (SAMPLE(?label) AS ?name) (SAMPLE(?desc) AS ?description) (SAMPLE(?coord) AS ?coords)
        (SAMPLE(?image) AS ?img) (MAX(?sl) AS ?sitelinks) (SAMPLE(?voyTitle) AS ?voyage)
@@ -100,6 +115,13 @@ GROUP BY ?item
 ORDER BY DESC(?sitelinks)
 LIMIT {$limit}
 SPARQL;
+    }
+
+    /** Every administrative area each item sits in (district, state...), for filing attractions under the right place */
+    public static function adminQuery(array $qids): string
+    {
+        $values = implode(' ', array_map(static fn($q) => 'wd:' . preg_replace('/[^Q0-9]/', '', $q), $qids));
+        return "#inoutin admin\nSELECT ?item ?anc WHERE { VALUES ?item { {$values} } ?item wdt:P131+ ?anc . }";
     }
 
     /** @return array<int, array> one row per ISO code (most notable item wins) */
@@ -148,7 +170,18 @@ SPARQL;
                 'category'    => self::category($types),
             ] + self::point($r['coords']['value'] ?? '');
         }
-        return array_values(array_filter($out, static fn($d) => $d['qid'] !== '' && $d['name'] !== '' && !preg_match('/^Q\d+$/', $d['name'])));
+        return array_values(array_filter($out, static fn($d) => $d['qid'] !== '' && $d['name'] !== '' && !preg_match('/^Q\d+$/', $d['name'])
+            && !self::isNotPlace((string) $d['voyage'], (string) $d['type_label'])));
+    }
+
+    /** Phrasebook guide, or typed as a language, script, cuisine and so on */
+    public static function isNotPlace(string $voyageTitle, string $typeLabel): bool
+    {
+        if (stripos($voyageTitle, 'phrasebook') !== false) {
+            return true;
+        }
+        $labels = array_map('trim', explode(',', strtolower($typeLabel)));
+        return (bool) array_intersect($labels, self::NOT_PLACE_LABELS);
     }
 
     /** Pick one browsing category from the item's "instance of" labels, by priority */
