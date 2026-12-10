@@ -4,28 +4,6 @@ $d = $place;
 $cat = \App\Repos\Places::CATEGORIES[$d['category']] ?? '';
 $osm = $d['lat'] !== null ? sprintf('https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=11/%1$s/%2$s', $d['lat'], $d['lon']) : null;
 ?>
-<style>
-.dhead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:8px}
-.dphoto{border-radius:24px;overflow:hidden;background:var(--hibiscus-soft);aspect-ratio:4/3}
-.dphoto img{width:100%;height:100%;object-fit:cover}
-.dphoto.noimg{background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat}
-.credit{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
-.credit a{color:var(--muted)}
-.dinfo h1{margin:0;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.035em;line-height:1.05}
-.dinfo .sub{margin:8px 0 0;color:var(--muted);font-size:17px}
-.dinfo .summary{margin:20px 0 0;font-size:17px;line-height:1.65}
-.dinfo .src{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
-.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
-.facts span,.facts a{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:#F4F4F8;color:var(--ink);text-decoration:none}
-.facts a:hover{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:16px;font-weight:800;text-decoration:none;font-size:16px}
-.btn.primary{background:var(--hibiscus);color:#fff}.btn.primary:hover{background:var(--hibiscus-dark);color:#fff}
-.btn.ghost{border:2px solid var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
-.near{margin-top:56px}
-.near h2{margin:0 0 16px;font-size:26px;letter-spacing:-.02em}
-@media (max-width:820px){.dhead{grid-template-columns:1fr;gap:22px}}
-</style>
 <main class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/destinations">Destinations</a><span>/</span><a href="/destinations/<?= e($country['slug']) ?>"><?= e($country['name']) ?></a></nav>
   <section class="dhead">
@@ -57,6 +35,17 @@ $osm = $d['lat'] !== null ? sprintf('https://www.openstreetmap.org/?mlat=%1$s&ml
       </div>
     </div>
   </section>
+
+  <?php if ($things): $place = $d; ?>
+    <section class="near">
+      <div class="sechead"><h2>Top things to do in <?= e($place['name']) ?></h2>
+        <a href="/destinations/<?= e($country['slug']) ?>/<?= e($place['slug']) ?>/things-to-do">See all <?= (int) $place['attr_count'] ?></a></div>
+      <div class="cards">
+        <?php $countrySlug = $country['slug']; $showRank = true; $showPlace = false;
+        foreach ($things as $i => $t) { $t['rank'] = $i + 1; require APP_PATH . '/Views/partials/thing-card.php'; } ?>
+      </div>
+    </section>
+  <?php endif; ?>
 
   <?php if ($nearby): ?>
     <section class="near">

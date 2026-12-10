@@ -50,10 +50,10 @@ final class Commons
         return 'https://commons.wikimedia.org/wiki/File:' . rawurlencode(str_replace(' ', '_', $file));
     }
 
-    /** Path of the cached JPEG for a destination photo, fetching and resizing it on first use */
-    public static function cachedThumb(int $id, string $file): ?string
+    /** Path of the cached JPEG for a photo ($kind 'd' destination, 'a' attraction), fetching and resizing it on first use */
+    public static function cachedThumb(int $id, string $file, string $kind = 'd'): ?string
     {
-        $dir = STORAGE_PATH . '/media/d';
+        $dir = STORAGE_PATH . '/media/' . ($kind === 'a' ? 'a' : 'd');
         $path = "{$dir}/{$id}.jpg";
         if (is_file($path) && filesize($path) > 0) {
             return $path;
@@ -64,7 +64,7 @@ final class Commons
         $url = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode(str_replace(' ', '_', $file)) . '?width=960';
         [$code, $bytes] = Http::get($url, ['Accept: image/*'], 25);
         if ($code !== 200 || $bytes === '') {
-            error_log("commons thumb {$id} failed: HTTP {$code}");
+            error_log("commons thumb {$kind}{$id} failed: HTTP {$code}");
             return null;
         }
         $img = @imagecreatefromstring($bytes);

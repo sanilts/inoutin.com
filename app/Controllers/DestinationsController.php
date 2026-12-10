@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\DB;
 use App\Core\View;
 use App\Repos\Places;
+use App\Repos\Things;
 use App\Services\Commons;
 use App\Services\Wikivoyage;
 
@@ -41,6 +42,7 @@ final class DestinationsController
             'type'        => $type,
             'counts'      => Places::categoryCounts((int) $c['id']),
             'places'      => Places::destinations((int) $c['id'], $type),
+            'things'      => $type === null ? Things::list('country', (int) $c['id'], null, 1, 8)[0] : [],
         ]);
     }
 
@@ -54,8 +56,11 @@ final class DestinationsController
             return;
         }
         if ($d['summary_fetched_at'] === null && $d['wikivoyage_title']) {
-            $d['summary'] = Wikivoyage::summary($d['wikivoyage_title']);
-            DB::run('UPDATE destinations SET summary = ?, summary_fetched_at = UTC_TIMESTAMP() WHERE id = ?', [$d['summary'], $d['id']]);
+            $text = Wikivoyage::summary($d['wikivoyage_title']);
+            if ($text !== false) {
+                $d['summary'] = $text;
+                DB::run('UPDATE destinations SET summary = ?, summary_fetched_at = UTC_TIMESTAMP() WHERE id = ?', [$text, $d['id']]);
+            }
         }
         View::render('destinations/show', [
             'title'       => "{$d['name']}, {$c['name']} | inoutin",
@@ -64,6 +69,7 @@ final class DestinationsController
             'country'     => $c,
             'place'       => $d,
             'nearby'      => Places::nearby($d),
+            'things'      => Things::list('destination', (int) $d['id'], null, 1, 8)[0],
         ]);
     }
 

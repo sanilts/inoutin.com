@@ -23,14 +23,53 @@
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
 .card h3{margin:0;font-size:18px;letter-spacing:-.01em}
 .card p{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
-.tag{align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;color:var(--hibiscus-dark);background:var(--hibiscus-soft);padding:3px 9px;border-radius:99px}
-@media (max-width:560px){.site-head nav a{padding:9px 10px;font-size:14px}.site-head img{height:26px}.cards{grid-template-columns:repeat(2,1fr);gap:12px}.card h3{font-size:15.5px}.card p{display:none}}
+.tag{align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;color:var(--hibiscus-dark);background:var(--hibiscus-soft);padding:3px 9px;border-radius:8px;line-height:1.35}
+.dhead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:8px}
+.dphoto{border-radius:24px;overflow:hidden;background:var(--hibiscus-soft);aspect-ratio:4/3}
+.dphoto img{width:100%;height:100%;object-fit:cover}
+.dphoto.noimg{background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat}
+.credit{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+.credit a{color:var(--muted)}
+.dinfo h1{margin:0;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.035em;line-height:1.05}
+.dinfo .sub{margin:8px 0 0;color:var(--muted);font-size:17px}
+.dinfo .summary{margin:20px 0 0;font-size:17px;line-height:1.65}
+.dinfo .src{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.facts span,.facts a{font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:#F4F4F8;color:var(--ink);text-decoration:none}
+.facts a:hover{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:16px;font-weight:800;text-decoration:none;font-size:16px}
+.btn.primary{background:var(--hibiscus);color:#fff}.btn.primary:hover{background:var(--hibiscus-dark);color:#fff}
+.btn.ghost{border:2px solid var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
+.near{margin-top:56px}
+.near h2{margin:0 0 16px;font-size:26px;letter-spacing:-.02em}
+.near .more{display:inline-block;margin-top:16px;font-weight:800;color:var(--hibiscus-dark)}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;margin:0 0 16px}
+.sechead h2{margin:0}
+.sechead a{font-weight:800;color:var(--hibiscus-dark);text-decoration:none}
+@media (max-width:820px){.dhead{grid-template-columns:1fr;gap:22px}}
+.chead{padding:6px 0 20px}
+.chead h1{margin:0;font-size:clamp(32px,4.6vw,50px);letter-spacing:-.035em;line-height:1.08}
+.chead p{margin:10px 0 0;color:var(--muted);font-size:17px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}
+.filters a{padding:9px 15px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.filters a small{color:var(--muted);font-weight:600}
+.filters a:hover{border-color:var(--hibiscus)}
+.filters a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters a[aria-current] small{color:#C9CBD6}
+@media (max-width:560px){.filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:0 20px 4px;scrollbar-width:none}.filters a{flex:none}}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#0B6B4F;background:#E3F6EF;padding:3px 9px;border-radius:99px}
+.ph .badge{position:absolute;bottom:10px;left:10px}
+.pager{display:flex;gap:8px;justify-content:center;margin-top:28px}
+.pager a,.pager span{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}
+.pager span{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:560px){.near h2{font-size:22px}.site-head nav a{padding:9px 10px;font-size:14px}.site-head img{height:26px}.cards{grid-template-columns:repeat(2,1fr);gap:12px}.card h3{font-size:15.5px}.card p{display:none}}
 </style>
 <header class="site-head">
   <div class="wrap">
     <a href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"></a>
     <nav aria-label="Main">
-      <a href="/destinations"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/destinations') ? ' aria-current="page"' : '' ?>>Destinations</a>
+      <a href="/destinations"<?= preg_match('~^/(destinations|things-to-do)~', (string) ($_SERVER['REQUEST_URI'] ?? '')) ? ' aria-current="page"' : '' ?>>Destinations</a>
       <a href="/plan" class="cta">Plan a trip</a>
     </nav>
   </div>

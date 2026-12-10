@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /*
- * Download every credited destination photo once into storage/media/d, so no visitor
- * waits for Wikimedia. Top places of every country go first. Safe to stop and re-run:
+ * Download every credited photo (destinations and things to do) once into storage/media,
+ * so no visitor waits for Wikimedia. Top places of every country go first. Safe to stop and re-run:
  * photos already on disk are skipped.
  *
  * Run as the web user so the files belong to it:
@@ -25,20 +25,23 @@ $pause = (int) round(1000000 * max(0.2, (float) ($opt['pause'] ?? 0.5)));
 $log = static fn(string $m) => print('[' . gmdate('H:i:s') . "] {$m}" . PHP_EOL);
 
 $rows = DB::run(
-    'SELECT d.id, d.image_file FROM destinations d JOIN countries c ON c.id = d.country_id
-     WHERE d.image_file IS NOT NULL AND d.image_license IS NOT NULL
-     ORDER BY d.rank_in_country, c.sitelinks DESC'
+    "SELECT * FROM (
+       SELECT 'd' AS kind, d.id, d.image_file, d.rank_in_country AS rk, c.sitelinks FROM destinations d JOIN countries c ON c.id = d.country_id
+       WHERE d.image_file IS NOT NULL AND d.image_license IS NOT NULL
+       UNION ALL
+       SELECT 'a', a.id, a.image_file, a.rank_in_country + 3, c.sitelinks FROM attractions a JOIN countries c ON c.id = a.country_id
+       WHERE a.image_file IS NOT NULL AND a.image_license IS NOT NULL
+     ) t ORDER BY rk, sitelinks DESC"
 )->fetchAll();
 
-$dir = STORAGE_PATH . '/media/d';
-$todo = array_values(array_filter($rows, static fn($r) => !is_file("{$dir}/{$r['id']}.jpg")));
+$todo = array_values(array_filter($rows, static fn($r) => !is_file(STORAGE_PATH . "/media/{$r['kind']}/{$r['id']}.jpg")));
 $log(count($rows) . ' credited photos, ' . (count($rows) - count($todo)) . ' already cached, ' . count($todo) . ' to download.');
 
 $ok = 0;
 $fail = 0;
 $t0 = microtime(true);
 foreach (array_slice($todo, 0, $limit) as $i => $r) {
-    Commons::cachedThumb((int) $r['id'], $r['image_file']) ? $ok++ : $fail++;
+    Commons::cachedThumb((int) $r['id'], $r['image_file'], $r['kind']) ? $ok++ : $fail++;
     if (($i + 1) % 100 === 0) {
         $log(sprintf('%d done, %d failed, %.1f minutes so far', $ok, $fail, (microtime(true) - $t0) / 60));
     }

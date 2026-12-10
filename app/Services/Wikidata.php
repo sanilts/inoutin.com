@@ -30,6 +30,7 @@ final class Wikidata
         // offline testing only: IMPORT_FIXTURES=/dir serves countries.json / dest-Q123.json
         if ($dir = getenv('IMPORT_FIXTURES')) {
             $file = match (true) {
+                (bool) preg_match('/^#inoutin attractions.*?wdt:P17 wd:(Q\d+)/s', $query, $m) => "{$dir}/attr-{$m[1]}.json",
                 (bool) preg_match('/VALUES \?item \{ wd:(Q\d+) \}/', $query, $m) => "{$dir}/self-{$m[1]}.json",
                 (bool) preg_match('/wdt:P131\+ wd:(Q\d+)/', $query, $m)         => "{$dir}/dest-deep-{$m[1]}.json",
                 (bool) preg_match('/wdt:P17 wd:(Q\d+)/', $query, $m)             => "{$dir}/dest-{$m[1]}.json",
@@ -197,13 +198,13 @@ SPARQL;
         return $norm[0];
     }
 
-    private static function qid(string $uri): string
+    public static function qid(string $uri): string
     {
         return preg_match('~/(Q\d+)$~', $uri, $m) ? $m[1] : '';
     }
 
     /** "Point(lon lat)" -> lat/lon */
-    private static function point(string $wkt): array
+    public static function point(string $wkt): array
     {
         if (preg_match('/Point\(([-\d.eE]+)\s+([-\d.eE]+)\)/', $wkt, $m)) {
             return ['lat' => round((float) $m[2], 6), 'lon' => round((float) $m[1], 6)];

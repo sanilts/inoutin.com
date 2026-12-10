@@ -1,0 +1,57 @@
+<?php
+require APP_PATH . '/Views/partials/site-header.php';
+$a = $thing;
+$cat = App\Repos\Things::CATEGORIES[$a['category']] ?? '';
+$osm = $a['lat'] !== null ? sprintf('https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=15/%1$s/%2$s', $a['lat'], $a['lon']) : null;
+$site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '/')) : null;
+?>
+<main class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/destinations/<?= e($country['slug']) ?>"><?= e($country['name']) ?></a><span>/</span>
+    <?php if ($a['dest_slug']): ?><a href="/destinations/<?= e($country['slug']) ?>/<?= e($a['dest_slug']) ?>"><?= e($a['dest_name']) ?></a><span>/</span>
+      <a href="/destinations/<?= e($country['slug']) ?>/<?= e($a['dest_slug']) ?>/things-to-do">Things to do</a>
+    <?php else: ?><a href="/destinations/<?= e($country['slug']) ?>/things-to-do">Things to do</a><?php endif; ?>
+  </nav>
+  <section class="dhead">
+    <div>
+      <div class="dphoto<?= $a['image_file'] ? '' : ' noimg' ?>">
+        <?php if ($a['image_file']): ?><img src="/media/a/<?= (int) $a['id'] ?>" alt="<?= e($a['name']) ?>" width="720" height="540" onerror="this.parentNode.classList.add('noimg');this.remove()"><?php endif; ?>
+      </div>
+      <?php if ($a['image_file']): ?>
+        <p class="credit">Photo: <?= e($a['image_author'] ?: 'Unknown author') ?>,
+          <?php if ($a['image_license_url']): ?><a href="<?= e($a['image_license_url']) ?>" rel="noopener license"><?= e($a['image_license']) ?></a><?php else: ?><?= e($a['image_license']) ?><?php endif; ?>,
+          via <a href="<?= e(\App\Services\Commons::pageUrl($a['image_file'])) ?>" rel="noopener">Wikimedia Commons</a></p>
+      <?php endif; ?>
+    </div>
+    <div class="dinfo">
+      <h1><?= e($a['name']) ?></h1>
+      <p class="sub"><?= e($a['description'] ? ucfirst($a['description']) : ($a['type_label'] ? ucfirst($a['type_label']) : $country['name'])) ?></p>
+      <div class="facts">
+        <?php if ((int) $a['heritage'] === 1): ?><span class="badge">UNESCO World Heritage Site</span><?php endif; ?>
+        <?php if ($cat): ?><a href="/destinations/<?= e($country['slug']) ?>/things-to-do?type=<?= e($a['category']) ?>"><?= e($cat) ?></a><?php endif; ?>
+        <?php if ($a['dest_name']): ?><span><?= $a['distance_km'] !== null && (float) $a['distance_km'] >= 3 ? e(number_format((float) $a['distance_km'], 0)) . ' km from ' : 'In ' ?><?= e($a['dest_name']) ?></span><?php endif; ?>
+        <?php if ($a['dest_name'] && (int) $a['rank_in_dest'] <= 30): ?><span>#<?= (int) $a['rank_in_dest'] ?> of things to do in <?= e($a['dest_name']) ?></span><?php endif; ?>
+        <?php if ($osm): ?><a href="<?= e($osm) ?>" rel="noopener">View on map</a><?php endif; ?>
+      </div>
+      <?php if ($a['summary']): ?>
+        <p class="summary"><?= e($a['summary']) ?></p>
+        <p class="src">From the <a href="<?= e(\App\Services\Wikipedia::pageUrl($a['wikipedia_title'])) ?>" rel="noopener">Wikipedia article <?= e($a['wikipedia_title']) ?></a>, CC BY-SA 4.0.</p>
+      <?php endif; ?>
+      <div class="actions">
+        <?php if ($a['dest_id']): ?><a class="btn primary" href="/plan?to=<?= (int) $a['dest_id'] ?>">Plan a trip to <?= e($a['dest_name']) ?></a><?php endif; ?>
+        <?php if ($site): ?><a class="btn ghost" href="<?= e($a['website']) ?>" rel="noopener nofollow">Official website</a><?php endif; ?>
+      </div>
+    </div>
+  </section>
+
+  <?php if ($nearby): ?>
+    <section class="near">
+      <h2>Nearby things to do</h2>
+      <div class="cards">
+        <?php $countrySlug = $country['slug']; $showRank = false; $showPlace = false;
+        foreach ($nearby as $t) { require APP_PATH . '/Views/partials/thing-card.php'; } ?>
+      </div>
+    </section>
+  <?php endif; ?>
+</main>
+<?php require APP_PATH . '/Views/partials/site-footer.php'; ?>
