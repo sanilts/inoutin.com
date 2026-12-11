@@ -426,6 +426,51 @@
     chat.append(el('div', { class: 'msg bot', style: { maxWidth: '100%', width: '100%' } }, card));
   }
 
+  const dur = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`);
+  const HOW = { car: 'by car', cab: 'by cab', 'two-wheeler': 'by two-wheeler', transit: 'by public transport' };
+
+  function renderPlan(p) {
+    const s = S.state;
+    bot([p.headline, ...(p.notes || []).map((n) => ({ small: n }))], true);
+    if (p.place && p.place.drive) {
+      const d = p.place.drive;
+      bot([`Getting there: about ${dur(d.min)} by road (${d.km} km) leaving ${d.leave}${d.source === 'estimate' ? ', estimated' : ' with expected traffic'}.`], true);
+    }
+    if (!p.results || !p.results.length) return;
+    const list = el('div', { class: 'picks' }, p.results.map((r, i) => {
+      const travel = r.travel ? el('span', { class: 'pt' + (r.travel.source === 'estimate' ? ' est' : '') },
+        `${dur(r.travel.min)} ${HOW[s.transport] || 'by road'}`, r.travel.source === 'live' ? el('small', {}, r.travel.min_empty && r.travel.min > r.travel.min_empty + 4 ? ` with traffic (${dur(r.travel.min_empty)} on empty roads)` : ' with traffic') : el('small', {}, ' estimated'))
+        : el('span', { class: 'pt est' }, p.place ? `${r.km.toLocaleString()} km from ${p.place.name} centre` : `${r.km.toLocaleString()} km away`);
+      let cmp = null;
+      if (r.compare) {
+        const best = Math.min(...r.compare.filter((o) => o.min != null).map((o) => o.min));
+        cmp = el('div', { class: 'cmp' }, el('b', {}, 'Leave at'), r.compare.map((o) => el('span', { class: (o.min === best ? 'best' : '') + (o.chosen ? ' chosen' : '') }, `${o.at} `, el('em', {}, o.min != null ? dur(o.min) : 'n/a'))));
+      }
+      return el('article', { class: 'pick', style: { '--i': i } },
+        el('a', { class: 'ph', href: r.url, target: '_blank' }, r.photo ? el('img', { src: r.photo, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : null, el('span', { class: 'n' }, String(i + 1))),
+        el('div', { class: 'pb' },
+          el('a', { class: 'pn', href: r.url, target: '_blank' }, r.name),
+          el('div', { class: 'ps' }, r.sub, r.heritage ? ' · World Heritage' : '', r.rating ? ` · ${r.rating.avg}\u2605 (${r.rating.count})` : ''),
+          travel,
+          r.why && r.why.length ? el('div', { class: 'pw' }, r.why.map((w) => el('span', {}, w))) : null,
+          cmp,
+          r.plan && s.mode !== 'day' ? el('a', { class: 'pp', href: `/plan?to=${r.plan}` }, 'Plan a trip here \u2192') : null));
+    }));
+    chat.append(el('div', { class: 'msg bot wide' + (reduceMotion ? '' : ' anim') }, list));
+    scrollDown();
+  }
+
+  async function aiSummary(id) {
+    const wait = el('div', { class: 'msg bot typing' }, el('span', { class: 'av', html: AVATAR }), el('div', { class: 'bub' }, el('i'), el('i'), el('i')));
+    chat.append(wait); scrollDown();
+    try {
+      const r = await fetch('/api/plan/summary', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ id }) });
+      const j = await r.json();
+      wait.remove();
+      if (r.ok && j.text) bot([j.text, { small: 'Written by AI from the facts above. Check opening times before you go.' }], true);
+    } catch (e) { wait.remove(); }
+  }
+
   /** Hotel partner buttons for a trip with a known place and fixed dates */
   function stayLinks() {
     const s = S.state;
@@ -455,9 +500,24 @@
     go.addEventListener('click', async () => {
       dock.innerHTML = '';
       me('Find my plan', true);
-      await typing(800);
-      bot(['Thanks! Matching places, live travel times and prices is the part we are building next.', { small: 'Your answers are kept on this device only, so you can come back to them.' }], true);
-      stayLinks();
+      const s = S.state;
+      const wait = el('div', { class: 'msg bot typing' }, el('span', { class: 'av', html: AVATAR }), el('div', { class: 'bub' }, el('i'), el('i'), el('i')));
+      chat.append(wait); scrollDown();
+      let plan = null, err = null;
+      try {
+        const body = Object.assign({}, s, { tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        const r = await fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json();
+        if (r.ok) plan = j; else err = j.error;
+      } catch (e) { err = 'We could not reach inoutin just now.'; }
+      wait.remove();
+      if (!plan) {
+        bot([err || 'Something went wrong making your plan.', { small: 'Please try again in a moment.' }], true);
+      } else {
+        renderPlan(plan);
+        if (s.mode !== 'day' && s.destMode === 'known') stayLinks();
+        if (plan.ai) await aiSummary(plan.id);
+      }
       dock.append(footer(el('button', { type: 'button', class: 'chip', onclick: restart }, 'Plan another trip')));
       scrollDown();
     });

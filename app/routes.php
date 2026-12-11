@@ -16,6 +16,8 @@ $router->get('/', [HomeController::class, 'index']);
 $router->get('/health', [HomeController::class, 'health']);
 
 $router->get('/plan', [PlanController::class, 'index']);
+$router->post('/api/plan', [PlanController::class, 'api']);
+$router->post('/api/plan/summary', [PlanController::class, 'summary']);
 
 $router->get('/api/geo/search', [GeoController::class, 'search']);
 $router->get('/api/geo/reverse', [GeoController::class, 'reverse']);

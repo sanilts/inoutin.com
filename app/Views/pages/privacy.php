@@ -13,7 +13,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <tr><td>Name you choose, email address, password (stored only as a one-way hash)</td><td>When you create an account</td><td>To run your account, confirm your email, sign you in and send account emails</td></tr>
 <tr><td>Reviews, ratings, when you visited, who you went with, helpful votes and reports</td><td>When you write or interact with reviews</td><td>To publish reviews and keep them trustworthy</td></tr>
 <tr><td>The date you accepted our terms, and the version</td><td>At sign-up</td><td>To keep a record of your agreement</td></tr>
-<tr><td>Your answers in the trip planner and, if you allow it, your device's location</td><td>When you use the planner</td><td>To suggest places. Kept in your browser for this visit; location is only used if you tap to share it</td></tr>
+<tr><td>Your answers in the trip planner and, if you allow it, your device's location</td><td>When you use the planner</td><td>To make your plan. Your answers stay in your browser for this visit. When you press "Find my plan" they are sent to us to work out the plan, and your starting point and the places considered are sent to Google Maps to get travel times. We keep the travel times for up to 30 days with the starting point rounded to about 1 km and nothing that identifies you; the plan itself is deleted after a day. If an AI summary is shown, the plan's place names and times (not your location) are sent to our AI provider to write it. Location is only used if you tap to share it</td></tr>
 <tr><td>Clicks on partner links (which partner, which page, when). No name, IP address or cookie is stored with it</td><td>When you click "See prices on" a partner</td><td>To count which partners and places are useful, and to check commissions</td></tr>
 <tr><td>Technical data: IP address, browser type, pages requested</td><td>Every visit (server logs)</td><td>To keep the site secure and working, and to stop abuse such as password guessing</td></tr>
 </table>
@@ -32,7 +32,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <p>When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy.</p>
 
 <h2>Who we share it with</h2>
-<p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean) and our email delivery provider. Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>
+<p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean), our email delivery provider, Google (travel times for the planner) and our AI provider (plan summaries). Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>
 
 <h2>Where it is stored</h2>
 <p>Our servers may be in a different country from yours. Where the law requires, transfers are protected by safeguards such as standard contractual clauses.</p>

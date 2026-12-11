@@ -79,3 +79,9 @@ Run as root on a fresh Ubuntu droplet, in order:
 - Admin, Partners: Booking.com, Agoda, Expedia, Hotels.com, Trip.com and Stay22 come preset (off). Add your affiliate ID, check the link pattern, use "Try the link", then switch on. Networks such as Awin or Travelpayouts: put their tracking link in "Wrap with" with `{url}`.
 - "Where to stay" box on destination and attraction pages and on the planner's last step. Buttons go through `/go/{partner}`, which counts the click (partner, page, time; nothing personal) and redirects only to that partner's own site.
 - Live prices on our pages need each partner's API approval (Booking.com Demand API, Agoda Search API, Expedia Rapid); the link layer stays as the fallback.
+
+## Planner results
+
+- `POST /api/plan` (same-site only, 40 per hour per IP) turns the planner's answers into a plan (`app/Services/Planner.php`): day outs use Google Routes `computeRouteMatrix` with live traffic for the chosen day and hour, drop places beyond the travel time, and compare leaving an hour earlier or later for the top three; trips show things to do at a known place plus the drive there, or suggest places for "surprise me".
+- Travel times are cached (`route_cache`, origin rounded to about 1 km, by hour of week) and capped per day (Admin, Integrations, Maps and traffic); above the cap or without a key the planner uses distance estimates and says so.
+- `POST /api/plan/summary` asks the AI set in admin for a short write-up using only the stored facts of that plan (kept one day in `storage/plans`).

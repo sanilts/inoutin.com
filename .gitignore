@@ -10,3 +10,4 @@ storage/*.lock
 storage/import/
 storage/sessions/
 storage/app.key
+storage/plans/

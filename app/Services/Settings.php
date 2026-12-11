@@ -35,6 +35,7 @@ final class Settings
         ]],
         'maps' => ['Maps and traffic', 'Travel times that account for traffic by time of day and day of week.', [
             'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console: enable the Routes API, create a key restricted to the Routes API and this server\'s IP addresses. Stored encrypted.', ''],
+            'routes_daily_cap'  => ['Daily limit for route lookups', 'number', 'Each place checked for one plan is one lookup; repeat trips come from the cache free. 1000 a day stays within the India free allowance (35,000 a month). Above the limit the planner shows estimates instead.', '1000'],
         ]],
         'travelpayouts' => ['Travelpayouts script', 'The site verification and Drive script from your Travelpayouts account (Drive can switch links to affiliate links and follow up with travellers). Use Verify only until Travelpayouts confirms the site, then switch to After consent so visitors in the EU, UK and elsewhere choose first.', [
             'tp_project_id' => ['Project ID', 'number', 'The number after t= in the code Travelpayouts gives you, for example 615581.', ''],
