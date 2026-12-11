@@ -10,6 +10,7 @@ use App\Core\View;
 use App\Repos\Reviews;
 use App\Services\AI;
 use App\Services\Mailer;
+use App\Services\Routes;
 use App\Services\Settings;
 
 /** /admin : review moderation, integrations (SMTP, AI, maps) and company details. Admins only. */
@@ -153,6 +154,19 @@ final class AdminController
         $r = AI::complete('You are a test. Answer in five words or fewer.', 'Say hello to the inoutin team.', 40);
         Session::flash($r['ok'] ? 'AI is connected. It replied: ' . mb_substr(trim((string) $r['text']), 0, 120) : 'AI test failed: ' . $r['error'], $r['ok'] ? 'ok' : 'error');
         redirect('/admin/settings#ai');
+    }
+
+    public function testRoutes(): void
+    {
+        $this->admin();
+        $this->post('/admin/settings#maps');
+        // MG Road to Electronic City, Bengaluru, leaving now
+        $r = Routes::drive(12.9756, 77.6066, 12.8452, 77.6602);
+        Session::flash($r['ok']
+            ? "Google Routes is connected. MG Road to Electronic City, Bengaluru, leaving now: {$r['minutes']} min with traffic"
+              . ($r['minutes_no_traffic'] !== null ? " ({$r['minutes_no_traffic']} min with empty roads)" : '') . ", {$r['km']} km."
+            : 'Google Routes test failed: ' . $r['error'], $r['ok'] ? 'ok' : 'error');
+        redirect('/admin/settings#maps');
     }
 
     /* ---------------------------------------------------------------- members */

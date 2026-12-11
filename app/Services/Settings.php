@@ -34,7 +34,7 @@ final class Settings
             'ai_model'    => ['Model', 'text', 'For example claude-haiku-5-5 or claude-sonnet-5-5 (Anthropic), or the model name from your OpenAI or Gemini console.', 'claude-haiku-5-5'],
         ]],
         'maps' => ['Maps and traffic', 'Travel times that account for traffic by time of day and day of week.', [
-            'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console, with the Routes API enabled. Stored encrypted.', ''],
+            'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console: enable the Routes API, create a key restricted to the Routes API and this server\'s IP addresses. Stored encrypted.', ''],
         ]],
         'company' => ['Company and legal', 'Shown in the privacy notice, terms and review guidelines. Have a lawyer check those pages before launch.', [
             'legal_operator'   => ['Company that runs inoutin', 'text', 'The registered name, for example a Pvt Ltd.', ''],

@@ -66,5 +66,6 @@ $router->post('/admin/reviews/{id}', [AdminController::class, 'decide']);
 $router->get('/admin/settings', [AdminController::class, 'settings']);
 $router->post('/admin/settings/test-mail', [AdminController::class, 'testMail']);
 $router->post('/admin/settings/test-ai', [AdminController::class, 'testAi']);
+$router->post('/admin/settings/test-routes', [AdminController::class, 'testRoutes']);
 $router->post('/admin/settings/{group}', [AdminController::class, 'saveSettings']);
 $router->get('/admin/members', [AdminController::class, 'members']);
