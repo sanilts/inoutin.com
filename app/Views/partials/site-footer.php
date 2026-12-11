@@ -5,7 +5,8 @@ $footPlaces = array_slice($footData['places'], 6, 6);
 if (count($footPlaces) < 6) {
     $footPlaces = array_slice($footData['places'], 0, 6);
 }
-$footCountries = array_slice($footData['countries'], 0, 6);
+// the best known countries first; older cached menus only have the list by number of places
+$footCountries = array_slice($footData['popular'] ?? $footData['countries'], 0, 6);
 $footMe = \App\Core\Auth::user();
 $cookieLink = (string) \App\Services\Settings::get('tp_mode', 'off') === 'consent' && (int) \App\Services\Settings::get('tp_project_id', '') > 0;
 // the brand line: the logo's sea line runs the width of the footer and loops up into the pin once
@@ -56,8 +57,16 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
 .site-foot nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
 .site-foot nav ul a{color:#BFC2D6}
 .site-foot nav ul a:hover{color:#fff}
-.site-foot .cnt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.site-foot .cnt small{flex:none;white-space:nowrap;color:#7E81A0;font-size:12.5px;font-variant-numeric:tabular-nums}
+.site-foot nav ul.ctry{gap:4px;margin:-5px 0 0 -6px}
+.site-foot .cnt{display:flex;align-items:center;gap:12px;padding:5px 6px;border-radius:12px;color:#D9DBE8!important;font-weight:700}
+.site-foot .cnt i{flex:none;width:32px;height:32px;border-radius:50%;overflow:hidden;background:#24284A url(/assets/img/symbol.svg) center/62% no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.1)}
+.site-foot .cnt img{width:100%;height:100%;object-fit:cover}
+.site-foot .cnt b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-foot .cnt svg{flex:none;width:16px;height:16px;opacity:0;transform:translateX(-4px);transition:.2s;color:#FF8FB2}
+.site-foot .cnt:hover{background:rgba(255,255,255,.06);color:#fff!important}
+.site-foot .cnt:hover i{box-shadow:0 0 0 2px var(--hibiscus)}
+.site-foot .cnt:hover svg{opacity:1;transform:none}
+.site-foot .all{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 6px}
 .site-foot .all{font-weight:700;color:#FF8FB2!important}
 .site-foot .all:hover{color:#fff!important}
 /* the small print */
@@ -76,7 +85,6 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
   .site-foot .brand{grid-column:1/-1}
   .site-foot .base{grid-template-columns:1fr;text-align:center;justify-items:center}
 }
-@media (max-width:560px){.site-foot .cnt small{display:none}}
 @media (prefers-reduced-motion:reduce){.site-foot *{transition:none!important}}
 </style>
 <footer class="site-foot">
@@ -110,13 +118,13 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
         </ul>
       </div>
       <nav aria-labelledby="ft-ex">
-        <h3 id="ft-ex">Explore</h3>
-        <ul>
+        <h3 id="ft-ex">Popular countries</h3>
+        <ul class="ctry">
           <?php foreach ($footCountries as $fc): ?>
-            <li><a class="cnt" href="<?= e($fc['url']) ?>"><span><?= e($fc['name']) ?></span><?php if (!empty($fc['count'])): ?><small><?= (int) $fc['count'] ?> places</small><?php endif; ?></a></li>
+            <li><a class="cnt" href="<?= e($fc['url']) ?>"><i aria-hidden="true"><?php if (!empty($fc['img'])): ?><img src="<?= e($fc['img']) ?>" alt="" loading="lazy" decoding="async" width="32" height="32" onerror="this.remove()"><?php endif; ?></i><b><?= e($fc['name']) ?></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
           <?php endforeach; ?>
-          <li><a class="all" href="/destinations">All destinations</a></li>
         </ul>
+        <a class="all" href="/destinations">See all destinations<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </nav>
       <nav aria-labelledby="ft-pl">
         <h3 id="ft-pl">Plan</h3>
