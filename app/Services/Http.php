@@ -44,6 +44,7 @@ final class Http
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4, // API keys are locked to the server's IPv4 address
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_TIMEOUT        => $timeout,
             CURLOPT_USERAGENT      => self::UA,
