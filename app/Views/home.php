@@ -97,25 +97,26 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
 .chip.c1{top:-12px;right:-8px;background:var(--hibiscus);color:#fff;transform:rotate(4deg);animation-delay:.8s,-1s}
 .chip.c2{left:-22px;top:44%;animation-delay:1s,-3s}.chip.c2 i{background:#EAF7F1;color:#0B6B4F}
 .chip.c3{right:-14px;bottom:18%;animation-delay:1.2s,-2s}.chip.c3 i{background:#FFF4D6;color:#B7791F}
-/* ---------- moving strip of photo postcards ---------- */
-.strip2{margin-top:6px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.strip2 .row{display:flex;gap:16px;width:max-content;padding:10px 0 18px;animation:slide 70s linear infinite}
-.strip2:hover .row{animation-play-state:paused}
-.strip2h{display:flex;align-items:center;gap:10px;margin:52px auto 0;font-weight:800;font-size:15px;color:var(--ink)}
-.strip2h i{width:10px;height:10px;border-radius:50%;background:var(--hibiscus);box-shadow:0 0 0 0 rgba(240,48,110,.5);animation:live 1.8s ease-out infinite}
-@keyframes live{to{box-shadow:0 0 0 12px rgba(240,48,110,0)}}
-.strip2h small{font-weight:600;color:var(--muted);font-size:14px}
-.strip2 a{position:relative;flex:none;display:block;width:230px;height:160px;border-radius:22px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat;color:#fff;text-decoration:none;box-shadow:0 14px 30px -20px rgba(14,16,36,.55);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.strip2 a:nth-child(3n+1){width:300px}
-.strip2 a:nth-child(3n+2){width:200px}
-.strip2 a:hover{transform:translateY(-6px);box-shadow:0 22px 40px -22px rgba(14,16,36,.6)}
-.strip2 a img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+/* ---------- moving row of tall photo cards ---------- */
+.trend{margin-top:72px}
+.trend .hd{margin-bottom:14px}
+.strip2{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.strip2 .row{display:flex;gap:18px;width:max-content;padding:12px 0 26px;animation:slide 80s linear infinite}
+.strip2:hover .row,.strip2:focus-within .row{animation-play-state:paused}
+.strip2 a{position:relative;flex:none;display:block;width:250px;aspect-ratio:3/4;border-radius:26px;overflow:hidden;background:var(--ink);color:#fff;text-decoration:none;box-shadow:0 20px 40px -24px rgba(14,16,36,.6);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.strip2 a:hover{transform:translateY(-8px);box-shadow:0 30px 50px -26px rgba(14,16,36,.7)}
+.strip2 a img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
 .strip2 a:hover img{transform:scale(1.08)}
-.strip2 a span{position:absolute;inset:auto 0 0 0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(14,16,36,.78));display:flex;flex-direction:column;line-height:1.2}
-.strip2 a b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.strip2 a small{font-size:12.5px;font-weight:600;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip2 a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,16,36,.0) 45%,rgba(14,16,36,.85) 100%)}
+.strip2 .no{position:absolute;z-index:1;top:14px;left:14px;min-width:38px;height:30px;padding:0 10px;display:grid;place-items:center;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);font-weight:800;font-size:13px;backdrop-filter:blur(6px)}
+.strip2 .cap{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;display:flex;flex-direction:column;gap:4px}
+.strip2 .cap b{font-size:22px;letter-spacing:-.02em;line-height:1.1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.strip2 .cap small{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;opacity:.92}
+.strip2 .cap small svg{width:13px;height:13px;flex:none}
+.strip2 .go{position:absolute;z-index:1;top:14px;right:14px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--hibiscus);color:#fff;font-weight:800;opacity:0;transform:scale(.6) rotate(-45deg);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.strip2 a:hover .go{opacity:1;transform:none}
 @keyframes slide{to{transform:translateX(-50%)}}
-@media (max-width:640px){.strip2h{margin-top:36px}.strip2h small{display:none}.strip2 a,.strip2 a:nth-child(3n+1),.strip2 a:nth-child(3n+2){width:170px;height:120px;border-radius:18px}.strip2 a:nth-child(3n+1){width:210px}.strip2 a b{font-size:14.5px}}
+@media (max-width:640px){.trend{margin-top:56px}.strip2 a{width:190px;border-radius:22px}.strip2 .cap b{font-size:18px}.strip2 .row{animation-duration:60s}}
 /* ---------- photo grids ---------- */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:240px 240px;gap:14px}
 .bento a{position:relative;display:block;border-radius:26px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat;color:#fff;text-decoration:none}
@@ -263,17 +264,20 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
         </div>
       <?php endif; ?>
     </div>
-    <?php if (count($strip) >= 5): ?>
-      <div class="wrap strip2h"><i aria-hidden="true"></i>Where travellers are heading <small>Tap a place to explore it</small></div>
-      <div class="strip2" aria-label="More places to explore">
+  </div>
+
+  <?php if (count($strip) >= 5): $pinIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'; ?>
+    <section class="trend" aria-labelledby="h-trend">
+      <div class="wrap"><div class="hd rv"><div><h2 id="h-trend">Where travellers are heading</h2><svg class="sq" viewBox="0 0 84 14" aria-hidden="true"><path d="<?= $wave ?>"/></svg><p>The world's most loved places. Hover to pause, tap one to explore it.</p></div><a href="/destinations">All destinations <i>&rarr;</i></a></div></div>
+      <div class="strip2">
         <div class="row">
-          <?php foreach ([0, 1] as $copy): foreach ($strip as $x): $sub = ($x['country'] ?? '') !== $x['name'] ? ($x['country'] ?? '') : ''; ?>
-            <a href="<?= e($x['url']) ?>"<?= $copy ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="<?= e($x['img']) ?>" alt="" loading="lazy" decoding="async" width="230" height="150" onerror="this.remove()"><span><b><?= e($x['name']) ?></b><?php if ($sub !== ''): ?><small><?= e($sub) ?></small><?php endif; ?></span></a>
+          <?php foreach ([0, 1] as $copy): foreach ($strip as $k => $x): $sub = ($x['country'] ?? '') !== $x['name'] ? ($x['country'] ?? '') : ''; ?>
+            <a href="<?= e($x['url']) ?>"<?= $copy ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="<?= e($x['img']) ?>" alt="" loading="lazy" decoding="async" width="250" height="333" onerror="this.remove()"><span class="no"><?= sprintf('%02d', $k + 1) ?></span><span class="go" aria-hidden="true">&#8599;</span><span class="cap"><b><?= e($x['name']) ?></b><?php if ($sub !== ''): ?><small><?= $pinIc ?><?= e($sub) ?></small><?php endif; ?></span></a>
           <?php endforeach; endforeach; ?>
         </div>
       </div>
-    <?php endif; ?>
-  </div>
+    </section>
+  <?php endif; ?>
 
   <div class="wrap">
   <?php $sq = '<svg class="sq" viewBox="0 0 84 14" aria-hidden="true"><path d="' . $wave . '"/></svg>'; ?>
