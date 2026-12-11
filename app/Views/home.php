@@ -81,13 +81,13 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
 .how h3{margin:16px 0 6px;font-size:19px}
 .how p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
 /* countries */
-.ctry{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.ctry a{position:relative;display:block;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/34% no-repeat;color:#fff;text-decoration:none}
-.ctry img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.ctry a:hover img{transform:scale(1.06)}
-.ctry span{position:absolute;inset:auto 0 0 0;padding:36px 14px 13px;background:linear-gradient(transparent,rgba(14,16,36,.78));display:flex;flex-direction:column;line-height:1.2}
-.ctry b{font-size:18px}
-.ctry small{font-size:13px;font-weight:600;opacity:.9}
+.hctry{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.hctry a{position:relative;display:block;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/34% no-repeat;color:#fff;text-decoration:none}
+.hctry img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.hctry a:hover img{transform:scale(1.06)}
+.hctry span{position:absolute;inset:auto 0 0 0;padding:36px 14px 13px;background:linear-gradient(transparent,rgba(14,16,36,.78));display:flex;flex-direction:column;line-height:1.2}
+.hctry b{font-size:18px}
+.hctry small{font-size:13px;font-weight:600;opacity:.9}
 /* day out banner */
 .dayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:30px;overflow:hidden;background:var(--hibiscus)}
 .dayout .txt{padding:46px 44px;color:#fff}
@@ -115,7 +115,7 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
   .collage{grid-template-rows:repeat(4,96px)}
   .collage .sticker{right:8px}
   .sights{grid-template-columns:repeat(2,1fr)}
-  .ctry{grid-template-columns:repeat(3,1fr)}
+  .hctry{grid-template-columns:repeat(3,1fr)}
   .how,.revs{grid-template-columns:1fr}
   .dayout{grid-template-columns:1fr}.dayout .pic{min-height:220px;order:-1}
 }
@@ -130,7 +130,7 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
   .bento b{font-size:17px}
   .sights{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px;gap:12px;scrollbar-width:none}
   .sight{flex:none;width:64%;scroll-snap-align:start}
-  .ctry{grid-template-columns:1fr 1fr}
+  .hctry{grid-template-columns:1fr 1fr}
   .dayout .txt{padding:30px 24px}
 }
 </style>
@@ -205,7 +205,7 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
   <?php if ($countries): ?>
     <section aria-labelledby="h-ctry">
       <div class="hd"><div><h2 id="h-ctry">Explore by country</h2><p>Every major destination, country by country.</p></div><a href="/destinations">All countries &rarr;</a></div>
-      <div class="ctry">
+      <div class="hctry">
         <?php foreach (array_slice($countries, 0, 10) as $c): ?>
           <a href="<?= e($c['url']) ?>"><?php if ($c['img']): ?><img src="<?= e($c['img']) ?>" alt="" loading="lazy" decoding="async" width="300" height="300" onerror="this.remove()"><?php endif; ?><span><b><?= e($c['name']) ?></b><small><?= (int) $c['count'] ?> <?= $c['count'] === 1 ? 'destination' : 'destinations' ?></small></span></a>
         <?php endforeach; ?>
