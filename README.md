@@ -91,6 +91,12 @@ Run as root on a fresh Ubuntu droplet, in order:
 - Plans live at `/trip/{token}` (not indexed). Whoever made one (same browser session) can change it: move places earlier or later or to another day, remove, add from the ideas, add or remove days; each change rebuilds the times. Members keep plans in My trips (`/account#trips`); kept trips are in the data export and are deleted with the account. Unkept plans are deleted after 30 days by `bin/housekeeping.php`.
 - The day-out planner with live traffic from where you are moved to `/plan/nearby`.
 
+## Travelpayouts partner links
+
+- Admin, Integrations, Travelpayouts: API token (profile menu in Travelpayouts), partner ID (marker) and project ID. Partners with "Track through Travelpayouts" ticked (Admin, Partners) keep the brand's own address as the link pattern; on click, `/go/{partner}` asks the Links API (`App\Services\Travelpayouts`) for the tracked link, keeps it 30 days in `tp_links`, and falls back to the plain brand address if Travelpayouts cannot make one (program not joined). "Check tracking with Travelpayouts" on each partner tests it.
+- Seeded and on: Tiqets and Klook (tickets), Kiwitaxi and Welcome Pickups (airport transfers), Localrent and EconomyBookings (car rental), Airalo and Yesim (eSIMs by country). They show as "Sort the rest of your trip" on destination, things-to-do and trip pages. Hotel brands (Booking.com, Agoda, Trip.com, Expedia) can go through Travelpayouts too once their programs are joined there: tick the box on that partner and remove the aid from its link pattern.
+- inoutin is not WordPress, so the Travelpayouts WordPress plugin does not apply; this is the same idea built in.
+
 ## Tours: Viator
 
 - Admin, Integrations, Viator: paste the API key (sandbox or production, and say which), pick the price currency, test. Then run `php bin/viator-sync.php` once and weekly by cron: it stores Viator's destination list locally (Viator asks partners to) and matches it to our countries and destinations.

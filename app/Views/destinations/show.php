@@ -38,6 +38,7 @@ $osm = $d['lat'] !== null ? sprintf('https://www.openstreetmap.org/?mlat=%1$s&ml
 
   <?php $toursName = $d['name']; $toursParam = 'd'; $toursId = (int) $d['id']; require APP_PATH . '/Views/partials/tours.php'; ?>
   <?php $stayName = $d['name']; $stayParam = 'd'; $stayId = (int) $d['id']; require APP_PATH . '/Views/partials/stay.php'; ?>
+  <?php $exName = $d['name']; $exQuery = 'd=' . (int) $d['id']; $exSrc = 'destination'; require APP_PATH . '/Views/partials/extras.php'; ?>
 
   <?php if ($things): $place = $d; ?>
     <section class="near">

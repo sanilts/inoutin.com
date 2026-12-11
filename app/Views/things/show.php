@@ -47,6 +47,7 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
 
   <?php $toursName = $a['name']; $toursParam = 'a'; $toursId = (int) $a['id']; require APP_PATH . '/Views/partials/tours.php'; ?>
   <?php $stayName = $a['name']; $stayParam = 'a'; $stayId = (int) $a['id']; require APP_PATH . '/Views/partials/stay.php'; ?>
+  <?php $exName = $a['name']; $exQuery = 'a=' . (int) $a['id']; $exSrc = 'attraction'; require APP_PATH . '/Views/partials/extras.php'; ?>
 
   <?php require APP_PATH . '/Views/partials/reviews.php'; ?>
 

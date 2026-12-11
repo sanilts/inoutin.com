@@ -84,6 +84,7 @@ $router->get('/admin/members', [AdminController::class, 'members']);
 $router->get('/admin/partners', [AdminController::class, 'partners']);
 $router->post('/admin/partners/add', [AdminController::class, 'addPartner']);
 $router->post('/admin/partners/{slug}', [AdminController::class, 'savePartner']);
+$router->post('/admin/partners/{slug}/test', [AdminController::class, 'testPartner']);
 
 // affiliate click-outs
 $router->get('/go/{partner}', [App\Controllers\GoController::class, 'go']);

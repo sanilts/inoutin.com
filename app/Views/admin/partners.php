@@ -6,7 +6,7 @@ $total = array_sum($clicks); ?>
   <?php require APP_PATH . '/Views/admin/_nav.php'; ?>
   <div class="formwrap wide" style="margin-top:0">
     <h1>Partners</h1>
-    <p class="lead">Tours from Viator, and hotel booking sites shown in the "Where to stay" box on destination, attraction and planner pages. A partner appears once it is switched on and has its link and your affiliate ID. <?= $total ?> clicks in the last 30 days.</p>
+    <p class="lead">Tours from Viator; tickets, transfers, car rental and eSIMs through Travelpayouts; and hotel booking sites shown in the "Where to stay" box on destination, attraction and planner pages. A partner appears once it is switched on and has its link and your affiliate ID. <?= $total ?> clicks in the last 30 days.</p>
 
     <div class="box">
       <h2>How links are built</h2>
@@ -35,11 +35,12 @@ $total = array_sum($clicks); ?>
       </form>
     <?php continue; endif; $ready = Partners::ready($p); $live = $ready && $p['enabled']; ?>
       <form class="box" id="p-<?= e($p['slug']) ?>" method="post" action="/admin/partners/<?= e($p['slug']) ?>" autocomplete="off"><?= $csrf ?>
-        <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= e($p['name']) ?>
-          <span class="pill <?= $live ? 'published' : ($p['enabled'] ? 'pending' : '') ?>"><?= $live ? 'Live' : ($p['enabled'] ? 'On, but missing link or ID' : 'Off') ?></span>
+        <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= e($p['name']) ?> <span class="note"><?= e(strtolower(Partners::KINDS[$p['kind']] ?? $p['kind'])) ?></span>
+          <span class="pill <?= $live ? 'published' : ($p['enabled'] ? 'pending' : '') ?>"><?= $live ? 'Live' : ($p['enabled'] ? (($p['via'] ?? null) === 'travelpayouts' ? 'On, waiting for the Travelpayouts API token' : 'On, but missing link or ID') : 'Off') ?></span>
           <span class="note" style="font-weight:600"><?= (int) ($clicks[(int) $p['id']] ?? 0) ?> clicks in 30 days</span></h2>
         <?php if ($p['help']): ?><p class="note" style="margin:-4px 0 14px"><?= e($p['help']) ?></p><?php endif; ?>
         <label class="check"><input type="checkbox" name="enabled" value="1"<?= $p['enabled'] ? ' checked' : '' ?>> Show this partner to travellers</label>
+        <label class="check"><input type="checkbox" name="via" value="travelpayouts"<?= ($p['via'] ?? null) === 'travelpayouts' ? ' checked' : '' ?>> Track through Travelpayouts <span class="note">(joined there: the link pattern is the brand's own address, no ID needed)</span></label>
         <div class="field"><label for="id-<?= e($p['slug']) ?>">Your affiliate ID</label>
           <input type="text" id="id-<?= e($p['slug']) ?>" name="affiliate_id" value="<?= e((string) $p['affiliate_id']) ?>" spellcheck="false"></div>
         <div class="field"><label for="t-<?= e($p['slug']) ?>">Link pattern</label>
@@ -52,7 +53,8 @@ $total = array_sum($clicks); ?>
         </div>
         <p style="margin:6px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="btn primary small" type="submit">Save</button>
-          <?php if ($ready): ?><a class="btn ghost small" target="_blank" rel="noopener" href="/go/<?= e($p['slug']) ?>?test=1&amp;place=Munnar%2C%20India&amp;lat=10.0889&amp;lng=77.0595&amp;src=admin">Try the link (Munnar, 2 nights from today + 14 days)</a><?php endif; ?>
+          <?php if ($ready): ?><a class="btn ghost small" target="_blank" rel="noopener" href="/go/<?= e($p['slug']) ?>?test=1&amp;place=Munnar%2C%20India&amp;country=India&amp;lat=10.0889&amp;lng=77.0595&amp;src=admin">Try the link (Munnar, India)</a><?php endif; ?>
+          <?php if (($p['via'] ?? null) === 'travelpayouts'): ?><button class="btn ghost small" type="submit" formaction="/admin/partners/<?= e($p['slug']) ?>/test">Check tracking with Travelpayouts</button><?php endif; ?>
         </p>
       </form>
     <?php endforeach; ?>

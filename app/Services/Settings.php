@@ -43,8 +43,10 @@ final class Settings
             'viator_currency' => ['Currency for prices', 'select:USD=US dollar|EUR=Euro|GBP=Pound sterling|INR=Indian rupee|AUD=Australian dollar|CAD=Canadian dollar|SGD=Singapore dollar|AED=UAE dirham|JPY=Japanese yen', 'Prices are "from" prices, refreshed at least once a day; the traveller sees the final price on Viator.', 'USD'],
             'viator_campaign' => ['Campaign label', 'text', 'Optional. Added to links as campaign so Viator reports show where bookings came from, for example inoutin. The page type is added after it.', 'inoutin'],
         ]],
-        'travelpayouts' => ['Travelpayouts script', 'The site verification and Drive script from your Travelpayouts account (Drive can switch links to affiliate links and follow up with travellers). Use Verify only until Travelpayouts confirms the site, then switch to After consent so visitors in the EU, UK and elsewhere choose first.', [
-            'tp_project_id' => ['Project ID', 'number', 'The number after t= in the code Travelpayouts gives you, for example 615581.', ''],
+        'travelpayouts' => ['Travelpayouts', 'Partner links for the programs you have joined in Travelpayouts (tickets, transfers, car rental, eSIMs, and hotels once joined), made with its Links API so every click is tracked to you. Also the site verification and Drive script: use Verify only until Travelpayouts confirms the site, then After consent.', [
+            'tp_api_token'  => ['API token', 'secret', 'In Travelpayouts: your profile menu, API token. Stored encrypted.', ''],
+            'tp_marker'     => ['Partner ID (marker)', 'number', 'Shown at the bottom left of your Travelpayouts account, for example 820710.', '820710'],
+            'tp_project_id' => ['Project ID', 'number', 'The project these links and the script belong to: the number after t= in the script code, for example 615581.', '615581'],
             'tp_mode'       => ['When to load it', 'select:off=Off|consent=After the visitor accepts (recommended)|verify=On every page, for verification only', '', 'off'],
         ]],
         'company' => ['Company and legal', 'Shown in the privacy notice, terms and review guidelines. Have a lawyer check those pages before launch.', [

@@ -26,7 +26,7 @@ final class GoController
             $this->tour($p);
             return;
         }
-        [$place, $country, $lat, $lng, $type, $sid] = $this->where();
+        [$place, $country, $lat, $lng, $type, $sid, $city] = $this->where();
         if ($place === '') {
             $this->notFound();
             return;
@@ -36,13 +36,17 @@ final class GoController
         $rooms = max(1, min(10, (int) ($_GET['r'] ?? 1)));
         $src = preg_replace('/[^a-z]/', '', (string) ($_GET['src'] ?? 'page')) ?: 'page';
         $url = Partners::url($p, [
-            'place' => $place, 'country' => $country, 'lat' => $lat, 'lng' => $lng,
+            'place' => $place, 'city' => $city, 'country' => $country, 'lat' => $lat, 'lng' => $lng,
             'checkin' => $in, 'checkout' => $out, 'nights' => (int) round((strtotime($out) - strtotime($in)) / 86400),
             'adults' => $adults, 'rooms' => $rooms, 'label' => 'inoutin-' . $src . ($sid ? '-' . substr($type, 0, 1) . $sid : ''),
         ]);
         if ($url === null) {
             $this->notFound();
             return;
+        }
+        if (($p['via'] ?? null) === 'travelpayouts') {
+            // tracked through Travelpayouts; if it cannot make the link, still send the traveller on
+            $url = \App\Services\Travelpayouts::link($url, $src . ($sid ? '-' . substr((string) $type, 0, 1) . $sid : '')) ?? $url;
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);
@@ -78,26 +82,27 @@ final class GoController
         header('Location: ' . $url, true, 302);
     }
 
-    /** [place name, country, lat, lng, subject type, subject id] */
+    /** [place name, country, lat, lng, subject type, subject id, town or city name] */
     private function where(): array
     {
         if (ctype_digit((string) ($_GET['a'] ?? ''))) {
             $a = DB::run('SELECT a.id, a.name, a.lat, a.lon, d.name AS dest, c.name AS country FROM attractions a JOIN countries c ON c.id = a.country_id
                           LEFT JOIN destinations d ON d.id = a.destination_id WHERE a.id = ?', [(int) $_GET['a']])->fetch();
             if ($a) {
-                return [$a['name'] . ', ' . ($a['dest'] ?: $a['country']), $a['country'], $a['lat'], $a['lon'], 'attraction', (int) $a['id']];
+                return [$a['name'] . ', ' . ($a['dest'] ?: $a['country']), $a['country'], $a['lat'], $a['lon'], 'attraction', (int) $a['id'], $a['dest'] ?: $a['name']];
             }
         }
         if (ctype_digit((string) ($_GET['d'] ?? ''))) {
             $d = DB::run('SELECT d.id, d.name, d.lat, d.lon, c.name AS country FROM destinations d JOIN countries c ON c.id = d.country_id WHERE d.id = ?', [(int) $_GET['d']])->fetch();
             if ($d) {
-                return [$d['name'] . ', ' . $d['country'], $d['country'], $d['lat'], $d['lon'], 'destination', (int) $d['id']];
+                return [$d['name'] . ', ' . $d['country'], $d['country'], $d['lat'], $d['lon'], 'destination', (int) $d['id'], $d['name']];
             }
         }
         $place = trim(mb_substr(preg_replace('/[\x00-\x1F]/', '', (string) ($_GET['place'] ?? '')), 0, 120));
         $lat = is_numeric($_GET['lat'] ?? null) ? max(-90, min(90, (float) $_GET['lat'])) : '';
         $lng = is_numeric($_GET['lng'] ?? null) ? max(-180, min(180, (float) $_GET['lng'])) : '';
-        return [$place, '', $lat, $lng, null, null];
+        $country = trim(mb_substr(preg_replace('/[^\p{L} .\'-]/u', '', (string) ($_GET['country'] ?? '')), 0, 60));
+        return [$place, $country, $lat, $lng, null, null, trim(explode(',', $place)[0])];
     }
 
     /** Check-in and check-out, defaulting to two nights starting in two weeks */

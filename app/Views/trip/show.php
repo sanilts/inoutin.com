@@ -274,6 +274,9 @@ body{background:var(--bg-soft)}
         <small>Opens the booking site in a new tab. inoutin may earn a commission, at no extra cost to you.</small>
       </div>
       <?php endif; ?>
+      <?php $exName = $place['name']; $exCompact = true; $exSrc = 'trip';
+            $exQuery = $place['id'] ? 'd=' . (int) $place['id'] : http_build_query(['place' => $place['name'], 'country' => (string) $place['country'], 'lat' => $place['lat'], 'lng' => $place['lon']]);
+            require APP_PATH . '/Views/partials/extras.php'; ?>
     </aside>
   </div>
 </main>

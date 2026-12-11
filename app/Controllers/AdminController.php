@@ -209,8 +209,9 @@ final class AdminController
             Session::flash($p['name'] . ' not saved: ' . implode('; ', $errors) . '.', 'error');
             redirect('/admin/partners#p-' . $slug);
         }
-        DB::run('UPDATE partners SET name = ?, enabled = ?, affiliate_id = ?, link_template = ?, wrap_template = ?, sort = ? WHERE id = ?', [
+        DB::run('UPDATE partners SET name = ?, enabled = ?, via = ?, affiliate_id = ?, link_template = ?, wrap_template = ?, sort = ? WHERE id = ?', [
             mb_substr($name !== '' ? $name : $p['name'], 0, 80), empty($_POST['enabled']) ? 0 : 1,
+            $p['kind'] === 'tours' ? $p['via'] : (($_POST['via'] ?? '') === 'travelpayouts' ? 'travelpayouts' : null),
             mb_substr(trim((string) ($_POST['affiliate_id'] ?? '')), 0, 190) ?: null,
             $tpl !== '' ? mb_substr($tpl, 0, 1000) : null, $wrap !== '' ? mb_substr($wrap, 0, 1000) : null,
             max(0, min(999, (int) ($_POST['sort'] ?? $p['sort']))), $p['id'],
@@ -221,8 +222,33 @@ final class AdminController
             redirect('/admin/partners#p-' . $slug);
         }
         Session::flash($fresh['enabled'] && !Partners::ready($fresh)
-            ? $fresh['name'] . ' saved, but it stays hidden until it has a link and your affiliate ID.'
+            ? $fresh['name'] . (($fresh['via'] ?? null) === 'travelpayouts' ? ' saved, but it stays hidden until it has a link pattern and the Travelpayouts API token is saved.' : ' saved, but it stays hidden until it has a link and your affiliate ID.')
             : $fresh['name'] . ' saved.', $fresh['enabled'] && !Partners::ready($fresh) ? 'error' : 'ok');
+        redirect('/admin/partners#p-' . $slug);
+    }
+
+    /** POST /admin/partners/{slug}/test : ask Travelpayouts to make a tracked link for a sample address */
+    public function testPartner(string $slug): void
+    {
+        $this->admin();
+        $this->post('/admin/partners');
+        $p = Partners::bySlug($slug);
+        if (!$p) {
+            redirect('/admin/partners');
+        }
+        $tpl = trim((string) ($_POST['link_template'] ?? $p['link_template']));
+        $sample = Partners::url(['link_template' => $tpl, 'via' => 'travelpayouts', 'affiliate_id' => '', 'wrap_template' => ''] + $p, [
+            'place' => 'Munnar, India', 'city' => 'Munnar', 'country' => 'India', 'lat' => 10.0889, 'lng' => 77.0595,
+            'checkin' => gmdate('Y-m-d', time() + 14 * 86400), 'checkout' => gmdate('Y-m-d', time() + 16 * 86400), 'nights' => 2, 'adults' => 2, 'rooms' => 1, 'label' => 'admintest',
+        ]);
+        if (!str_starts_with((string) $tpl, 'https://')) {
+            Session::flash('Add a link pattern first.', 'error');
+        } elseif (!\App\Services\Travelpayouts::configured()) {
+            Session::flash('Save the Travelpayouts API token first (Admin, Integrations, Travelpayouts).', 'error');
+        } else {
+            $r = \App\Services\Travelpayouts::test((string) ($sample ?? $tpl));
+            Session::flash($p['name'] . ': ' . $r['message'], $r['ok'] ? 'ok' : 'error');
+        }
         redirect('/admin/partners#p-' . $slug);
     }
 

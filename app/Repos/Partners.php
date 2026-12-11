@@ -8,7 +8,9 @@ use App\Core\DB;
 /** Affiliate partners and the links we send travellers to */
 final class Partners
 {
-    public const PLACEHOLDERS = ['id', 'place', 'country', 'lat', 'lng', 'checkin', 'checkout', 'nights', 'adults', 'rooms', 'label'];
+    public const PLACEHOLDERS = ['id', 'place', 'city', 'country', 'country_slug', 'lat', 'lng', 'checkin', 'checkout', 'nights', 'adults', 'rooms', 'label'];
+    /** What each kind of partner is called on pages, in the order they are shown */
+    public const KINDS = ['hotels' => 'Places to stay', 'tickets' => 'Tickets and passes', 'transfers' => 'Airport transfer', 'cars' => 'Car rental', 'esim' => 'eSIM mobile data', 'tours' => 'Tours'];
 
     /** Partners that are switched on and have what they need to build a link */
     public static function live(string $kind = 'hotels'): array
@@ -32,7 +34,28 @@ final class Partners
     public static function ready(array $p): bool
     {
         $t = (string) $p['link_template'];
+        if (($p['via'] ?? null) === 'travelpayouts') {
+            return str_starts_with($t, 'https://') && \App\Services\Travelpayouts::configured();
+        }
         return str_starts_with($t, 'https://') && (!str_contains($t, '{id}') || trim((string) $p['affiliate_id']) !== '');
+    }
+
+    /** Live partners of every kind except tours (Viator has its own section), grouped by kind */
+    public static function extras(): array
+    {
+        $out = [];
+        foreach (DB::run("SELECT * FROM partners WHERE enabled = 1 AND kind NOT IN ('hotels', 'tours') ORDER BY sort, name")->fetchAll() as $p) {
+            if (self::ready($p)) {
+                $out[$p['kind']][] = $p;
+            }
+        }
+        $ordered = [];
+        foreach (array_keys(self::KINDS) as $k) {
+            if (isset($out[$k])) {
+                $ordered[$k] = $out[$k];
+            }
+        }
+        return $ordered;
     }
 
     /** Fill in the template. Every value is URL-encoded; the result must stay on the template's own site. */
@@ -45,9 +68,16 @@ final class Partners
         $fill = static function (string $tpl, array $vals): string {
             return preg_replace_callback('/\{(\w+)\}/', static fn($m) => array_key_exists($m[1], $vals) ? rawurlencode((string) $vals[$m[1]]) : '', $tpl);
         };
+        $v['country_slug'] = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) ($v['country'] ?? ''))), '-');
         $target = $fill((string) $p['link_template'], $v);
         if (parse_url($target, PHP_URL_HOST) !== parse_url((string) $p['link_template'], PHP_URL_HOST)) {
             return null;
+        }
+        if (($p['via'] ?? null) === 'travelpayouts') {
+            // tracking comes from Travelpayouts: drop parameters left empty (an unused aid= or label=)
+            $target = preg_replace('/([?&])[A-Za-z_]+=(?=&|$)/', '$1', $target);
+            $target = rtrim(str_replace('?&', '?', (string) preg_replace('/&{2,}/', '&', $target)), '?&');
+            return $target; // the controller turns this into the tracked link
         }
         $wrap = trim((string) $p['wrap_template']);
         if ($wrap !== '' && str_starts_with($wrap, 'https://') && str_contains($wrap, '{url}')) {
