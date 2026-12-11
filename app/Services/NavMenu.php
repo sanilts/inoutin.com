@@ -21,7 +21,7 @@ final class NavMenu
         if ($memo !== null) {
             return $memo;
         }
-        $file = BASE_PATH . '/storage/cache/nav-menu.json';
+        $file = BASE_PATH . '/storage/cache/nav-menu-v2.json';
         $raw = is_file($file) ? @file_get_contents($file) : false;
         $data = $raw !== false ? json_decode($raw, true) : null;
         if (is_array($data) && (int) ($data['built'] ?? 0) > time() - self::TTL) {
@@ -47,17 +47,19 @@ final class NavMenu
     /** Drop the cached copy (after an import or a photo change). */
     public static function forget(): void
     {
-        @unlink(BASE_PATH . '/storage/cache/nav-menu.json');
+        @unlink(BASE_PATH . '/storage/cache/nav-menu-v2.json');
     }
 
     private static function build(): array
     {
         // the best known places that have a credited photo, at most two per country
+        // (skipping maps, flags and satellite pictures: they look wrong as a travel photo)
         $rows = DB::run(
             'SELECT d.id, d.name, d.slug, d.description, c.name AS country, c.slug AS country_slug
                FROM destinations d JOIN countries c ON c.id = d.country_id
               WHERE d.image_file IS NOT NULL AND d.image_license IS NOT NULL
-              ORDER BY d.sitelinks DESC, d.id LIMIT 120'
+                AND d.image_file NOT REGEXP \'map|locator|location|flag|marble|satellite|orthographic|globe|[.]svg$\'
+              ORDER BY d.sitelinks DESC, d.id LIMIT 160'
         )->fetchAll();
         $places = [];
         $per = [];
