@@ -22,7 +22,7 @@ final class NavMenu
         if ($memo !== null) {
             return $memo;
         }
-        $file = BASE_PATH . '/storage/cache/nav-menu-v5.json';
+        $file = BASE_PATH . '/storage/cache/nav-menu-v6.json';
         $raw = is_file($file) ? @file_get_contents($file) : false;
         $data = $raw !== false ? json_decode($raw, true) : null;
         if (is_array($data) && (int) ($data['built'] ?? 0) > time() - self::TTL) {
@@ -48,7 +48,7 @@ final class NavMenu
     /** Drop the cached copy (after an import or a photo change). */
     public static function forget(): void
     {
-        @unlink(BASE_PATH . '/storage/cache/nav-menu-v5.json');
+        @unlink(BASE_PATH . '/storage/cache/nav-menu-v6.json');
     }
 
     private static function build(): array
@@ -73,6 +73,7 @@ final class NavMenu
             $places[] = [
                 'name' => $r['name'],
                 'country' => $r['country'],
+                'desc' => $r['description'] ? mb_strimwidth(ucfirst((string) $r['description']), 0, 44, '…') : null,
                 'url' => '/destinations/' . $k . '/' . $r['slug'],
                 'img' => '/media/d/' . (int) $r['id'],
             ];
