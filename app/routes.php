@@ -76,6 +76,7 @@ $router->post('/account/delete', [AuthController::class, 'delete']);
 $router->get('/privacy', [PageController::class, 'privacy']);
 $router->get('/terms', [PageController::class, 'terms']);
 $router->get('/review-guidelines', [PageController::class, 'guidelines']);
+$router->get('/credits', [PageController::class, 'credits']);
 
 // admin
 $router->get('/admin', [AdminController::class, 'dashboard']);

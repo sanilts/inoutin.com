@@ -33,7 +33,7 @@ $cookieLink = (string) \App\Services\Settings::get('tp_mode', 'off') === 'consen
 .site-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .site-foot ul a{color:#C9CBD9}
 .site-foot ul a:hover{color:#fff}
-.site-foot .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;padding:22px 0 30px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#9A9CB2;line-height:1.6}
+.site-foot .base{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;padding:22px 0 30px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#9A9CB2;line-height:1.6}
 .site-foot .base p{margin:0;max-width:760px}
 .site-foot .base a{color:#C9CBD9;text-decoration:underline}
 @media (max-width:900px){
@@ -90,12 +90,12 @@ $cookieLink = (string) \App\Services\Settings::get('tp_mode', 'off') === 'consen
           <li><a href="/review-guidelines">How reviews work</a></li>
           <li><a href="/privacy">Privacy notice</a></li>
           <li><a href="/terms">Terms of use</a></li>
+          <li><a href="/credits">Sources and credits</a></li>
           <?php if ($cookieLink): ?><li><a href="/privacy#cookies" onclick="return window.inoutinCookieSettings ? window.inoutinCookieSettings() : true">Cookie settings</a></li><?php endif; ?>
         </ul>
       </nav>
     </div>
     <div class="base">
-      <p>Destination data from <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a> (CC0). Travel guide extracts from <a href="https://en.wikivoyage.org/" rel="noopener">Wikivoyage</a> and <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> (CC BY-SA 4.0). Photos from <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, credited on each page.</p>
       <p>&copy; <?= date('Y') ?> inoutin.com</p>
     </div>
   </div>

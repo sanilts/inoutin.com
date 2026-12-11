@@ -32,6 +32,11 @@ final class PageController
         View::render('pages/terms', ['title' => 'Terms of use | inoutin', 'description' => 'The rules for using inoutin and its member accounts.'] + $this->legal());
     }
 
+    public function credits(): void
+    {
+        View::render('pages/credits', ['title' => 'Sources and credits | inoutin', 'description' => 'Where the places, guide text and photos on inoutin come from.']);
+    }
+
     public function guidelines(): void
     {
         View::render('pages/review-guidelines', ['title' => 'How reviews work | inoutin', 'description' => 'Who can write reviews on inoutin, what is allowed, and how we check them.'] + $this->legal());

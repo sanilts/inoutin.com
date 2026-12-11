@@ -48,7 +48,7 @@ final class SeoController
         }
         $urls = [];
         if ($name === 'pages') {
-            $urls = ['/', '/destinations', '/plan', '/privacy', '/terms', '/review-guidelines'];
+            $urls = ['/', '/destinations', '/plan', '/privacy', '/terms', '/review-guidelines', '/credits'];
             foreach (DB::run('SELECT slug FROM countries WHERE dest_count > 0 ORDER BY slug')->fetchAll() as $c) {
                 $urls[] = "/destinations/{$c['slug']}";
                 $urls[] = "/destinations/{$c['slug']}/things-to-do";
