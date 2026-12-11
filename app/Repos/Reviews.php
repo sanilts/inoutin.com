@@ -72,6 +72,25 @@ final class Reviews
     }
 
     /** Everything a member has written, with where it is */
+    /** Newest published reviews across the site, with the place, its photo and the author's first name */
+    public static function latest(int $limit = 3): array
+    {
+        return DB::run(
+            "SELECT r.id, r.rating, r.title, r.body, r.trip_type, r.visit_month, r.published_at, u.display_name,
+                    COALESCE(a.name, dd.name) AS subject_name, c.name AS country,
+                    CASE WHEN a.id IS NOT NULL THEN CONCAT('/things-to-do/', c.slug, '/', a.slug)
+                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug) END AS subject_url,
+                    CASE WHEN a.id IS NOT NULL AND a.image_file IS NOT NULL AND a.image_license IS NOT NULL THEN CONCAT('/media/a/', a.id)
+                         WHEN dd.id IS NOT NULL AND dd.image_file IS NOT NULL AND dd.image_license IS NOT NULL THEN CONCAT('/media/d/', dd.id) END AS subject_img
+             FROM reviews r JOIN users u ON u.id = r.user_id
+             LEFT JOIN attractions a ON r.subject_type = 'attraction' AND a.id = r.subject_id
+             LEFT JOIN destinations dd ON r.subject_type = 'destination' AND dd.id = r.subject_id
+             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id)
+             WHERE r.status = 'published' AND c.id IS NOT NULL
+             ORDER BY r.published_at DESC LIMIT " . max(1, min(12, $limit))
+        )->fetchAll();
+    }
+
     public static function byUser(int $userId): array
     {
         return DB::run(

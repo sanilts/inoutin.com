@@ -10,9 +10,22 @@ final class HomeController
 {
     public function index(): void
     {
+        $base = \App\Services\Seo::base();
+        try {
+            $reviews = \App\Repos\Reviews::latest(3);
+        } catch (\Throwable $e) {
+            $reviews = [];
+        }
         View::render('home', [
             'title'       => 'inoutin: plan trips that fit your time, budget and mood',
-            'description' => 'inoutin is an AI trip planner for day outings and longer holidays. Coming soon.',
+            'description' => 'Free AI trip planner for day outings and longer holidays: destinations, things to do, real travel times, tours and traveller reviews.',
+            'robots'      => \App\Services\Seo::robots(),
+            'menu'        => \App\Services\NavMenu::data(),
+            'reviews'     => $reviews,
+            'jsonld'      => [[
+                '@type' => 'WebSite', '@id' => $base . '/#website', 'name' => 'inoutin', 'url' => $base . '/',
+                'potentialAction' => ['@type' => 'SearchAction', 'target' => $base . '/search?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
+            ]],
         ]);
     }
 

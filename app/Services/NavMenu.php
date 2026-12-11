@@ -13,6 +13,7 @@ use App\Core\DB;
 final class NavMenu
 {
     private const TTL = 21600; // 6 hours
+    private const EMPTY = ['places' => [], 'countries' => [], 'popular' => [], 'things' => [], 'totals' => ['countries' => 0, 'destinations' => 0, 'things' => 0], 'built' => 0];
 
     /** @return array{places: array<int, array>, countries: array<int, array>, built: int} */
     public static function data(): array
@@ -21,7 +22,7 @@ final class NavMenu
         if ($memo !== null) {
             return $memo;
         }
-        $file = BASE_PATH . '/storage/cache/nav-menu-v3.json';
+        $file = BASE_PATH . '/storage/cache/nav-menu-v4.json';
         $raw = is_file($file) ? @file_get_contents($file) : false;
         $data = $raw !== false ? json_decode($raw, true) : null;
         if (is_array($data) && (int) ($data['built'] ?? 0) > time() - self::TTL) {
@@ -47,7 +48,7 @@ final class NavMenu
     /** Drop the cached copy (after an import or a photo change). */
     public static function forget(): void
     {
-        @unlink(BASE_PATH . '/storage/cache/nav-menu-v3.json');
+        @unlink(BASE_PATH . '/storage/cache/nav-menu-v4.json');
     }
 
     private static function build(): array
@@ -75,7 +76,7 @@ final class NavMenu
                 'url' => '/destinations/' . $k . '/' . $r['slug'],
                 'img' => '/media/d/' . (int) $r['id'],
             ];
-            if (count($places) >= 12) {
+            if (count($places) >= 16) {
                 break;
             }
         }
@@ -105,6 +106,35 @@ final class NavMenu
         )->fetchAll() as $c) {
             $popular[] = ['name' => $c['name'], 'url' => '/destinations/' . $c['slug'], 'img' => $c['cover_id'] ? '/media/d/' . (int) $c['cover_id'] : null];
         }
-        return ['places' => $places, 'countries' => $countries, 'popular' => $popular, 'built' => time()];
+        // the best known sights with a credited photo, at most one per destination
+        $things = [];
+        $seen = [];
+        foreach (DB::run(
+            'SELECT a.id, a.name, a.slug, a.category, a.heritage, a.destination_id, d.name AS dest_name, c.name AS country, c.slug AS country_slug
+               FROM attractions a JOIN countries c ON c.id = a.country_id LEFT JOIN destinations d ON d.id = a.destination_id
+              WHERE a.image_file IS NOT NULL AND a.image_license IS NOT NULL
+                AND a.image_file NOT REGEXP \'map|locator|location|flag|marble|satellite|orthographic|globe|[.]svg$\'
+              ORDER BY a.heritage DESC, a.sitelinks DESC, a.id LIMIT 80'
+        )->fetchAll() as $t) {
+            $k = (int) ($t['destination_id'] ?: -$t['id']);
+            if (isset($seen[$k])) {
+                continue;
+            }
+            $seen[$k] = true;
+            $things[] = [
+                'name' => $t['name'],
+                'where' => trim(($t['dest_name'] ? $t['dest_name'] . ', ' : '') . $t['country'], ', '),
+                'url' => '/things-to-do/' . $t['country_slug'] . '/' . $t['slug'],
+                'img' => '/media/a/' . (int) $t['id'],
+                'heritage' => (int) $t['heritage'] === 1,
+                'cat' => \App\Repos\Things::CATEGORIES[$t['category']] ?? '',
+            ];
+            if (count($things) >= 13) {
+                break;
+            }
+        }
+        $tot = DB::run('SELECT (SELECT COUNT(*) FROM countries WHERE dest_count > 0) AS countries, (SELECT COUNT(*) FROM destinations) AS destinations, (SELECT COUNT(*) FROM attractions) AS things')->fetch() ?: [];
+        $totals = ['countries' => (int) ($tot['countries'] ?? 0), 'destinations' => (int) ($tot['destinations'] ?? 0), 'things' => (int) ($tot['things'] ?? 0)];
+        return ['places' => $places, 'countries' => $countries, 'popular' => $popular, 'things' => $things, 'totals' => $totals, 'built' => time()];
     }
 }
