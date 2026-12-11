@@ -66,10 +66,6 @@ $ico = static fn(string $path) => '<svg viewBox="0 0 24 24" aria-hidden="true">'
 .mosaic .m span{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:rgba(14,16,36,.62);color:#fff;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mosaic .all{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#fff;font:inherit;font-weight:800;font-size:14px;color:var(--ink);box-shadow:0 6px 18px rgba(14,16,36,.2);cursor:pointer}
 .mosaic.none{display:flex;align-items:center;justify-content:center;height:200px;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/80px no-repeat}
-details.credits{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
-details.credits summary{cursor:pointer;width:max-content}
-details.credits ol{margin:6px 0 0;padding-left:18px;line-height:1.6}
-details.credits a{color:var(--muted)}
 .dtabs{position:sticky;top:68px;z-index:6;background:#fff;border-bottom:1px solid var(--line);margin:20px 0 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .dtabs a{flex:none;padding:14px 14px;font-weight:800;font-size:15px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
 .dtabs a:hover{color:var(--ink)}
@@ -89,7 +85,6 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 .about p.summary{margin:0;font-size:17px;line-height:1.7}
 .about .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .about button.more{margin-top:6px;border:0;background:none;padding:6px 0;font:inherit;font-weight:800;color:var(--hibiscus-dark);cursor:pointer}
-.about .src{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
 .chips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}
 .chips button small{color:var(--muted);font-weight:700}
@@ -177,11 +172,14 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
       <?php endforeach; ?>
       <?php if (count($photos) > 1): ?><button type="button" class="all" data-i="0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>See all <?= count($photos) ?> photos</button><?php endif; ?>
     </div>
-    <details class="credits"><summary>Photo credits</summary><ol>
-      <?php foreach ($photos as $ph): ?><li><?= e($ph['name']) ?>: <?= e($ph['author']) ?>, <?php if ($ph['license_url']): ?><a href="<?= e($ph['license_url']) ?>" rel="noopener license"><?= e($ph['license']) ?></a><?php else: ?><?= e($ph['license']) ?><?php endif; ?>, via <a href="<?= e($ph['page']) ?>" rel="noopener">Wikimedia Commons</a></li><?php endforeach; ?>
-    </ol></details>
   <?php else: ?>
     <div class="mosaic none" role="img" aria-label="No photo yet"></div>
+  <?php endif; ?>
+  <?php if ($photos || $d['summary']): ?>
+    <details class="credits"><summary>Sources and credits</summary><ol>
+      <?php if ($d['summary']): ?><li>Text: from the <a href="<?= e(\App\Services\Wikivoyage::pageUrl($d['wikivoyage_title'])) ?>" rel="noopener">Wikivoyage guide to <?= e($d['wikivoyage_title']) ?></a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">CC BY-SA 4.0</a>, shortened</li><?php endif; ?>
+      <?php foreach ($photos as $ph): ?><li><?= e($ph['name']) ?>: <?= e($ph['author']) ?>, <?php if ($ph['license_url']): ?><a href="<?= e($ph['license_url']) ?>" rel="noopener license"><?= e($ph['license']) ?></a><?php else: ?><?= e($ph['license']) ?><?php endif; ?>, via <a href="<?= e($ph['page']) ?>" rel="noopener">Wikimedia Commons</a></li><?php endforeach; ?>
+    </ol></details>
   <?php endif; ?>
 
   <nav class="dtabs" id="dtabs" aria-label="On this page">
@@ -218,7 +216,6 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
           <?php if ($d['summary']): ?>
             <p class="summary clamp" id="about-t"><?= e($d['summary']) ?></p>
             <button type="button" class="more" id="about-m" hidden>Read more</button>
-            <p class="src">From the <a href="<?= e(\App\Services\Wikivoyage::pageUrl($d['wikivoyage_title'])) ?>" rel="noopener">Wikivoyage guide to <?= e($d['wikivoyage_title']) ?></a>, CC BY-SA 4.0. <a href="<?= e(\App\Services\Wikivoyage::pageUrl($d['wikivoyage_title'])) ?>" rel="noopener">Full travel guide</a></p>
           <?php else: ?>
             <p class="summary"><?= e($d['name']) ?> is in <?= e($country['name']) ?><?= $nThings > 0 ? ', with ' . $nThings . ' things to do listed on inoutin' : '' ?>.</p>
           <?php endif; ?>

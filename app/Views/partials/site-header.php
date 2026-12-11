@@ -71,6 +71,10 @@
 .dphoto{border-radius:24px;overflow:hidden;background:var(--hibiscus-soft);aspect-ratio:4/3}
 .dphoto img{width:100%;height:100%;object-fit:cover}
 .dphoto.noimg{background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat}
+details.credits{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+details.credits summary{cursor:pointer;width:max-content}
+details.credits ol{margin:6px 0 0;padding-left:18px;line-height:1.6}
+details.credits a{color:var(--muted)}
 .credit{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
 .credit a{color:var(--muted)}
 .dinfo h1{margin:0;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.035em;line-height:1.05}

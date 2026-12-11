@@ -17,10 +17,11 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
       <div class="dphoto<?= $a['image_file'] ? '' : ' noimg' ?>">
         <?php if ($a['image_file']): ?><img src="/media/a/<?= (int) $a['id'] ?>" alt="<?= e($a['name']) ?>" width="720" height="540" onerror="this.parentNode.classList.add('noimg');this.remove()"><?php endif; ?>
       </div>
-      <?php if ($a['image_file']): ?>
-        <p class="credit">Photo: <?= e($a['image_author'] ?: 'Unknown author') ?>,
-          <?php if ($a['image_license_url']): ?><a href="<?= e($a['image_license_url']) ?>" rel="noopener license"><?= e($a['image_license']) ?></a><?php else: ?><?= e($a['image_license']) ?><?php endif; ?>,
-          via <a href="<?= e(\App\Services\Commons::pageUrl($a['image_file'])) ?>" rel="noopener">Wikimedia Commons</a></p>
+      <?php if ($a['image_file'] || $a['summary']): ?>
+        <details class="credits"><summary>Sources and credits</summary><ol>
+          <?php if ($a['summary']): ?><li>Text: from the <a href="<?= e(\App\Services\Wikipedia::pageUrl($a['wikipedia_title'])) ?>" rel="noopener">Wikipedia article <?= e($a['wikipedia_title']) ?></a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license">CC BY-SA 4.0</a>, shortened</li><?php endif; ?>
+          <?php if ($a['image_file']): ?><li>Photo: <?= e($a['image_author'] ?: 'Unknown author') ?>, <?php if ($a['image_license_url']): ?><a href="<?= e($a['image_license_url']) ?>" rel="noopener license"><?= e($a['image_license']) ?></a><?php else: ?><?= e($a['image_license']) ?><?php endif; ?>, via <a href="<?= e(\App\Services\Commons::pageUrl($a['image_file'])) ?>" rel="noopener">Wikimedia Commons</a></li><?php endif; ?>
+        </ol></details>
       <?php endif; ?>
     </div>
     <div class="dinfo">
@@ -36,7 +37,6 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
       <?php if ((int) $a['rating_count'] > 0): ?><p style="margin:14px 0 0"><a class="rating-line" href="#reviews"><?php $value = (float) $a['rating_avg']; require APP_PATH . '/Views/partials/stars.php'; ?> <?= e(number_format((float) $a['rating_avg'], 1)) ?> <small><?= (int) $a['rating_count'] ?> <?= (int) $a['rating_count'] === 1 ? 'review' : 'reviews' ?></small></a></p><?php endif; ?>
       <?php if ($a['summary']): ?>
         <p class="summary"><?= e($a['summary']) ?></p>
-        <p class="src">From the <a href="<?= e(\App\Services\Wikipedia::pageUrl($a['wikipedia_title'])) ?>" rel="noopener">Wikipedia article <?= e($a['wikipedia_title']) ?></a>, CC BY-SA 4.0.</p>
       <?php endif; ?>
       <div class="actions">
         <?php if ($a['dest_id']): ?><a class="btn primary" href="/plan?to=<?= (int) $a['dest_id'] ?>">Plan a trip to <?= e($a['dest_name']) ?></a><?php endif; ?>
