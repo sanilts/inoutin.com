@@ -36,6 +36,10 @@ final class Settings
         'maps' => ['Maps and traffic', 'Travel times that account for traffic by time of day and day of week.', [
             'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console: enable the Routes API, create a key restricted to the Routes API and this server\'s IP addresses. Stored encrypted.', ''],
         ]],
+        'travelpayouts' => ['Travelpayouts script', 'The site verification and Drive script from your Travelpayouts account (Drive can switch links to affiliate links and follow up with travellers). Use Verify only until Travelpayouts confirms the site, then switch to After consent so visitors in the EU, UK and elsewhere choose first.', [
+            'tp_project_id' => ['Project ID', 'number', 'The number after t= in the code Travelpayouts gives you, for example 615581.', ''],
+            'tp_mode'       => ['When to load it', 'select:off=Off|consent=After the visitor accepts (recommended)|verify=On every page, for verification only', '', 'off'],
+        ]],
         'company' => ['Company and legal', 'Shown in the privacy notice, terms and review guidelines. Have a lawyer check those pages before launch.', [
             'legal_operator'   => ['Company that runs inoutin', 'text', 'The registered name, for example a Pvt Ltd.', ''],
             'legal_address'    => ['Registered address', 'textarea', '', ''],

@@ -47,5 +47,6 @@ img,svg{max-width:100%;display:block}
 </head>
 <body>
 <?= $content ?>
+<?php require APP_PATH . '/Views/partials/partner-script.php'; ?>
 </body>
 </html>

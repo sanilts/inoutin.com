@@ -26,8 +26,10 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <li><strong>Location in the planner:</strong> your consent, given by tapping to share it. You can refuse and type a place instead.</li>
 </ul>
 
-<h2>Cookies</h2>
-<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in or fill in a form. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use advertising or analytics cookies, and our pages load no partner scripts. When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy.</p>
+<h2 id="cookies">Cookies</h2>
+<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in or fill in a form. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use analytics cookies.</p>
+<p><strong>Partner script, only if you accept.</strong> Our affiliate network, Travelpayouts, offers a script that can credit bookings to us when you follow our links to travel companies, switch ordinary links to affiliate links, and show travel offers. It may set cookies or similar identifiers. We load it only after you press "Accept" in the cookie box, and your choice is kept in your browser's storage, not on our servers. You can change it any time with "Cookie settings" at the bottom of every page. If you reject it, everything on inoutin still works.</p>
+<p>When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy.</p>
 
 <h2>Who we share it with</h2>
 <p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean) and our email delivery provider. Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>

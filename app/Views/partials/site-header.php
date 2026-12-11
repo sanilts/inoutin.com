@@ -64,6 +64,7 @@
 .pager a,.pager span{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}
 .pager span{background:var(--ink);color:#fff;border-color:var(--ink)}
 [id]{scroll-margin-top:84px}
+.site-head nav a{white-space:nowrap}
 a.rating-line{text-decoration:none}
 .site-head .me{display:inline-flex;align-items:center;gap:8px}
 .av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--hibiscus-soft);color:var(--hibiscus-dark);font-weight:800;font-size:14px}
