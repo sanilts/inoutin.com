@@ -11,11 +11,11 @@ $me = \App\Core\Auth::user(); ?>
       <form class="box" id="<?= e($group) ?>" method="post" action="/admin/settings/<?= e($group) ?>" autocomplete="off"><?= $csrf ?>
         <h2><?= e($gTitle) ?></h2>
         <p class="note" style="margin:-6px 0 16px"><?= e($gIntro) ?></p>
-        <?php foreach ($fields as $key => [$label, $type, $help]): $val = (string) Settings::get($key); ?>
-          <div class="field">
+        <?php foreach ($fields as $key => $fd): [$label, $type, $help] = $fd; $only = $fd[4] ?? ''; $val = (string) Settings::get($key); ?>
+          <div class="field"<?= $only !== '' ? ' data-only="' . e($only) . '"' : '' ?>>
             <label for="<?= e($key) ?>"><?= e($label) ?></label>
-            <?php if ($type === 'secret'): $saved = $val !== ''; ?>
-              <input type="password" id="<?= e($key) ?>" name="<?= e($key) ?>" value="" placeholder="<?= $saved ? 'Saved (ending ' . e(substr($val, -4)) . '). Type to replace.' : 'Not set' ?>" autocomplete="new-password">
+            <?php if ($type === 'secret'): $saved = $val !== ''; $mask = $saved ? Settings::mask($val) : ''; ?>
+              <input type="<?= $saved ? 'text' : 'password' ?>" class="secret" id="<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($mask) ?>" data-mask="<?= e($mask) ?>" placeholder="<?= $saved ? '' : 'Not set' ?>" autocomplete="off" spellcheck="false">
               <?php if ($saved): ?><label class="check" style="margin-top:6px;font-weight:500"><input type="checkbox" name="<?= e($key) ?>__clear" value="1"> Remove the saved value</label><?php endif; ?>
             <?php elseif (str_starts_with($type, 'select:')): ?>
               <select id="<?= e($key) ?>" name="<?= e($key) ?>"><?php foreach (explode('|', substr($type, 7)) as $o): [$ov, $ol] = explode('=', $o, 2); ?><option value="<?= e($ov) ?>"<?= $val === $ov ? ' selected' : '' ?>><?= e($ol) ?></option><?php endforeach; ?></select>
@@ -30,6 +30,17 @@ $me = \App\Core\Auth::user(); ?>
         <button class="btn primary small" type="submit">Save</button>
       </form>
       <?php if ($group === 'mail'): ?>
+        <script>
+        (function () {
+          var form = document.getElementById('mail'), pick = document.getElementById('mail_driver');
+          function show() {
+            form.querySelectorAll('[data-only]').forEach(function (f) {
+              f.hidden = f.getAttribute('data-only').split(',').indexOf(pick.value) < 0;
+            });
+          }
+          pick.addEventListener('change', show); show();
+        })();
+        </script>
         <form class="box" method="post" action="/admin/settings/test-mail" style="margin-top:-10px"><?= $csrf ?>
           <div class="field"><label for="to">Send a test email to</label><input type="email" id="to" name="to" value="<?= e($me['email'] ?? '') ?>"></div>
           <button class="btn ghost small" type="submit">Send test email</button>
@@ -43,4 +54,13 @@ $me = \App\Core\Auth::user(); ?>
     <?php endforeach; ?>
   </div>
 </main>
+<script>
+// saved keys show their first four characters; focusing the box clears it so a new key can be typed
+document.querySelectorAll('input.secret[data-mask]').forEach(function (i) {
+  var mask = i.getAttribute('data-mask');
+  if (!mask) return;
+  i.addEventListener('focus', function () { if (i.value === mask) { i.value = ''; i.type = 'password'; i.placeholder = 'Type a new value, or leave empty to keep ' + mask; } });
+  i.addEventListener('blur', function () { if (i.value === '') { i.type = 'text'; i.value = mask; } });
+});
+</script>
 <?php require APP_PATH . '/Views/partials/site-footer.php'; ?>

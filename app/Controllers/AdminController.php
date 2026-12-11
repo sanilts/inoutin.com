@@ -46,7 +46,8 @@ final class AdminController
                                  (SELECT COUNT(*) FROM reviews WHERE status = 'published') AS reviews, (SELECT COUNT(*) FROM attractions) AS things,
                                  (SELECT COUNT(*) FROM destinations) AS destinations")->fetch();
         $setup = [];
-        foreach (['mail_host' => 'Email (SMTP)', 'ai_api_key' => 'AI', 'google_routes_key' => 'Maps and traffic', 'legal_operator' => 'Company and legal'] as $k => $label) {
+        $setup['Email'] = Mailer::configured();
+        foreach (['ai_api_key' => 'AI', 'google_routes_key' => 'Maps and traffic', 'legal_operator' => 'Company and legal'] as $k => $label) {
             $setup[$label] = Settings::isSet($k);
         }
         $this->page('admin/dashboard', ['title' => 'Admin | inoutin', 'stats' => $stats, 'setup' => $setup]);
@@ -99,9 +100,10 @@ final class AdminController
         foreach (Settings::GROUPS[$group][2] as $key => [$label, $type]) {
             $val = trim((string) ($_POST[$key] ?? ''));
             if ($type === 'secret') {
+                $saved = (string) Settings::get($key, '');
                 if (!empty($_POST[$key . '__clear'])) {
                     Settings::set($key, null);
-                } elseif ($val !== '') {
+                } elseif ($val !== '' && !($saved !== '' && $val === Settings::mask($saved))) { // the mask itself means keep
                     Settings::set($key, $val);
                 }
                 continue; // blank means keep the saved secret
@@ -133,11 +135,11 @@ final class AdminController
         $u = $this->admin();
         $this->post('/admin/settings#mail');
         $to = trim((string) ($_POST['to'] ?? '')) ?: $u['email'];
-        if (!Settings::isSet('mail_host')) {
-            Session::flash('No SMTP server is saved, so the test was written to storage/logs/mail.log instead of being sent.', 'error');
+        if (!Mailer::configured()) {
+            Session::flash('No sending service is fully set up yet, so the test was written to storage/logs/mail.log instead of being sent.', 'error');
             Mailer::send($to, 'inoutin test email', 'This is a test from the inoutin admin area.');
         } elseif (Mailer::send($to, 'inoutin test email', "This is a test from the inoutin admin area.\n\nIf you can read this, email sending works.")) {
-            Session::flash("Test email sent to {$to}. Check the inbox and the spam folder.");
+            Session::flash('Test email sent to ' . $to . ' through ' . (Mailer::driver() === 'smtp' ? 'the SMTP server' : ucfirst(Mailer::driver())) . '. Check the inbox and the spam folder.');
         } else {
             Session::flash('Sending failed: ' . (Mailer::$lastError ?? 'unknown error'), 'error');
         }

@@ -15,13 +15,18 @@ final class Settings
 {
     /** Group => [title, intro, fields]. Field: key => [label, type, help, default] */
     public const GROUPS = [
-        'mail' => ['Email (SMTP)', 'Used for sign-up confirmations, password resets and review decisions. Any SMTP provider works: Postmark, Brevo, Amazon SES, Microsoft 365, Zoho.', [
-            'mail_host'      => ['SMTP server', 'text', 'For example smtp.postmarkapp.com. Leave empty to write emails to storage/logs/mail.log instead of sending.', ''],
-            'mail_port'      => ['Port', 'number', '587 (STARTTLS) or 465 (SSL).', '587'],
-            'mail_user'      => ['Username', 'text', '', ''],
-            'mail_pass'      => ['Password', 'secret', 'Stored encrypted. Leave blank to keep the saved one.', ''],
-            'mail_from'      => ['From address', 'email', 'Must be a sender your provider has verified, for example noreply@inoutin.com.', 'noreply@inoutin.com'],
-            'mail_from_name' => ['From name', 'text', '', 'inoutin'],
+        'mail' => ['Email', 'Used for sign-up confirmations, password resets and review decisions. Connect a sending service by API, or any SMTP server. Until one is set up, emails are written to storage/logs/mail.log.', [
+            'mail_driver'     => ['Sending service', 'select:smtp=SMTP server|postmark=Postmark|sendgrid=SendGrid|mailgun=Mailgun|ses=Amazon SES|brevo=Brevo (Sendinblue)|resend=Resend|mailjet=Mailjet|sparkpost=SparkPost', '', 'smtp'],
+            'mail_host'       => ['SMTP server', 'text', 'For example smtp.office365.com or smtp.zoho.com.', '', 'smtp'],
+            'mail_port'       => ['Port', 'number', '587 (STARTTLS) or 465 (SSL).', '587', 'smtp'],
+            'mail_user'       => ['Username', 'text', '', '', 'smtp'],
+            'mail_pass'       => ['Password', 'secret', 'Stored encrypted.', '', 'smtp'],
+            'mail_api_key'    => ['API key', 'secret', 'Postmark: the Server API token. Amazon SES: the access key ID. Others: an API key with permission to send. Stored encrypted.', '', 'postmark,sendgrid,mailgun,ses,brevo,resend,mailjet,sparkpost'],
+            'mail_api_secret' => ['Secret key', 'secret', 'Mailjet: the secret key. Amazon SES: the secret access key. Stored encrypted.', '', 'ses,mailjet'],
+            'mail_domain'     => ['Sending domain', 'text', 'The domain set up in Mailgun, for example mg.inoutin.com.', '', 'mailgun'],
+            'mail_region'     => ['Region', 'text', 'Amazon SES: for example ap-south-1 or eu-west-1. Mailgun and SparkPost: us or eu.', '', 'mailgun,ses,sparkpost'],
+            'mail_from'       => ['From address', 'email', 'Must be a sender or domain your service has verified, for example noreply@inoutin.com.', 'noreply@inoutin.com'],
+            'mail_from_name'  => ['From name', 'text', '', 'inoutin'],
         ]],
         'ai' => ['AI', 'The language model behind the trip planner. Pick a provider and paste an API key from its console.', [
             'ai_provider' => ['Provider', 'select:anthropic=Anthropic Claude|openai=OpenAI|gemini=Google Gemini', '', 'anthropic'],
@@ -78,6 +83,12 @@ final class Settings
         }
         DB::run('INSERT INTO app_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)', [$key, $value]);
         self::$cache = null;
+    }
+
+    /** How a saved secret is shown in its input: the first four characters, then dots */
+    public static function mask(string $value): string
+    {
+        return mb_substr($value, 0, 4) . str_repeat('•', 12);
     }
 
     public static function field(string $key): ?array
