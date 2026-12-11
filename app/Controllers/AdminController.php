@@ -7,6 +7,7 @@ use App\Core\Auth;
 use App\Core\DB;
 use App\Core\Session;
 use App\Core\View;
+use App\Repos\Partners;
 use App\Repos\Reviews;
 use App\Services\AI;
 use App\Services\Mailer;
@@ -48,6 +49,7 @@ final class AdminController
                                  (SELECT COUNT(*) FROM destinations) AS destinations")->fetch();
         $setup = [];
         $setup['Email'] = Mailer::configured();
+        $setup['Hotel partners (' . count(Partners::live('hotels')) . ' live)'] = count(Partners::live('hotels')) > 0;
         foreach (['ai_api_key' => 'AI', 'google_routes_key' => 'Maps and traffic', 'legal_operator' => 'Company and legal'] as $k => $label) {
             $setup[$label] = Settings::isSet($k);
         }
@@ -167,6 +169,63 @@ final class AdminController
               . ($r['minutes_no_traffic'] !== null ? " ({$r['minutes_no_traffic']} min with empty roads)" : '') . ", {$r['km']} km."
             : 'Google Routes test failed: ' . $r['error'], $r['ok'] ? 'ok' : 'error');
         redirect('/admin/settings#maps');
+    }
+
+    /* ---------------------------------------------------------------- affiliate partners */
+    public function partners(): void
+    {
+        $this->admin();
+        $this->page('admin/partners', ['title' => 'Partners | Admin', 'rows' => Partners::all(), 'clicks' => Partners::stats(30), 'top' => Partners::topPlaces(30)]);
+    }
+
+    public function savePartner(string $slug): void
+    {
+        $this->admin();
+        $this->post('/admin/partners');
+        $p = Partners::bySlug($slug);
+        if (!$p) {
+            redirect('/admin/partners');
+        }
+        $tpl = trim((string) ($_POST['link_template'] ?? ''));
+        $wrap = trim((string) ($_POST['wrap_template'] ?? ''));
+        $name = trim((string) ($_POST['name'] ?? $p['name']));
+        $errors = [];
+        if ($tpl !== '' && (!str_starts_with($tpl, 'https://') || !parse_url($tpl, PHP_URL_HOST) || preg_match('/\{[^}]*\}/', (string) parse_url($tpl, PHP_URL_HOST)))) {
+            $errors[] = 'the link must start with https:// and the website part cannot contain a {placeholder}';
+        }
+        if ($wrap !== '' && (!str_starts_with($wrap, 'https://') || !str_contains($wrap, '{url}'))) {
+            $errors[] = '"Wrap with" must start with https:// and contain {url}';
+        }
+        if ($errors) {
+            Session::flash($p['name'] . ' not saved: ' . implode('; ', $errors) . '.', 'error');
+            redirect('/admin/partners#p-' . $slug);
+        }
+        DB::run('UPDATE partners SET name = ?, enabled = ?, affiliate_id = ?, link_template = ?, wrap_template = ?, sort = ? WHERE id = ?', [
+            mb_substr($name !== '' ? $name : $p['name'], 0, 80), empty($_POST['enabled']) ? 0 : 1,
+            mb_substr(trim((string) ($_POST['affiliate_id'] ?? '')), 0, 190) ?: null,
+            $tpl !== '' ? mb_substr($tpl, 0, 1000) : null, $wrap !== '' ? mb_substr($wrap, 0, 1000) : null,
+            max(0, min(999, (int) ($_POST['sort'] ?? $p['sort']))), $p['id'],
+        ]);
+        $fresh = Partners::bySlug($slug);
+        Session::flash($fresh['enabled'] && !Partners::ready($fresh)
+            ? $fresh['name'] . ' saved, but it stays hidden until it has a link and your affiliate ID.'
+            : $fresh['name'] . ' saved.', $fresh['enabled'] && !Partners::ready($fresh) ? 'error' : 'ok');
+        redirect('/admin/partners#p-' . $slug);
+    }
+
+    public function addPartner(): void
+    {
+        $this->admin();
+        $this->post('/admin/partners');
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
+        if ($slug === '' || Partners::bySlug($slug)) {
+            Session::flash('Give the partner a new, unique name.', 'error');
+            redirect('/admin/partners');
+        }
+        DB::run('INSERT INTO partners (slug, name, kind, sort) VALUES (?, ?, ?, 200)', [substr($slug, 0, 40), mb_substr($name, 0, 80), 'hotels']);
+        Session::flash($name . ' added. Fill in its link below.');
+        redirect('/admin/partners#p-' . substr($slug, 0, 40));
     }
 
     /* ---------------------------------------------------------------- members */

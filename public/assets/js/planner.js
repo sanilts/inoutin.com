@@ -426,6 +426,30 @@
     chat.append(el('div', { class: 'msg bot', style: { maxWidth: '100%', width: '100%' } }, card));
   }
 
+  /** Hotel partner buttons for a trip with a known place and fixed dates */
+  function stayLinks() {
+    const s = S.state;
+    const node = document.getElementById('plan-stay');
+    if (!node || s.mode === 'day' || s.destMode !== 'known' || !s.dest || s.flexible || !s.start) return;
+    let partners = [];
+    try { partners = JSON.parse(node.textContent) || []; } catch (e) { return; }
+    if (!partners.length) return;
+    const start = new Date(s.start + 'T12:00:00');
+    const end = new Date(start.getTime() + (s.nights || 2) * 864e5);
+    const ymd = (d) => d.toISOString().slice(0, 10);
+    const q = new URLSearchParams({ in: ymd(start), out: ymd(end), ad: s.who === 'solo' ? '1' : '2', src: 'planner' });
+    if (s.dest.source === 'destination' && s.dest.id) q.set('d', s.dest.id);
+    else {
+      q.set('place', [s.dest.label, s.dest.detail].filter(Boolean).join(', '));
+      if (s.dest.lat != null) { q.set('lat', s.dest.lat); q.set('lng', s.dest.lon); }
+    }
+    const links = partners.map((p) => el('a', { href: `/go/${encodeURIComponent(p.slug)}?${q}`, target: '_blank', rel: 'noopener sponsored' }, `${p.name} \u2197`));
+    chat.append(el('div', { class: 'msg bot', style: { maxWidth: '100%', width: '100%' } },
+      el('div', { class: 'staybox' }, el('b', {}, `Where to stay in ${s.dest.label}, ${nice(s.start)} for ${s.nights} night${s.nights === 1 ? '' : 's'}`),
+        el('div', { class: 'links' }, links),
+        el('small', {}, 'Opens the partner site in a new tab. inoutin may earn a commission if you book, at no extra cost to you.'))));
+  }
+
   function doneDock() {
     const go = el('button', { type: 'button', class: 'chip primary', style: { '--i': 0 } }, 'Find my plan');
     go.addEventListener('click', async () => {
@@ -433,6 +457,7 @@
       me('Find my plan', true);
       await typing(800);
       bot(['Thanks! Matching places, live travel times and prices is the part we are building next.', { small: 'Your answers are kept on this device only, so you can come back to them.' }], true);
+      stayLinks();
       dock.append(footer(el('button', { type: 'button', class: 'chip', onclick: restart }, 'Plan another trip')));
       scrollDown();
     });

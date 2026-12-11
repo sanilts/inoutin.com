@@ -21,6 +21,7 @@ final class PlanController
         }
         View::render('plan', [
             'prefill'     => $prefill,
+            'stay'        => array_map(static fn($p) => ['slug' => $p['slug'], 'name' => $p['name']], \App\Repos\Partners::live('hotels')),
             'title'       => 'Plan a trip | inoutin',
             'description' => 'Tell inoutin where you are, how much time you have and what you enjoy, and get a plan that fits.',
             'robots'      => 'noindex',

@@ -45,6 +45,8 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
     </div>
   </section>
 
+  <?php $stayName = $a['name']; $stayParam = 'a'; $stayId = (int) $a['id']; require APP_PATH . '/Views/partials/stay.php'; ?>
+
   <?php require APP_PATH . '/Views/partials/reviews.php'; ?>
 
   <?php if ($nearby): ?>

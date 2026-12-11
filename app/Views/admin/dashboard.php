@@ -12,7 +12,7 @@
   <div class="box">
     <h2>Integrations</h2>
     <?php foreach ($setup as $label => $ok): ?>
-      <p style="margin:0 0 8px"><span class="<?= $ok ? 'ok-dot' : 'no-dot' ?>"></span><?= e($label) ?>: <?= $ok ? 'set up' : '<a href="/admin/settings">not set up yet</a>' ?></p>
+      <p style="margin:0 0 8px"><span class="<?= $ok ? 'ok-dot' : 'no-dot' ?>"></span><?= e($label) ?>: <?= $ok ? 'set up' : '<a href="' . (str_starts_with($label, 'Hotel') ? '/admin/partners' : '/admin/settings') . '">not set up yet</a>' ?></p>
     <?php endforeach; ?>
   </div>
 </main>

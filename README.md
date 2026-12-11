@@ -73,3 +73,9 @@ Run as root on a fresh Ubuntu droplet, in order:
 - Make an admin after signing up on the site: `php bin/make-admin.php you@example.com`
 - Daily clean-up (declined reviews after 180 days, expired links, old sign-in records): `bin/housekeeping.php`, run by cron.
 - Policy pages: `/privacy`, `/terms`, `/review-guidelines`. Bump `Users::TERMS_VERSION` when they change materially.
+
+## Hotels: affiliate partners
+
+- Admin, Partners: Booking.com, Agoda, Expedia, Hotels.com, Trip.com and Stay22 come preset (off). Add your affiliate ID, check the link pattern, use "Try the link", then switch on. Networks such as Awin or Travelpayouts: put their tracking link in "Wrap with" with `{url}`.
+- "Where to stay" box on destination and attraction pages and on the planner's last step. Buttons go through `/go/{partner}`, which counts the click (partner, page, time; nothing personal) and redirects only to that partner's own site.
+- Live prices on our pages need each partner's API approval (Booking.com Demand API, Agoda Search API, Expedia Rapid); the link layer stays as the fallback.

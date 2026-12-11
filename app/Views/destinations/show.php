@@ -36,6 +36,8 @@ $osm = $d['lat'] !== null ? sprintf('https://www.openstreetmap.org/?mlat=%1$s&ml
     </div>
   </section>
 
+  <?php $stayName = $d['name']; $stayParam = 'd'; $stayId = (int) $d['id']; require APP_PATH . '/Views/partials/stay.php'; ?>
+
   <?php if ($things): $place = $d; ?>
     <section class="near">
       <div class="sechead"><h2>Top things to do in <?= e($place['name']) ?></h2>

@@ -7,7 +7,10 @@
 <p>These terms apply when you use inoutin.com, which is run by <?= e($operator) ?>. By creating an account you agree to them. If you do not agree, please do not create an account.</p>
 
 <h2>What inoutin is</h2>
-<p>inoutin helps you discover places and plan trips. We do not sell travel or take payments. Some links take you to other companies' websites, and we may earn a commission if you book there; we say so next to those links. Bookings are between you and that company, under their terms.</p>
+<p>inoutin helps you discover places and plan trips. We do not sell travel or take payments. Bookings you make on a partner's website are between you and that company, under their terms.</p>
+
+<h2 id="money">How inoutin makes money</h2>
+<p>inoutin is free to use. Some buttons, such as "See prices on" a booking site, are affiliate links: if you book after clicking one, that company may pay us a commission. You pay the same price as you would going to the site directly. We say so next to every such link. Partners cannot pay to change the order of places, the ratings or the reviews on inoutin. When you click a partner link we count the click (which partner and which page) without recording who you are; the partner's own site may then set its own cookies under its privacy policy.</p>
 
 <h2>Information on the site</h2>
 <p>Place information comes from open sources such as Wikidata, Wikipedia, Wikivoyage and Wikimedia Commons, and from our members. We work to keep it right, but opening hours, prices, access and safety can change. Check important details with the place or the official source before you travel.</p>

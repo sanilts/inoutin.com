@@ -14,6 +14,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <tr><td>Reviews, ratings, when you visited, who you went with, helpful votes and reports</td><td>When you write or interact with reviews</td><td>To publish reviews and keep them trustworthy</td></tr>
 <tr><td>The date you accepted our terms, and the version</td><td>At sign-up</td><td>To keep a record of your agreement</td></tr>
 <tr><td>Your answers in the trip planner and, if you allow it, your device's location</td><td>When you use the planner</td><td>To suggest places. Kept in your browser for this visit; location is only used if you tap to share it</td></tr>
+<tr><td>Clicks on partner links (which partner, which page, when). No name, IP address or cookie is stored with it</td><td>When you click "See prices on" a partner</td><td>To count which partners and places are useful, and to check commissions</td></tr>
 <tr><td>Technical data: IP address, browser type, pages requested</td><td>Every visit (server logs)</td><td>To keep the site secure and working, and to stop abuse such as password guessing</td></tr>
 </table>
 <p>We do not ask for sensitive data and we do not buy data about you from others.</p>
@@ -26,7 +27,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 </ul>
 
 <h2>Cookies</h2>
-<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in or fill in a form. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use advertising or analytics cookies. If we add links to partner sites that set their own cookies, we will ask for your consent first.</p>
+<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in or fill in a form. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use advertising or analytics cookies, and our pages load no partner scripts. When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy.</p>
 
 <h2>Who we share it with</h2>
 <p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean) and our email delivery provider. Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>

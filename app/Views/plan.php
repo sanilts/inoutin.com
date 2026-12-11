@@ -62,6 +62,12 @@ body{background:#FFF7F9}
 .brief li{display:flex;gap:10px;font-size:15.5px}
 .brief li b{min-width:92px;color:var(--muted);font-weight:700;font-size:14px;padding-top:1px}
 @media (max-width:480px){.chat{padding:16px 14px 10px}.dock{padding-inline:14px}.bub{font-size:16px}.tiles{grid-template-columns:repeat(3,1fr);gap:8px}.tile{padding:10px 4px;font-size:12.5px;gap:5px;border-radius:14px}.tile svg{width:24px;height:24px}}
+.staybox{margin-top:10px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.staybox b{display:block;margin-bottom:8px}
+.staybox .links{display:flex;flex-wrap:wrap;gap:8px}
+.staybox a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);font-weight:800;text-decoration:none;color:var(--ink)}
+.staybox a:first-child{background:var(--hibiscus);border-color:var(--hibiscus);color:#fff}
+.staybox small{display:block;margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.45}
 </style>
 
 <div class="app">
@@ -74,5 +80,6 @@ body{background:#FFF7F9}
   <section class="dock" id="dock" aria-label="Your answer"></section>
 </div>
 <noscript><p class="wrap" style="padding:20px">The trip planner needs JavaScript turned on.</p></noscript>
-<?php if (!empty($prefill)): ?><script type="application/json" id="plan-prefill"><?= json_encode($prefill, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+<?php if (!empty($stay)): ?><script type="application/json" id="plan-stay"><?= json_encode($stay, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+<?php endif; ?><?php if (!empty($prefill)): ?><script type="application/json" id="plan-prefill"><?= json_encode($prefill, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endif; ?><script src="<?= e(asset('assets/js/planner.js')) ?>" defer></script>

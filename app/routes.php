@@ -69,3 +69,9 @@ $router->post('/admin/settings/test-ai', [AdminController::class, 'testAi']);
 $router->post('/admin/settings/test-routes', [AdminController::class, 'testRoutes']);
 $router->post('/admin/settings/{group}', [AdminController::class, 'saveSettings']);
 $router->get('/admin/members', [AdminController::class, 'members']);
+$router->get('/admin/partners', [AdminController::class, 'partners']);
+$router->post('/admin/partners/add', [AdminController::class, 'addPartner']);
+$router->post('/admin/partners/{slug}', [AdminController::class, 'savePartner']);
+
+// affiliate click-outs
+$router->get('/go/{partner}', [App\Controllers\GoController::class, 'go']);

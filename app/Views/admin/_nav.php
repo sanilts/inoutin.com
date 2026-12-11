@@ -1,6 +1,6 @@
 <?php require APP_PATH . '/Views/partials/form-styles.php';
 $path = strtok((string) ($_SERVER['REQUEST_URI'] ?? ''), '?');
-$items = ['/admin' => 'Overview', '/admin/reviews' => 'Reviews', '/admin/settings' => 'Integrations', '/admin/members' => 'Members']; ?>
+$items = ['/admin' => 'Overview', '/admin/reviews' => 'Reviews', '/admin/settings' => 'Integrations', '/admin/partners' => 'Partners', '/admin/members' => 'Members']; ?>
 <style>
 .adm{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .adm a{padding:9px 14px;border-radius:12px;font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none}
