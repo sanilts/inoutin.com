@@ -6,6 +6,7 @@
 .site-head nav a{padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none}
 .site-head nav a:hover,.site-head nav a[aria-current]{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
 .site-head nav a.cta{background:var(--hibiscus);color:#fff}
+.site-head nav a.sicon{display:inline-flex;align-items:center;padding:10px}
 .site-head nav a.cta:hover{background:var(--hibiscus-dark);color:#fff}
 .site-foot{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:13.5px;color:var(--muted)}
 .site-foot p{margin:6px 0}
@@ -81,6 +82,7 @@ a.rating-line{text-decoration:none}
     <a href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"></a>
     <nav aria-label="Main">
       <?php $me = \App\Core\Auth::user(); ?>
+      <a href="/search" class="sicon" aria-label="Search"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/search') ? ' aria-current="page"' : '' ?>><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
       <a href="/destinations"<?= preg_match('~^/(destinations|things-to-do)~', (string) ($_SERVER['REQUEST_URI'] ?? '')) ? ' aria-current="page"' : '' ?>>Destinations</a>
       <?php if ($me): ?>
         <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin" class="hide-sm"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/admin') ? ' aria-current="page"' : '' ?>>Admin</a><?php endif; ?>

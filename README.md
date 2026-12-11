@@ -91,6 +91,13 @@ Run as root on a fresh Ubuntu droplet, in order:
 - Plans live at `/trip/{token}` (not indexed). Whoever made one (same browser session) can change it: move places earlier or later or to another day, remove, add from the ideas, add or remove days; each change rebuilds the times. Members keep plans in My trips (`/account#trips`); kept trips are in the data export and are deleted with the account. Unkept plans are deleted after 30 days by `bin/housekeeping.php`.
 - The day-out planner with live traffic from where you are moved to `/plan/nearby`.
 
+## Search engines, search and trip extras
+
+- Admin, Integrations, Search engines: while "Let search engines list the site" is off (the default), destination and things-to-do pages carry `noindex` and `/sitemap.xml` answers 404. Switched on, they are indexable, `robots.txt` (served by `SeoController`) lists the sitemap, and `/sitemap.xml` indexes `/sitemaps/pages.xml`, `/sitemaps/destinations.xml` and `/sitemaps/things-N.xml` (40,000 addresses each).
+- Destination and things-to-do pages include schema.org data (TouristDestination, TouristAttraction with geo, photo and, only from inoutin members' own reviews, a rating; BreadcrumbList) and use their own photo for link previews.
+- `/search?q=` finds countries, destinations and things to do by name (search icon in the header).
+- Trip plans with dates can be added to a calendar (`/trip/{token}/calendar.ics`, one event per stop at its planned time, local time) and printed (print layout hides buttons, partners and ideas).
+
 ## Travelpayouts partner links
 
 - Admin, Integrations, Travelpayouts: API token (profile menu in Travelpayouts), partner ID (marker) and project ID. Partners with "Track through Travelpayouts" ticked (Admin, Partners) keep the brand's own address as the link pattern; on click, `/go/{partner}` asks the Links API (`App\Services\Travelpayouts`) for the tracked link, keeps it 30 days in `tp_links`, and falls back to the plain brand address if Travelpayouts cannot make one (program not joined). "Check tracking with Travelpayouts" on each partner tests it.

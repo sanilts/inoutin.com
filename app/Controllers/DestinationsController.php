@@ -19,7 +19,7 @@ final class DestinationsController
         View::render('destinations/index', [
             'title'       => 'Tourist destinations by country | inoutin',
             'description' => 'Browse the most popular tourist destinations in every country, with photos and travel guides.',
-            'robots'      => 'noindex',
+            'robots'      => \App\Services\Seo::robots(),
             'groups'      => Places::countriesByContinent(),
             'totals'      => $totals,
         ]);
@@ -37,7 +37,7 @@ final class DestinationsController
         View::render('destinations/country', [
             'title'       => "Top places to visit in {$c['name']} | inoutin",
             'description' => "The most popular tourist destinations in {$c['name']}: cities, nature, beaches and sights, with photos and travel guides.",
-            'robots'      => 'noindex',
+            'robots'      => \App\Services\Seo::robots(),
             'country'     => $c,
             'type'        => $type,
             'counts'      => Places::categoryCounts((int) $c['id']),
@@ -65,7 +65,9 @@ final class DestinationsController
         View::render('destinations/show', [
             'title'       => "{$d['name']}, {$c['name']} | inoutin",
             'description' => $d['description'] ? ucfirst($d['description']) . '. Plan a trip to ' . $d['name'] . ' with inoutin.' : "Plan a trip to {$d['name']}, {$c['name']}.",
-            'robots'      => 'noindex',
+            'robots'      => \App\Services\Seo::robots(),
+            'jsonld'      => \App\Services\Seo::destination($c, $d),
+            'ogImage'     => $d['image_file'] ? '/media/d/' . (int) $d['id'] : null,
             'country'     => $c,
             'place'       => $d,
             'nearby'      => Places::nearby($d),

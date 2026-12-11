@@ -49,6 +49,9 @@ final class Settings
             'tp_project_id' => ['Project ID', 'number', 'The project these links and the script belong to: the number after t= in the script code, for example 615581.', '615581'],
             'tp_mode'       => ['When to load it', 'select:off=Off|consent=After the visitor accepts (recommended)|verify=On every page, for verification only', '', 'off'],
         ]],
+        'search' => ['Search engines', 'While this is off, every page asks Google and others not to list it (noindex), and there is no sitemap. Switch it on once the legal pages are checked and you are happy for the site to appear in search results; then submit the sitemap in Google Search Console and Bing Webmaster Tools.', [
+            'seo_index' => ['Let search engines list the site', 'select:off=Off (pages are not listed)|on=On (pages are listed, sitemap published)', 'Sitemap address once on: /sitemap.xml', 'off'],
+        ]],
         'company' => ['Company and legal', 'Shown in the privacy notice, terms and review guidelines. Have a lawyer check those pages before launch.', [
             'legal_operator'   => ['Company that runs inoutin', 'text', 'The registered name, for example a Pvt Ltd.', ''],
             'legal_address'    => ['Registered address', 'textarea', '', ''],

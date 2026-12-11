@@ -116,6 +116,22 @@ body{background:var(--bg-soft)}
 .addday{display:none;width:100%;min-height:54px;border-radius:18px;border:2px dashed #D9DAE3;background:#fff;font:inherit;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:18px}
 .editing .addday{display:block}
 .addday:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
+@media print{
+  .site-head,.site-foot,footer,.tbar,.daynav,.edit,.addday,.toast,#cc,.extras,.sbox,#ideas,#tours,.ai .load,.mapbox .lg button{display:none!important}
+  body,main.trip{background:#fff}
+  .trip{width:100%;margin:0}
+  .thero{min-height:0;background:#fff!important;color:var(--ink)}
+  .thero img,.thero::after{display:none}
+  .thero .in{padding:0 0 10px}
+  .thero .chips span{background:#F4F4F8;color:var(--ink)}
+  .tgrid{display:block}
+  .side{position:static}
+  .mapbox{break-inside:avoid;max-width:520px;margin:0 0 16px}
+  .day{break-inside:avoid-page;border:1px solid #ddd}
+  .stop{break-inside:avoid}
+  .tidea{border:1px solid #ddd}
+  a{color:var(--ink)}
+}
 @media (max-width:980px){.tgrid{grid-template-columns:1fr}.side{position:static}.mapbox{order:-1}}
 @media (max-width:560px){
   .thero{min-height:240px;border-radius:22px}.thero .in{padding:20px}
@@ -148,6 +164,8 @@ body{background:var(--bg-soft)}
     <button type="button" class="keep" id="keep" aria-pressed="<?= $saved ? 'true' : 'false' ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5.5 5.5 5.5 0 0121.5 12C19 16.5 12 21 12 21z"/></svg><span><?= $saved ? 'Kept in My trips' : 'Keep in My trips' ?></span></button>
     <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
     <?php if ($canEdit): ?><button type="button" id="editbtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Change the plan</span></button><?php endif; ?>
+    <?php if ($plan['start']): ?><a href="/trip/<?= e($trip['token']) ?>/calendar.ics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add to calendar</a><?php endif; ?>
+    <button type="button" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>Print</button>
     <span class="spacer"></span>
     <?php if ($place['url']): ?><a href="<?= e($place['url']) ?>">About <?= e($place['name']) ?></a><?php endif; ?>
     <a href="/plan">New trip</a>

@@ -60,7 +60,9 @@ final class ThingsController
         View::render('things/show', [
             'title'       => "{$a['name']}, {$where} | inoutin",
             'description' => ($a['description'] ? ucfirst($a['description']) . '. ' : '') . "Photos, map and nearby things to do in {$where}.",
-            'robots'      => 'noindex',
+            'robots'      => \App\Services\Seo::robots(),
+            'jsonld'      => \App\Services\Seo::attraction($c, $a, (int) ($a['rating_count'] ?? 0), isset($a['rating_avg']) && $a['rating_avg'] !== null ? (float) $a['rating_avg'] : null),
+            'ogImage'     => $a['image_file'] ? '/media/a/' . (int) $a['id'] : null,
             'country'     => $c,
             'thing'       => $a,
             'nearby'      => Things::nearby($a),
@@ -108,7 +110,7 @@ final class ThingsController
         View::render('things/list', [
             'title'       => "Things to do in {$name}" . ($d ? ", {$c['name']}" : '') . ' | inoutin',
             'description' => "The top things to do in {$name}: landmarks, museums, historic sites, nature and more, with photos and maps.",
-            'robots'      => 'noindex',
+            'robots'      => \App\Services\Seo::robots(),
             'country'     => $c,
             'place'       => $d,
             'name'        => $name,

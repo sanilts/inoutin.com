@@ -22,7 +22,9 @@ $canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
-<meta property="og:image" content="https://<?= e($_SERVER['HTTP_HOST'] ?? 'inoutin.com') ?>/assets/img/og-image.png">
+<meta property="og:image" content="<?= e(\App\Services\Seo::base() . (!empty($ogImage) ? $ogImage : '/assets/img/og-image.png')) ?>">
+<?php if (!empty($jsonld)): ?><?= \App\Services\Seo::script($jsonld) ?>
+<?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>

@@ -119,6 +119,8 @@
     if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { /* cancelled */ } }
     try { await navigator.clipboard.writeText(url); toast('Link copied. Anyone with it can see this plan.'); } catch (e) { window.prompt('Copy this link', url); }
   });
+  const pr = $('print');
+  if (pr) pr.addEventListener('click', () => window.print());
   const del = $('del');
   if (del) del.addEventListener('click', async () => {
     if (!window.confirm('Remove this trip from My trips? It cannot be undone.')) return;

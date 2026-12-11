@@ -212,6 +212,64 @@ final class TripController
         View::json(['ok' => true, 'url' => '/account#trips']);
     }
 
+    /** GET /trip/{token}/calendar.ics : the plan's stops as calendar events (plans with dates only) */
+    public function calendar(string $token): void
+    {
+        $t = $this->find($token);
+        $plan = $t ? json_decode((string) $t['plan'], true) : null;
+        if (!$plan || empty($plan['start'])) {
+            http_response_code(404);
+            View::render('errors/404', ['title' => 'Trip not found']);
+            return;
+        }
+        $esc = static fn(string $v) => str_replace(["\\", ';', ',', "\r", "\n"], ['\\\\', '\\;', '\\,', '', '\\n'], $v);
+        $fold = static function (string $line): string {
+            $out = '';
+            while (strlen($line) > 74) {
+                $cut = 74;
+                while ($cut > 1 && (ord($line[$cut]) & 0xC0) === 0x80) { // never split a UTF-8 character
+                    $cut--;
+                }
+                $out .= substr($line, 0, $cut) . "\r\n ";
+                $line = substr($line, $cut);
+            }
+            return $out . $line;
+        };
+        $base = \App\Services\Seo::base();
+        $stamp = gmdate('Ymd\THis\Z');
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//inoutin//Trip plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+                  'X-WR-CALNAME:' . $esc($plan['title'])];
+        $start = new \DateTimeImmutable($plan['start']);
+        foreach ($plan['days'] as $i => $d) {
+            $date = $start->modify("+{$i} day")->format('Y-m-d');
+            foreach ($d['items'] as $it) {
+                if ($it['kind'] !== 'place' || !preg_match('/^\d{2}:\d{2}$/', (string) $it['at'])) {
+                    continue;
+                }
+                $from = new \DateTimeImmutable($date . ' ' . $it['at']);
+                $to = $from->modify('+' . max(15, (int) $it['stay']) . ' minutes');
+                $desc = ($it['leg'] ? ($it['leg']['mode'] === 'walk' ? $it['leg']['min'] . ' min walk' : $it['leg']['min'] . ' min by road') . ' from the previous stop. ' : '')
+                    . 'Day ' . $d['n'] . ' of ' . $plan['title'] . '. ' . $base . $it['url'];
+                array_push($lines, 'BEGIN:VEVENT',
+                    'UID:' . $t['token'] . '-' . $d['n'] . '-' . preg_replace('/[^a-z0-9]/i', '', (string) $it['key']) . '@inoutin.com',
+                    'DTSTAMP:' . $stamp,
+                    'DTSTART:' . $from->format('Ymd\THis'),
+                    'DTEND:' . $to->format('Ymd\THis'),
+                    'SUMMARY:' . $esc($it['name']),
+                    'LOCATION:' . $esc($it['name'] . ($it['area'] ? ', ' . $it['area'] : '')),
+                    'GEO:' . $it['lat'] . ';' . $it['lon'],
+                    'DESCRIPTION:' . $esc($desc),
+                    'URL:' . $base . $it['url'],
+                    'END:VEVENT');
+            }
+        }
+        $lines[] = 'END:VCALENDAR';
+        header('Content-Type: text/calendar; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . preg_replace('/[^a-z0-9-]+/', '-', strtolower($plan['title'])) . '.ics"');
+        header('X-Robots-Tag: noindex');
+        echo implode("\r\n", array_map($fold, $lines)) . "\r\n";
+    }
+
     /* ---------------------------------------------------------------- helpers */
 
     private function find(string $token): ?array

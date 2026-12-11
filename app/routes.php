@@ -15,11 +15,16 @@ use App\Controllers\ThingsController;
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/health', [HomeController::class, 'health']);
 
+$router->get('/search', [App\Controllers\SearchController::class, 'index']);
+$router->get('/robots.txt', [App\Controllers\SeoController::class, 'robots']);
+$router->get('/sitemap.xml', [App\Controllers\SeoController::class, 'index']);
+$router->get('/sitemaps/{name}.xml', [App\Controllers\SeoController::class, 'file']);
 $router->get('/plan', [App\Controllers\TripController::class, 'builder']);
 $router->get('/plan/nearby', [PlanController::class, 'index']);
 $router->get('/api/destinations/search', [App\Controllers\TripController::class, 'search']);
 $router->post('/api/trip', [App\Controllers\TripController::class, 'create']);
 $router->get('/trip/{token}', [App\Controllers\TripController::class, 'show']);
+$router->get('/trip/{token}/calendar.ics', [App\Controllers\TripController::class, 'calendar']);
 $router->post('/api/trip/{token}/edit', [App\Controllers\TripController::class, 'edit']);
 $router->post('/api/trip/{token}/save', [App\Controllers\TripController::class, 'save']);
 $router->post('/api/trip/{token}/delete', [App\Controllers\TripController::class, 'delete']);
