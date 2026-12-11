@@ -1,8 +1,10 @@
 <?php
-/** Reviews section on an attraction page. @var array $thing, $country, $reviews, $dist, $sort, $rpage, $rtotal, ?array $mine */
+/**
+ * Reviews section on a thing-to-do or destination page.
+ * @var array $rvSubject ['name', 'url', 'avg', 'count']  @var array $reviews, $dist  @var string $sort  @var int $rpage, $rtotal  @var ?array $mine
+ */
 use App\Repos\Reviews;
-$a = $thing;
-$base = "/things-to-do/{$country['slug']}/{$a['slug']}";
+$base = $rvSubject['url'];
 $me = \App\Core\Auth::user();
 $csrf = $me ? \App\Core\Session::csrfField() : '';
 $pages = (int) max(1, ceil($rtotal / Reviews::PER_PAGE));
@@ -43,13 +45,13 @@ $here = $base . ($sort !== 'newest' || $rpage > 1 ? '?' . http_build_query(array
   <?php if ($mine && $mine['status'] === 'pending'): ?><p class="flash" style="background:#FFF4DB;color:#8A5A00">Your review is waiting for a person to read it. It will appear here once checked.</p><?php endif; ?>
 
   <?php if ($rtotal === 0): ?>
-    <div class="rvempty">No reviews yet. Been to <?= e($a['name']) ?>? <a href="<?= e($base) ?>/review">Be the first to review it</a>.</div>
+    <div class="rvempty">No reviews yet. Been to <?= e($rvSubject['name']) ?>? <a href="<?= e($base) ?>/review">Be the first to review it</a>.</div>
   <?php else: ?>
     <div class="rvtop">
       <div class="rvsum">
-        <div class="big"><?= e(number_format((float) $a['rating_avg'], 1)) ?></div>
-        <?php $value = (float) $a['rating_avg']; $size = 22; require APP_PATH . '/Views/partials/stars.php'; $size = 16; ?>
-        <div class="note" style="margin-top:4px;color:var(--muted)"><?= (int) $a['rating_count'] ?> <?= (int) $a['rating_count'] === 1 ? 'review' : 'reviews' ?></div>
+        <div class="big"><?= e(number_format((float) $rvSubject['avg'], 1)) ?></div>
+        <?php $value = (float) $rvSubject['avg']; $size = 22; require APP_PATH . '/Views/partials/stars.php'; $size = 16; ?>
+        <div class="note" style="margin-top:4px;color:var(--muted)"><?= (int) $rvSubject['count'] ?> <?= (int) $rvSubject['count'] === 1 ? 'review' : 'reviews' ?></div>
         <div class="bars"><?php foreach ($dist as $s => $n): $pct = $rtotal ? round(100 * $n / $rtotal) : 0; ?>
           <div class="bar"><span><?= $s ?> star<?= $s > 1 ? 's' : '' ?></span><i><b style="width:<?= $pct ?>%"></b></i><span><?= $n ?></span></div>
         <?php endforeach; ?></div>

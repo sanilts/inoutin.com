@@ -29,7 +29,7 @@ $csrf = \App\Core\Session::csrfField(); ?>
       <h2>Your reviews</h2>
       <?php if (!$reviews): ?>
         <p class="note" style="margin:0">You have not written any reviews yet. Find a place you have been in <a href="/destinations">Destinations</a> and press "Write a review".</p>
-      <?php else: foreach ($reviews as $r): $href = $r['subject_slug'] ? "/things-to-do/{$r['country_slug']}/{$r['subject_slug']}" : null; ?>
+      <?php else: foreach ($reviews as $r): $href = $r['subject_url'] ?: null; ?>
         <div style="border-top:1px solid var(--line);padding:14px 0">
           <p style="margin:0 0 4px"><strong><?= $href ? '<a href="' . e($href) . '">' . e($r['subject_name']) . '</a>' : 'A place no longer listed' ?></strong>
             <span class="pill <?= e($r['status']) ?>"><?= e(['published' => 'Live', 'pending' => 'Waiting for a check', 'rejected' => 'Not published', 'removed' => 'Removed'][$r['status']] ?? $r['status']) ?></span></p>

@@ -259,9 +259,10 @@ final class AuthController
         $data = [
             'exported_at' => gmdate('c'),
             'account'     => $row,
-            'reviews'     => DB::run('SELECT r.id, r.subject_type, r.subject_id, a.name AS place, r.rating, r.title, r.body, r.visit_month, r.trip_type, r.status,
+            'reviews'     => DB::run('SELECT r.id, r.subject_type, r.subject_id, COALESCE(a.name, dd.name) AS place, r.rating, r.title, r.body, r.visit_month, r.trip_type, r.status,
                                        r.status_reason, r.created_at, r.published_at, r.edited_at
-                                       FROM reviews r LEFT JOIN attractions a ON r.subject_type = \'attraction\' AND a.id = r.subject_id WHERE r.user_id = ?', [$u['id']])->fetchAll(),
+                                       FROM reviews r LEFT JOIN attractions a ON r.subject_type = \'attraction\' AND a.id = r.subject_id
+                                       LEFT JOIN destinations dd ON r.subject_type = \'destination\' AND dd.id = r.subject_id WHERE r.user_id = ?', [$u['id']])->fetchAll(),
             'helpful_votes' => DB::run('SELECT review_id, created_at FROM review_votes WHERE user_id = ?', [$u['id']])->fetchAll(),
             'reports_made'  => DB::run('SELECT review_id, reason, note, created_at FROM review_reports WHERE user_id = ?', [$u['id']])->fetchAll(),
             'trips'         => array_map(static fn($t) => ['link' => '/trip/' . $t['token'], 'title' => $t['title'], 'kept_at' => $t['saved_at'], 'plan' => json_decode((string) $t['plan'], true)],

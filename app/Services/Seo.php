@@ -27,7 +27,7 @@ final class Seo
     }
 
     /** schema.org data for a destination page */
-    public static function destination(array $c, array $d): array
+    public static function destination(array $c, array $d, int $reviewCount = 0, ?float $avg = null): array
     {
         $url = self::base() . "/destinations/{$c['slug']}/{$d['slug']}";
         $place = [
@@ -44,6 +44,9 @@ final class Seo
         }
         if (!empty($d['image_file']) && !empty($d['image_license'])) {
             $place['image'] = self::base() . '/media/d/' . (int) $d['id'];
+        }
+        if ($reviewCount > 0 && $avg !== null) {
+            $place['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => round($avg, 1), 'reviewCount' => $reviewCount, 'bestRating' => 5, 'worstRating' => 1];
         }
         return [$place, self::crumbs([['Destinations', '/destinations'], [$c['name'], "/destinations/{$c['slug']}"], [$d['name'], null]])];
     }

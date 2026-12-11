@@ -62,16 +62,25 @@ final class DestinationsController
                 DB::run('UPDATE destinations SET summary = ?, summary_fetched_at = UTC_TIMESTAMP() WHERE id = ?', [$text, $d['id']]);
             }
         }
+        $sort = isset(\App\Repos\Reviews::SORTS[$_GET['sort'] ?? '']) ? (string) $_GET['sort'] : 'newest';
+        $rpage = max(1, (int) ($_GET['rpage'] ?? 1));
+        [$reviews, $rtotal] = \App\Repos\Reviews::forSubject('destination', (int) $d['id'], $sort, $rpage, \App\Core\Auth::id());
         View::render('destinations/show', [
+            'reviews'     => $reviews,
+            'rtotal'      => $rtotal,
+            'rpage'       => $rpage,
+            'sort'        => $sort,
+            'dist'        => \App\Repos\Reviews::distribution('destination', (int) $d['id']),
+            'mine'        => \App\Core\Auth::id() ? \App\Repos\Reviews::mine((int) \App\Core\Auth::id(), 'destination', (int) $d['id']) : null,
             'title'       => "{$d['name']}, {$c['name']} | inoutin",
             'description' => $d['description'] ? ucfirst($d['description']) . '. Plan a trip to ' . $d['name'] . ' with inoutin.' : "Plan a trip to {$d['name']}, {$c['name']}.",
             'robots'      => \App\Services\Seo::robots(),
-            'jsonld'      => \App\Services\Seo::destination($c, $d),
+            'jsonld'      => \App\Services\Seo::destination($c, $d, (int) $d['rating_count'], $d['rating_avg'] !== null ? (float) $d['rating_avg'] : null),
             'ogImage'     => $d['image_file'] ? '/media/d/' . (int) $d['id'] : null,
             'country'     => $c,
             'place'       => $d,
             'nearby'      => Places::nearby($d),
-            'things'      => Things::list('destination', (int) $d['id'], null, 1, 8)[0],
+            'things'      => Things::list('destination', (int) $d['id'], null, 1, 12)[0],
             'photos'      => Places::photos($d, $c['slug']),
             'counts'      => Things::categoryCounts('destination', (int) $d['id']),
         ]);

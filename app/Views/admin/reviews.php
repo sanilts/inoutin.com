@@ -9,7 +9,7 @@ $tabs = ['pending' => 'Waiting for a check (' . (int) ($counts['pending'] ?? 0) 
   </nav>
   <p class="note">Judge every review by the <a href="/review-guidelines">review guidelines</a> only. Never reject a review because it is negative. Rejecting or removing emails the author the reason you choose.</p>
   <?php if (!$rows): ?><div class="box"><p style="margin:0">Nothing here.</p></div><?php endif; ?>
-  <?php foreach ($rows as $r): $href = $r['subject_slug'] ? "/things-to-do/{$r['country_slug']}/{$r['subject_slug']}" : null; ?>
+  <?php foreach ($rows as $r): $href = $r['subject_url'] ?: null; ?>
     <div class="box">
       <p style="margin:0 0 6px"><span class="pill <?= e($r['status']) ?>"><?= e($r['status']) ?></span>
         <strong><?= $href ? '<a href="' . e($href) . '#reviews" target="_blank">' . e($r['subject_name']) . '</a>' : 'Unlisted place' ?></strong></p>

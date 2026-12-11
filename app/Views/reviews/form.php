@@ -1,14 +1,13 @@
 <?php require APP_PATH . '/Views/partials/site-header.php'; require APP_PATH . '/Views/partials/form-styles.php';
-$a = $thing;
 $f = static fn(string $k) => !empty($errors[$k]) ? ' err' : '';
 $star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.5L12 17.1l-5.8 3.3 1.4-6.5-5-4.5 6.6-.7z"/></svg>';
 $words = [1 => 'Terrible', 2 => 'Poor', 3 => 'Average', 4 => 'Very good', 5 => 'Excellent'];
-$back = "/things-to-do/{$country['slug']}/{$a['slug']}"; ?>
+$back = $subject['url']; ?>
 <main class="wrap">
   <div class="formwrap wide">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="<?= e($back) ?>"><?= e($a['name']) ?></a></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="<?= e($back) ?>"><?= e($subject['name']) ?></a></nav>
     <h1><?= $mine ? 'Edit your review' : 'Write a review' ?></h1>
-    <p class="lead"><?= e($a['name']) ?><?= $a['dest_name'] ? ', ' . e($a['dest_name']) : '' ?>, <?= e($country['name']) ?></p>
+    <p class="lead"><?= e($subject['name']) ?>, <?= e($subject['where']) ?></p>
 
     <?php if (!$user['email_verified_at']): ?>
       <div class="box" style="border-color:#F5D58A;background:#FFFBEF"><p style="margin:0">Please confirm your email before posting. <a href="/account">Send a new link from your account page</a>.</p></div>
@@ -47,7 +46,7 @@ $back = "/things-to-do/{$country['slug']}/{$a['slug']}"; ?>
       </div>
       <div class="field<?= $f('body') ?>">
         <label for="body">Your review</label>
-        <textarea id="body" name="body" maxlength="5000" placeholder="What was it like? What should other travellers know: best time to go, how long to spend, tickets, crowds, food, access?" required><?= e($old['body'] ?? '') ?></textarea>
+        <textarea id="body" name="body" maxlength="5000" placeholder="<?= $subject['type'] === 'destination' ? 'What was your trip like? What should other travellers know: how many days to spend, best area to stay, getting around, food, safety, what not to miss?' : 'What was it like? What should other travellers know: best time to go, how long to spend, tickets, crowds, food, access?' ?>" required><?= e($old['body'] ?? '') ?></textarea>
         <span class="help"><span id="cnt"><?= mb_strlen((string) ($old['body'] ?? '')) ?></span> characters, at least 100. No links, phone numbers or email addresses.</span>
         <?php if (!empty($errors['body'])): ?><span class="err-msg"><?= e($errors['body']) ?></span><?php endif; ?>
       </div>

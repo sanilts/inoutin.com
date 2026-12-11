@@ -75,9 +75,13 @@ final class Reviews
     public static function byUser(int $userId): array
     {
         return DB::run(
-            "SELECT r.*, a.name AS subject_name, a.slug AS subject_slug, c.slug AS country_slug
+            "SELECT r.*, COALESCE(a.name, dd.name) AS subject_name,
+                    CASE WHEN a.id IS NOT NULL THEN CONCAT('/things-to-do/', c.slug, '/', a.slug)
+                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug) END AS subject_url
              FROM reviews r LEFT JOIN attractions a ON r.subject_type = 'attraction' AND a.id = r.subject_id
-             LEFT JOIN countries c ON c.id = a.country_id WHERE r.user_id = ? ORDER BY r.created_at DESC",
+             LEFT JOIN destinations dd ON r.subject_type = 'destination' AND dd.id = r.subject_id
+             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id)
+             WHERE r.user_id = ? ORDER BY r.created_at DESC",
             [$userId]
         )->fetchAll();
     }
@@ -182,16 +186,17 @@ final class Reviews
         }
     }
 
-    /** Keep the attraction's average and count in step with its published reviews */
+    /** Keep the place's average and count in step with its published reviews */
     public static function refreshRating(string $type, int $id): void
     {
-        if ($type !== 'attraction') {
+        $table = ['attraction' => 'attractions', 'destination' => 'destinations'][$type] ?? null;
+        if ($table === null) {
             return;
         }
-        DB::run("UPDATE attractions SET
-                   rating_count = (SELECT COUNT(*) FROM reviews WHERE subject_type = 'attraction' AND subject_id = ? AND status = 'published'),
-                   rating_avg = (SELECT ROUND(AVG(rating), 2) FROM reviews WHERE subject_type = 'attraction' AND subject_id = ? AND status = 'published')
-                 WHERE id = ?", [$id, $id, $id]);
+        DB::run("UPDATE {$table} SET
+                   rating_count = (SELECT COUNT(*) FROM reviews WHERE subject_type = ? AND subject_id = ? AND status = 'published'),
+                   rating_avg = (SELECT ROUND(AVG(rating), 2) FROM reviews WHERE subject_type = ? AND subject_id = ? AND status = 'published')
+                 WHERE id = ?", [$type, $id, $type, $id, $id]);
     }
 
     public static function toggleVote(int $reviewId, int $userId): void
@@ -225,12 +230,15 @@ final class Reviews
             default    => "r.status = 'pending'",
         };
         return DB::run(
-            "SELECT r.*, u.display_name, u.email, u.created_at AS member_since, a.name AS subject_name, a.slug AS subject_slug, c.slug AS country_slug,
+            "SELECT r.*, u.display_name, u.email, u.created_at AS member_since, COALESCE(a.name, dd.name) AS subject_name,
+                    CASE WHEN a.id IS NOT NULL THEN CONCAT('/things-to-do/', c.slug, '/', a.slug)
+                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug) END AS subject_url,
                     (SELECT GROUP_CONCAT(CONCAT(rr.reason, IF(rr.note IS NULL, '', CONCAT(': ', rr.note))) SEPARATOR ' | ')
                        FROM review_reports rr WHERE rr.review_id = r.id AND rr.resolved_at IS NULL) AS reports
              FROM reviews r JOIN users u ON u.id = r.user_id
              LEFT JOIN attractions a ON r.subject_type = 'attraction' AND a.id = r.subject_id
-             LEFT JOIN countries c ON c.id = a.country_id
+             LEFT JOIN destinations dd ON r.subject_type = 'destination' AND dd.id = r.subject_id
+             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id)
              WHERE {$where} ORDER BY r.created_at ASC LIMIT 100"
         )->fetchAll();
     }

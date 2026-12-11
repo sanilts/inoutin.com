@@ -48,6 +48,8 @@ $router->get('/api/tours', [App\Controllers\ToursController::class, 'api']);
 // things to do: reviews
 $router->get('/things-to-do/{country}/{slug}/review', [ReviewController::class, 'form']);
 $router->post('/things-to-do/{country}/{slug}/review', [ReviewController::class, 'save']);
+$router->get('/destinations/{country}/{place}/review', [App\Controllers\ReviewController::class, 'destinationForm']);
+$router->post('/destinations/{country}/{place}/review', [App\Controllers\ReviewController::class, 'destinationSave']);
 $router->post('/reviews/{id}/delete', [ReviewController::class, 'delete']);
 $router->post('/reviews/{id}/helpful', [ReviewController::class, 'helpful']);
 $router->post('/reviews/{id}/report', [ReviewController::class, 'report']);

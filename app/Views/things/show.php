@@ -49,7 +49,8 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
   <?php $stayName = $a['name']; $stayParam = 'a'; $stayId = (int) $a['id']; require APP_PATH . '/Views/partials/stay.php'; ?>
   <?php $exName = $a['name']; $exQuery = 'a=' . (int) $a['id']; $exSrc = 'attraction'; require APP_PATH . '/Views/partials/extras.php'; ?>
 
-  <?php require APP_PATH . '/Views/partials/reviews.php'; ?>
+  <?php $rvSubject = ['name' => $thing['name'], 'url' => "/things-to-do/{$country['slug']}/{$thing['slug']}", 'avg' => $thing['rating_avg'], 'count' => $thing['rating_count']];
+        require APP_PATH . '/Views/partials/reviews.php'; ?>
 
   <?php if ($nearby): ?>
     <section class="near">
