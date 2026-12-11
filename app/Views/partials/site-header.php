@@ -1,16 +1,58 @@
 <style>
-.site-head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-.site-head img{height:30px;width:auto}
-.site-head nav{display:flex;gap:6px;align-items:center}
-.site-head nav a{padding:10px 14px;border-radius:12px;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none}
-.site-head nav a:hover,.site-head nav a[aria-current]{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
-.site-head nav a.cta{background:var(--hibiscus);color:#fff}
-.site-head nav a.sicon{display:inline-flex;align-items:center;padding:10px}
+.site-head{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.site-head .wrap{display:flex;align-items:center;gap:8px;min-height:68px}
+.site-head .logo{flex:none;display:block;margin-right:14px}
+.site-head .logo img{height:32px;width:auto}
+.site-head nav{display:flex;gap:4px;align-items:center}
+.site-head nav.main{flex:1}
+.site-head nav a,.site-head .mmbtn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer}
+.site-head nav a:hover,.site-head nav a[aria-current],.site-head .mmbtn:hover,.site-head .mmbtn[aria-expanded="true"]{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
+.site-head .mmbtn svg.chev{width:14px;height:14px;transition:transform .2s}
+.site-head .mmbtn[aria-expanded="true"] svg.chev{transform:rotate(180deg)}
+.site-head nav a.cta{background:var(--hibiscus);color:#fff;padding:11px 18px}
 .site-head nav a.cta:hover{background:var(--hibiscus-dark);color:#fff}
-.site-foot{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 40px;font-size:13.5px;color:var(--muted)}
-.site-foot p{margin:6px 0}
-.site-foot a{color:var(--muted)}
+.site-head nav a.sicon{padding:10px}
+.site-head .burger{display:none;padding:10px}
+.site-head .burger svg,.site-head nav a.sicon svg{width:22px;height:22px}
+.mm{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(14,16,36,.35);max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);overflow-y:auto}
+.mm[hidden]{display:none}
+.site-head .mm .in{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px;padding:26px 0 30px;align-items:start;min-height:0}
+.mm h3{margin:0 0 12px;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.mm .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mm .tile{position:relative;display:block;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/34% no-repeat;color:#fff;text-decoration:none}
+.mm .tile img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.mm .tile:hover img{transform:scale(1.06)}
+.mm .tile span{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(14,16,36,.78));display:flex;flex-direction:column;line-height:1.2}
+.mm .tile b{font-size:16px}
+.mm .tile small{font-size:12.5px;opacity:.85;font-weight:600}
+.mm .clist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.mm .clist a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14.5px;min-width:0}
+.mm .clist a:hover{background:var(--bg-soft);color:var(--hibiscus-dark)}
+.mm .clist i{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/60% no-repeat}
+.mm .clist img{width:100%;height:100%;object-fit:cover}
+.mm .clist span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm .clist small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.mm .allc{display:inline-flex;margin-top:12px;font-weight:800;color:var(--hibiscus-dark);text-decoration:none}
+.mm .promo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:16px 18px;border-radius:18px;background:var(--bg-soft);border:1px solid #F6D3DF}
+.mm .promo b{display:block;font-size:15.5px}
+.mm .promo span{font-size:13.5px;color:var(--muted)}
+.mm .promo a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--hibiscus);color:#fff;font-weight:800;text-decoration:none}
+.mm .promo a:hover{background:var(--hibiscus-dark)}
+.mm .links{display:none}
+.mm-dim{position:fixed;inset:68px 0 0 0;z-index:30;background:rgba(14,16,36,.32)}
+.mm-dim[hidden]{display:none}
+@media (max-width:900px){
+  .site-head nav.main,.site-head nav .hide-md{display:none}
+  .site-head .wrap{justify-content:space-between}
+  .site-head .burger{display:inline-flex}
+  .site-head .mm .in{grid-template-columns:1fr;gap:24px;padding:18px 0 28px}
+  .mm .tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px;scrollbar-width:none}
+  .mm .tile{flex:none;width:62%;max-width:260px;scroll-snap-align:start}
+  .mm .links{display:flex;flex-direction:column;order:2}
+  .mm .cn{order:3}
+  .mm .links a{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 6px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+  .mm .links a:hover{color:var(--hibiscus-dark)}
+}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted);margin:22px 0 6px}
 .crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--hibiscus-dark);text-decoration:underline}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
@@ -65,7 +107,6 @@
 .pager a,.pager span{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:700;text-decoration:none;color:var(--ink)}
 .pager span{background:var(--ink);color:#fff;border-color:var(--ink)}
 [id]{scroll-margin-top:84px}
-.site-head nav a{white-space:nowrap}
 a.rating-line{text-decoration:none}
 .site-head .me{display:inline-flex;align-items:center;gap:8px}
 .av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--hibiscus-soft);color:var(--hibiscus-dark);font-weight:800;font-size:14px}
@@ -75,25 +116,98 @@ a.rating-line{text-decoration:none}
 .stars svg{width:16px;height:16px}
 .rating-line{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink)}
 .rating-line small{color:var(--muted);font-weight:600}
-@media (max-width:560px){.hide-sm{display:none!important}.near h2{font-size:22px}.site-head nav a{padding:9px 10px;font-size:14px}.site-head img{height:26px}.cards{grid-template-columns:repeat(2,1fr);gap:12px}.card h3{font-size:15.5px}.card p{display:none}}
+@media (max-width:560px){.hide-sm{display:none!important}.near h2{font-size:22px}.site-head nav a.cta{padding:10px 14px;font-size:14px}.site-head .logo img{height:28px}.cards{grid-template-columns:repeat(2,1fr);gap:12px}.card h3{font-size:15.5px}.card p{display:none}}
 </style>
-<header class="site-head">
+<?php
+$me = \App\Core\Auth::user();
+$uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+$navData = \App\Services\NavMenu::data();
+$navPlaces = array_slice($navData['places'], 0, 6);
+$navCountries = array_slice($navData['countries'], 0, 8);
+$here = static fn(string $p) => str_starts_with($uri, $p) ? ' aria-current="page"' : '';
+$chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+?>
+<header class="site-head" id="sitehead">
   <div class="wrap">
-    <a href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"></a>
-    <nav aria-label="Main">
-      <?php $me = \App\Core\Auth::user(); ?>
-      <a href="/search" class="sicon" aria-label="Search"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/search') ? ' aria-current="page"' : '' ?>><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
-      <a href="/destinations"<?= preg_match('~^/(destinations|things-to-do)~', (string) ($_SERVER['REQUEST_URI'] ?? '')) ? ' aria-current="page"' : '' ?>>Destinations</a>
+    <a class="logo" href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"></a>
+    <nav class="main" aria-label="Main">
+      <a href="/destinations" class="mmbtn" id="mm-open" aria-expanded="false" aria-controls="mm"<?= preg_match('~^/(destinations|things-to-do)~', $uri) ? ' aria-current="page"' : '' ?>>Destinations<?= $chev ?></a>
+      <a href="/plan/nearby"<?= $here('/plan/nearby') ?>>Day out near me</a>
+    </nav>
+    <nav aria-label="Account">
+      <a href="/search" class="sicon" aria-label="Search"<?= $here('/search') ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
       <?php if ($me): ?>
-        <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin" class="hide-sm"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/admin') ? ' aria-current="page"' : '' ?>>Admin</a><?php endif; ?>
-        <a href="/account" class="me" title="Your account"<?= str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/account') ? ' aria-current="page"' : '' ?>><span class="av"><?= e(mb_strtoupper(mb_substr($me['display_name'], 0, 1))) ?></span><span class="hide-sm"><?= e(mb_substr($me['display_name'], 0, 14)) ?></span></a>
+        <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin" class="hide-md"<?= $here('/admin') ?>>Admin</a><?php endif; ?>
+        <a href="/account" class="me hide-md" title="Your account"<?= $here('/account') ?>><span class="av"><?= e(mb_strtoupper(mb_substr($me['display_name'], 0, 1))) ?></span><span><?= e(mb_substr($me['display_name'], 0, 14)) ?></span></a>
       <?php else: ?>
-        <a href="/signin?next=<?= e(rawurlencode((string) ($_SERVER['REQUEST_URI'] ?? '/'))) ?>">Sign in</a>
+        <a href="/signin?next=<?= e(rawurlencode($uri)) ?>" class="hide-md">Sign in</a>
       <?php endif; ?>
       <a href="/plan" class="cta">Plan a trip</a>
+      <button type="button" class="mmbtn burger" id="mm-burger" aria-expanded="false" aria-controls="mm" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </nav>
   </div>
+  <div class="mm" id="mm" hidden>
+    <div class="wrap in">
+      <div>
+        <?php if ($navPlaces): ?>
+          <h3>Popular destinations</h3>
+          <div class="tiles">
+            <?php foreach ($navPlaces as $np): ?>
+              <a class="tile" href="<?= e($np['url']) ?>"><img src="<?= e($np['img']) ?>" alt="" loading="lazy" decoding="async" width="300" height="225" onerror="this.remove()"><span><b><?= e($np['name']) ?></b><small><?= e($np['country']) ?></small></span></a>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+        <div class="promo"><div><b>Not sure where to go?</b><span>Tell us your days and who is going. We plan the rest, free.</span></div><a href="/plan">Plan a trip</a></div>
+      </div>
+      <div class="cn">
+        <?php if ($navCountries): ?>
+          <h3>Explore by country</h3>
+          <ul class="clist">
+            <?php foreach ($navCountries as $nc): ?>
+              <li><a href="<?= e($nc['url']) ?>"><i><?php if ($nc['img']): ?><img src="<?= e($nc['img']) ?>" alt="" loading="lazy" decoding="async" width="36" height="36" onerror="this.remove()"><?php endif; ?></i><span><?= e($nc['name']) ?><small><?= (int) $nc['count'] ?> <?= $nc['count'] === 1 ? 'place' : 'places' ?></small></span></a></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <a class="allc" href="/destinations">See all destinations &rarr;</a>
+      </div>
+      <div class="links">
+        <a href="/destinations">All destinations<span aria-hidden="true">&rsaquo;</span></a>
+        <a href="/plan/nearby">Day out near me<span aria-hidden="true">&rsaquo;</span></a>
+        <a href="/search">Search<span aria-hidden="true">&rsaquo;</span></a>
+        <?php if ($me): ?>
+          <a href="/account">My account and trips<span aria-hidden="true">&rsaquo;</span></a>
+          <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin">Admin<span aria-hidden="true">&rsaquo;</span></a><?php endif; ?>
+        <?php else: ?>
+          <a href="/signin?next=<?= e(rawurlencode($uri)) ?>">Sign in<span aria-hidden="true">&rsaquo;</span></a>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
 </header>
+<div class="mm-dim" id="mm-dim" hidden></div>
+<script>
+(function () {
+  var mm = document.getElementById('mm'), dim = document.getElementById('mm-dim'), head = document.getElementById('sitehead');
+  var btns = [document.getElementById('mm-open'), document.getElementById('mm-burger')], opener = null, t = null;
+  if (!mm) return;
+  function set(open, by) {
+    mm.hidden = !open; dim.hidden = !open;
+    btns.forEach(function (b) { if (b) b.setAttribute('aria-expanded', String(open && b === by)); });
+    if (open) opener = by; else if (opener && by === 'esc') opener.focus();
+  }
+  btns.forEach(function (b) {
+    if (!b) return;
+    b.addEventListener('click', function (e) { e.preventDefault(); clearTimeout(t); set(mm.hidden || opener !== b, b); });
+  });
+  var hov = window.matchMedia('(hover:hover) and (min-width:901px)'), trig = btns[0];
+  trig.addEventListener('mouseenter', function () { if (!hov.matches) return; clearTimeout(t); t = setTimeout(function () { set(true, trig); }, 120); });
+  head.addEventListener('mouseleave', function () { if (!hov.matches || opener !== trig) return; clearTimeout(t); t = setTimeout(function () { set(false); }, 250); });
+  head.addEventListener('mouseenter', function () { clearTimeout(t); });
+  dim.addEventListener('click', function () { set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mm.hidden) set(false, 'esc'); });
+  window.addEventListener('resize', function () { if (!mm.hidden && opener === trig && !hov.matches) set(false); });
+})();
+</script>
 <?php $flash = $flash ?? \App\Core\Session::takeFlash(); if ($flash): ?>
 <div class="wrap"><p class="flash <?= e($flash[0]) ?>" role="status"><?= e($flash[1]) ?></p></div>
 <?php endif; ?>

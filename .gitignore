@@ -11,3 +11,4 @@ storage/import/
 storage/sessions/
 storage/app.key
 storage/plans/
+storage/cache/

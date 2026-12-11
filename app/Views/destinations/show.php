@@ -70,7 +70,7 @@ details.credits{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
 details.credits summary{cursor:pointer;width:max-content}
 details.credits ol{margin:6px 0 0;padding-left:18px;line-height:1.6}
 details.credits a{color:var(--muted)}
-.dtabs{position:sticky;top:64px;z-index:6;background:#fff;border-bottom:1px solid var(--line);margin:20px 0 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.dtabs{position:sticky;top:68px;z-index:6;background:#fff;border-bottom:1px solid var(--line);margin:20px 0 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .dtabs a{flex:none;padding:14px 14px;font-weight:800;font-size:15px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
 .dtabs a:hover{color:var(--ink)}
 .dtabs a.on{color:var(--ink);border-bottom-color:var(--hibiscus)}

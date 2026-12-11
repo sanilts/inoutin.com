@@ -33,7 +33,7 @@ body{background:var(--bg-soft)}
 .tbar .spacer{flex:1}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:all .25s;z-index:50;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.daynav{position:sticky;top:64px;z-index:6;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin-top:8px;background:var(--bg-soft);scrollbar-width:none}
+.daynav{position:sticky;top:68px;z-index:6;display:flex;gap:8px;overflow-x:auto;padding:12px 0;margin-top:8px;background:var(--bg-soft);scrollbar-width:none}
 .daynav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:14px;color:var(--ink);text-decoration:none}
 .daynav a i{width:10px;height:10px;border-radius:50%}
 .daynav a.on{border-color:var(--ink);background:var(--ink);color:#fff}
