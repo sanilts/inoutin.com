@@ -80,6 +80,11 @@ Run as root on a fresh Ubuntu droplet, in order:
 - "Where to stay" box on destination and attraction pages and on the planner's last step. Buttons go through `/go/{partner}`, which counts the click (partner, page, time; nothing personal) and redirects only to that partner's own site.
 - Live prices on our pages need each partner's API approval (Booking.com Demand API, Agoda Search API, Expedia Rapid); the link layer stays as the fallback.
 
+## More things to do around each destination
+
+- `bin/import-nearby.php` looks around each destination (12 km for cities, 7 km for other places) for parks, gardens, markets, museums, temples, churches, forts, beaches, viewpoints and other sights of the types in `WikidataAttractions::TYPES`, including less famous ones that the country-wide import leaves out (very common kinds such as parish churches need a few Wikipedia editions). Up to 30 per destination, best known first; places already listed are only re-filed if this destination is closer. Photo credits are fetched for new photos.
+- Best-known destinations go first; each is refreshed after 90 days. Run nightly by cron (300 a night) or once with `--batch=2000` to catch up. `--dest=ID` does one destination, `--country=IN` limits to countries.
+
 ## Trip builder and trip plans
 
 - `/plan` is the trip builder: where to, how many days (and dates if known), who is going, interests and pace. `POST /api/trip` builds the plan (`app/Services/Itinerary.php`): the best things to do for those interests within reach of the place, grouped by area into days, ordered in a short loop, with clock times, travel times between stops (Google Routes with traffic for that day and hour, cached; walking under about 1 km), a lunch break, one Viator tour idea per day, more ideas and where to stay.

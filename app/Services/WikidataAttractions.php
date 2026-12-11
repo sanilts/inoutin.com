@@ -81,6 +81,60 @@ GROUP BY ?item
 SPARQL;
     }
 
+    /**
+     * Places to visit within $km of a point, of any listed type, including the less famous ones
+     * (one small query per destination; the importer applies per-type minimums afterwards).
+     */
+    public static function nearbyQuery(string $destQid, float $lat, float $lon, float $km): string
+    {
+        $values = [];
+        foreach (self::TYPES as $classes) {
+            foreach (array_keys($classes) as $q) {
+                $values[] = 'wd:' . $q;
+            }
+        }
+        $vals = implode(' ', $values);
+        $point = sprintf('Point(%F %F)', $lon, $lat);
+        $r = sprintf('%.1F', $km);
+        return <<<SPARQL
+#inoutin nearby dest={$destQid}
+SELECT ?item ?type (SAMPLE(?cty) AS ?country) (SAMPLE(?label) AS ?name) (SAMPLE(?desc) AS ?description) (SAMPLE(?c) AS ?coords)
+       (SAMPLE(?image) AS ?img) (MAX(?sl) AS ?sitelinks) (SAMPLE(?wpTitle) AS ?wp) (SAMPLE(?site) AS ?website) (SAMPLE(?h) AS ?whs) WHERE {
+  SERVICE wikibase:around { ?item wdt:P625 ?c . bd:serviceParam wikibase:center "{$point}"^^geo:wktLiteral . bd:serviceParam wikibase:radius "{$r}" . }
+  VALUES ?type { {$vals} }
+  ?item wdt:P31 ?type ; wikibase:sitelinks ?sl .
+  FILTER NOT EXISTS { ?item wdt:P576 ?gone }
+  ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
+  OPTIONAL { ?item wdt:P17 ?cty }
+  OPTIONAL { ?item schema:description ?desc . FILTER(LANG(?desc) = "en") }
+  OPTIONAL { ?item wdt:P18 ?image }
+  OPTIONAL { ?item wdt:P856 ?site }
+  OPTIONAL { ?item wdt:P1435 ?h . FILTER(?h = wd:Q9259) }
+  OPTIONAL { ?wpa schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wpTitle }
+}
+GROUP BY ?item ?type
+LIMIT 600
+SPARQL;
+    }
+
+    /** Fewest Wikipedia editions a nearby place needs: 1, or more for very common kinds (parish churches, ponds) */
+    public static function nearbyMin(string $classQid): int
+    {
+        return ['Q16970' => 3, 'Q23397' => 3, 'Q12280' => 3, 'Q11303' => 4, 'Q483110' => 3, 'Q12518' => 2, 'Q22698' => 2, 'Q22746' => 2,
+                'Q5003624' => 2, 'Q179700' => 2, 'Q44613' => 2, 'Q32815' => 2][$classQid] ?? 1;
+    }
+
+    /** Category and label for a class id, by the priority order of TYPES */
+    public static function classInfo(string $classQid): ?array
+    {
+        foreach (self::TYPES as $cat => $classes) {
+            if (isset($classes[$classQid])) {
+                return [$cat, $classes[$classQid], array_search($cat, array_keys(self::TYPES), true)];
+            }
+        }
+        return null;
+    }
+
     /** @return array<string, array> qid => item */
     public static function parse(array $rows, string $category, string $typeLabel): array
     {
