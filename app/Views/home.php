@@ -24,7 +24,7 @@ foreach ($hero as $i => $h) {
     $tiles[] = [$h, $alt && $alt['img'] !== $h['img'] ? $alt : null];
 }
 // the moving strip of places under the hero
-$strip = array_slice(array_values(array_filter(array_merge($places, $things), static fn($x) => !empty($x['img']))), 0, 24);
+$strip = array_slice(array_values(array_filter($places, static fn($x) => !empty($x['img']))), 0, 16);
 $rotate = ['day out', 'weekend away', 'family holiday', 'road trip', 'beach break', 'city break'];
 $tryNames = array_values(array_unique(array_map(static fn($p) => $p['name'], array_slice($places, 0, 8))));
 $ringPins = array_slice($places, 6, 4) ?: array_slice($places, 0, 4);
@@ -97,16 +97,25 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
 .chip.c1{top:-12px;right:-8px;background:var(--hibiscus);color:#fff;transform:rotate(4deg);animation-delay:.8s,-1s}
 .chip.c2{left:-22px;top:44%;animation-delay:1s,-3s}.chip.c2 i{background:#EAF7F1;color:#0B6B4F}
 .chip.c3{right:-14px;bottom:18%;animation-delay:1.2s,-2s}.chip.c3 i{background:#FFF4D6;color:#B7791F}
-/* ---------- moving strip ---------- */
-.strip2{margin-top:40px;display:flex;flex-direction:column;gap:12px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.strip2 .row{display:flex;gap:12px;width:max-content;animation:slide 60s linear infinite}
-.strip2 .row.r2{animation-direction:reverse;animation-duration:75s}
+/* ---------- moving strip of photo postcards ---------- */
+.strip2{margin-top:6px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.strip2 .row{display:flex;gap:16px;width:max-content;padding:10px 0 18px;animation:slide 70s linear infinite}
 .strip2:hover .row{animation-play-state:paused}
-.strip2 a{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:99px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:800;font-size:15px;white-space:nowrap;transition:border-color .2s,transform .2s}
-.strip2 a:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
-.strip2 a img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--hibiscus-soft)}
-.strip2 a small{color:var(--muted);font-weight:600;font-size:13px}
+.strip2h{display:flex;align-items:center;gap:10px;margin:52px auto 0;font-weight:800;font-size:15px;color:var(--ink)}
+.strip2h i{width:10px;height:10px;border-radius:50%;background:var(--hibiscus);box-shadow:0 0 0 0 rgba(240,48,110,.5);animation:live 1.8s ease-out infinite}
+@keyframes live{to{box-shadow:0 0 0 12px rgba(240,48,110,0)}}
+.strip2h small{font-weight:600;color:var(--muted);font-size:14px}
+.strip2 a{position:relative;flex:none;display:block;width:230px;height:160px;border-radius:22px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat;color:#fff;text-decoration:none;box-shadow:0 14px 30px -20px rgba(14,16,36,.55);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.strip2 a:nth-child(3n+1){width:300px}
+.strip2 a:nth-child(3n+2){width:200px}
+.strip2 a:hover{transform:translateY(-6px);box-shadow:0 22px 40px -22px rgba(14,16,36,.6)}
+.strip2 a img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.strip2 a:hover img{transform:scale(1.08)}
+.strip2 a span{position:absolute;inset:auto 0 0 0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(14,16,36,.78));display:flex;flex-direction:column;line-height:1.2}
+.strip2 a b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip2 a small{font-size:12.5px;font-weight:600;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes slide{to{transform:translateX(-50%)}}
+@media (max-width:640px){.strip2h{margin-top:36px}.strip2h small{display:none}.strip2 a,.strip2 a:nth-child(3n+1),.strip2 a:nth-child(3n+2){width:170px;height:120px;border-radius:18px}.strip2 a:nth-child(3n+1){width:210px}.strip2 a b{font-size:14.5px}}
 /* ---------- photo grids ---------- */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:240px 240px;gap:14px}
 .bento a{position:relative;display:block;border-radius:26px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat;color:#fff;text-decoration:none}
@@ -254,15 +263,14 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
         </div>
       <?php endif; ?>
     </div>
-    <?php if (count($strip) >= 6): $half = (int) ceil(count($strip) / 2); ?>
-      <div class="strip2" aria-label="Places to explore">
-        <?php foreach ([array_slice($strip, 0, $half), array_slice($strip, $half)] as $ri => $row): if (!$row) continue; ?>
-          <div class="row<?= $ri ? ' r2' : '' ?>">
-            <?php foreach ([0, 1] as $copy): foreach ($row as $x): ?>
-              <a href="<?= e($x['url']) ?>"<?= $copy ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="<?= e($x['img']) ?>" alt="" loading="lazy" decoding="async" width="38" height="38" onerror="this.style.visibility='hidden'"><?= e($x['name']) ?><small><?= e($x['country'] ?? ($x['where'] ?? '')) ?></small></a>
-            <?php endforeach; endforeach; ?>
-          </div>
-        <?php endforeach; ?>
+    <?php if (count($strip) >= 5): ?>
+      <div class="wrap strip2h"><i aria-hidden="true"></i>Where travellers are heading <small>Tap a place to explore it</small></div>
+      <div class="strip2" aria-label="More places to explore">
+        <div class="row">
+          <?php foreach ([0, 1] as $copy): foreach ($strip as $x): $sub = ($x['country'] ?? '') !== $x['name'] ? ($x['country'] ?? '') : ''; ?>
+            <a href="<?= e($x['url']) ?>"<?= $copy ? ' aria-hidden="true" tabindex="-1"' : '' ?>><img src="<?= e($x['img']) ?>" alt="" loading="lazy" decoding="async" width="230" height="150" onerror="this.remove()"><span><b><?= e($x['name']) ?></b><?php if ($sub !== ''): ?><small><?= e($sub) ?></small><?php endif; ?></span></a>
+          <?php endforeach; endforeach; ?>
+        </div>
       </div>
     <?php endif; ?>
   </div>
