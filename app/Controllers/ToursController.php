@@ -13,8 +13,8 @@ final class ToursController
     /** GET /api/tours?d={destination id} or ?a={attraction id} */
     public function api(): void
     {
-        header('Cache-Control: private, max-age=600');
         if (!Viator::visible()) {
+            header('Cache-Control: no-store');
             View::json(['tours' => []]);
             return;
         }
@@ -50,6 +50,8 @@ final class ToursController
             $t['go'] .= '&src=' . $src . $param;
             $out[] = $t;
         }
+        // an empty answer may only mean Viator was slow this time: never let the browser keep it
+        header('Cache-Control: ' . ($out ? 'private, max-age=600' : 'no-store'));
         View::json(['tours' => array_slice($out, 0, 8)]);
     }
 

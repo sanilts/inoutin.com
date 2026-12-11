@@ -51,7 +51,7 @@ final class Viator
     }
 
     /** @return array{0:int,1:?array,2:string} [status, decoded body, raw body] */
-    public static function call(string $method, string $path, ?array $body = null, int $timeout = 12): array
+    public static function call(string $method, string $path, ?array $body = null, int $timeout = 25): array
     {
         $headers = [
             'exp-api-key: ' . Settings::get('viator_api_key', ''),
