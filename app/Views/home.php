@@ -1,5 +1,5 @@
 <?php
-/** @var array $menu @var array $reviews */
+/** @var array $menu @var array $reviews @var ?array $local */
 require APP_PATH . '/Views/partials/site-header.php';
 $places = $menu['places'] ?? [];
 $things = $menu['things'] ?? [];
@@ -167,6 +167,15 @@ $months = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mar', '04' => 'Apr', '05' => '
       </div>
     <?php endif; ?>
   </div>
+
+  <?php if (!empty($local['places'])): $lc = $local['country']; ?>
+    <section aria-labelledby="h-local">
+      <div class="hd"><div><h2 id="h-local">Explore <?= e($lc['name']) ?></h2><p>The best places to visit in <?= e($lc['name']) ?>, close to home.</p></div><a href="/destinations/<?= e($lc['slug']) ?>">All <?= (int) $lc['dest_count'] ?> places in <?= e($lc['name']) ?> &rarr;</a></div>
+      <div class="cards">
+        <?php $countrySlug = $lc['slug']; $showRank = true; foreach ($local['places'] as $d) { require APP_PATH . '/Views/partials/dest-card.php'; } ?>
+      </div>
+    </section>
+  <?php endif; ?>
 
   <?php if ($popular): ?>
     <section aria-labelledby="h-pop">

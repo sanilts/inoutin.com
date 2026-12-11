@@ -30,7 +30,7 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
       <div class="facts">
         <?php if ((int) $a['heritage'] === 1): ?><span class="badge">UNESCO World Heritage Site</span><?php endif; ?>
         <?php if ($cat): ?><a href="/destinations/<?= e($country['slug']) ?>/things-to-do?type=<?= e($a['category']) ?>"><?= e($cat) ?></a><?php endif; ?>
-        <?php if ($a['dest_name']): ?><span><?= $a['distance_km'] !== null && (float) $a['distance_km'] >= 3 ? e(number_format((float) $a['distance_km'], 0)) . ' km from ' : 'In ' ?><?= e($a['dest_name']) ?></span><?php endif; ?>
+        <?php if ($a['dest_name']): ?><span><?= $a['distance_km'] !== null && (float) $a['distance_km'] >= 3 ? e(\App\Services\Locale::distance((float) $a['distance_km'])) . ' from ' : 'In ' ?><?= e($a['dest_name']) ?></span><?php endif; ?>
         <?php if ($a['dest_name'] && (int) $a['rank_in_dest'] <= 30): ?><span>#<?= (int) $a['rank_in_dest'] ?> of things to do in <?= e($a['dest_name']) ?></span><?php endif; ?>
         <?php if ($osm): ?><a href="<?= e($osm) ?>" rel="noopener">View on map</a><?php endif; ?>
       </div>

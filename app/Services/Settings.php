@@ -40,7 +40,7 @@ final class Settings
         'viator' => ['Viator tours', 'Tours and experiences on destination pages, things to do and trip plans. Booking happens on viator.com; you earn commission on bookings made within 30 days. In your Viator partner account: Tools, API Access. Use the sandbox key while testing, then the production key.', [
             'viator_api_key'  => ['API key', 'secret', 'The key from Tools, API Access (sandbox or production, matching the setting below). Stored encrypted.', ''],
             'viator_env'      => ['Which key is it', 'select:sandbox=Sandbox (test data)|live=Production (real tours)', 'Sandbox returns test tours with working links; switch to Production with the production key before launch.', 'sandbox'],
-            'viator_currency' => ['Currency for prices', 'select:USD=US dollar|EUR=Euro|GBP=Pound sterling|INR=Indian rupee|AUD=Australian dollar|CAD=Canadian dollar|SGD=Singapore dollar|AED=UAE dirham|JPY=Japanese yen', 'Prices are "from" prices, refreshed at least once a day; the traveller sees the final price on Viator.', 'USD'],
+            'viator_currency' => ['Default currency for prices', 'select:USD=US dollar|EUR=Euro|GBP=Pound sterling|INR=Indian rupee|AUD=Australian dollar|CAD=Canadian dollar|SGD=Singapore dollar|AED=UAE dirham|JPY=Japanese yen', 'Used when the visitor\'s country is unknown. With IPzentra on, or when a visitor picks a currency at the bottom of the page, they see prices in their own currency. Prices are "from" prices, refreshed at least once a day; the traveller sees the final price on Viator.', 'USD'],
             'viator_campaign' => ['Campaign label', 'text', 'Optional. Added to links as campaign so Viator reports show where bookings came from, for example inoutin. The page type is added after it.', 'inoutin'],
         ]],
         'travelpayouts' => ['Travelpayouts', 'Partner links for the programs you have joined in Travelpayouts (tickets, transfers, car rental, eSIMs, and hotels once joined), made with its Links API so every click is tracked to you. Also the site verification and Drive script: use Verify only until Travelpayouts confirms the site, then After consent.', [
@@ -48,6 +48,10 @@ final class Settings
             'tp_marker'     => ['Partner ID (marker)', 'number', 'Shown at the bottom left of your Travelpayouts account, for example 820710.', '820710'],
             'tp_project_id' => ['Project ID', 'number', 'The project these links and the script belong to: the number after t= in the script code, for example 615581.', '615581'],
             'tp_mode'       => ['When to load it', 'select:off=Off|consent=After the visitor accepts (recommended)|verify=On every page, for verification only', '', 'off'],
+        ]],
+        'ipzentra' => ['IPzentra (visitor country)', 'Works out each visitor\'s country from their internet address, like TripAdvisor does, to show prices in their currency, distances in km or miles, and places in their country first. Visitors can always change it at the bottom of every page. Only a hashed form of the visitor\'s network and the result are kept, for 30 days. In your IPzentra account: API keys, create a server key and allow this server\'s IP address.', [
+            'ipzentra_key'  => ['API key', 'secret', 'A server key (not a browser key). Stored encrypted.', ''],
+            'ipzentra_mode' => ['Use it', 'select:off=Off (everyone sees the defaults below)|on=On (guess country and currency from the visitor\'s network)', 'The free plan allows 1,000 lookups a day; each network is looked up at most once a month, and search engine bots are never looked up.', 'off'],
         ]],
         'search' => ['Search engines', 'While this is off, every page asks Google and others not to list it (noindex), and there is no sitemap. Switch it on once the legal pages are checked and you are happy for the site to appear in search results; then submit the sitemap in Google Search Console and Bing Webmaster Tools.', [
             'seo_index' => ['Let search engines list the site', 'select:off=Off (pages are not listed)|on=On (pages are listed, sitemap published)', 'Sitemap address once on: /sitemap.xml', 'off'],
@@ -115,6 +119,12 @@ final class Settings
             }
         }
         return null;
+    }
+
+    /** A server-side secret for keyed hashes (never leaves the server) */
+    public static function pepper(): string
+    {
+        return hash('sha256', 'inoutin-pepper|' . self::key(), true);
     }
 
     private static function key(): string

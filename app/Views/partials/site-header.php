@@ -127,7 +127,15 @@ $me = \App\Core\Auth::user();
 $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
 $navData = \App\Services\NavMenu::data();
 $navPlaces = array_slice($navData['places'], 0, 6);
-$navCountries = array_slice($navData['countries'], 0, 8);
+$navCountries = $navData['countries'];
+$myCc = \App\Services\Locale::country();
+if ($myCc !== null && isset($navData['all'][$myCc])) {
+    $mine = array_values(array_filter($navCountries, static fn($c) => $c['name'] === $navData['all'][$myCc]));
+    if ($mine) {
+        $navCountries = array_merge($mine, array_values(array_filter($navCountries, static fn($c) => $c['name'] !== $navData['all'][$myCc])));
+    }
+}
+$navCountries = array_slice($navCountries, 0, 8);
 $here = static fn(string $p) => str_starts_with($uri, $p) ? ' aria-current="page"' : '';
 $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 ?>
@@ -178,6 +186,8 @@ $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         <a href="/destinations">All destinations<span aria-hidden="true">&rsaquo;</span></a>
         <a href="/plan/nearby">Day out near me<span aria-hidden="true">&rsaquo;</span></a>
         <a href="/search">Search<span aria-hidden="true">&rsaquo;</span></a>
+        <?php $hl = \App\Services\Locale::current(); ?>
+        <a href="#" data-locale-open><?= e((\App\Services\Locale::countryName($hl['country']) ?? $hl['country'] ?? 'Anywhere') . ' · ' . $hl['currency']) ?><span aria-hidden="true"><?= \App\Services\Locale::flag($hl['country']) ?></span></a>
         <?php if ($me): ?>
           <a href="/account">My account and trips<span aria-hidden="true">&rsaquo;</span></a>
           <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin">Admin<span aria-hidden="true">&rsaquo;</span></a><?php endif; ?>

@@ -29,6 +29,8 @@ $trips = DB::run('DELETE FROM trips WHERE saved_at IS NULL AND created_at < UTC_
 // Viator copies are kept under a day, as Viator asks
 DB::run('DELETE FROM viator_lists WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 1 DAY');
 DB::run('DELETE FROM viator_products WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 2 DAY');
+DB::run('DELETE FROM viator_prices WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 2 DAY');
+DB::run('DELETE FROM visitor_geo WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 30 DAY');
 foreach (glob(STORAGE_PATH . '/media/v/*.jpg') ?: [] as $f) {
     if (filemtime($f) < time() - 14 * 86400) {
         @unlink($f);

@@ -16,7 +16,22 @@ final class HomeController
         } catch (\Throwable $e) {
             $reviews = [];
         }
+        // places in the visitor's own country first, like TripAdvisor
+        $local = null;
+        $cc = \App\Services\Locale::country();
+        if ($cc !== null) {
+            try {
+                $c = DB::run('SELECT id, name, slug, dest_count FROM countries WHERE iso2 = ? AND dest_count > 0 LIMIT 1', [$cc])->fetch();
+                if ($c) {
+                    $rows = array_values(array_filter(\App\Repos\Places::destinations((int) $c['id']), static fn($d) => $d['image_file']));
+                    $local = ['country' => $c, 'places' => array_slice($rows, 0, 8)];
+                }
+            } catch (\Throwable $e) {
+                $local = null;
+            }
+        }
         View::render('home', [
+            'local'       => $local,
             'title'       => 'inoutin: plan trips that fit your time, budget and mood',
             'description' => 'Free AI trip planner for day outings and longer holidays: destinations, things to do, real travel times, tours and traveller reviews.',
             'robots'      => \App\Services\Seo::robots(),

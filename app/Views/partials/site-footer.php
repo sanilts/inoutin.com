@@ -8,6 +8,9 @@ if (count($footPlaces) < 6) {
 // the best known countries first; older cached menus only have the list by number of places
 $footCountries = array_slice($footData['popular'] ?? $footData['countries'], 0, 6);
 $footMe = \App\Core\Auth::user();
+$loc = \App\Services\Locale::current();
+$locName = \App\Services\Locale::countryName($loc['country']) ?? $loc['country'] ?? 'Anywhere';
+$locCur = \App\Services\Locale::CURRENCIES[$loc['currency']] ?? [$loc['currency'], $loc['currency']];
 $cookieLink = (string) \App\Services\Settings::get('tp_mode', 'off') === 'consent' && (int) \App\Services\Settings::get('tp_project_id', '') > 0;
 // the brand line: the logo's sea line runs the width of the footer and loops up into the pin once
 $footWave = static function (float $from, float $to): string {
@@ -72,6 +75,24 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
 /* the small print */
 .site-foot .base{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 32px;align-items:center;padding:22px 0 30px;border-top:1px solid rgba(255,255,255,.09);font-size:12.5px;color:#8F92AD}
 .site-foot .base p{margin:0}
+.site-foot .loc{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.site-foot .locbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.site-foot .locbtn:hover{background:rgba(255,255,255,.14)}
+.site-foot .locbtn span{font-size:18px;line-height:1}
+.locdlg{border:0;border-radius:24px;padding:0;width:min(460px,calc(100% - 32px));box-shadow:0 30px 80px -20px rgba(14,16,36,.5);color:var(--ink)}
+.locdlg::backdrop{background:rgba(14,16,36,.5)}
+.locdlg form{padding:26px 26px 22px;display:flex;flex-direction:column;gap:8px}
+.locdlg h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.locdlg p{margin:0 0 8px;color:var(--muted);font-size:14.5px;line-height:1.5}
+.locdlg p.small{font-size:12.5px;margin-top:4px}
+.locdlg label{font-weight:800;font-size:14px;margin-top:6px}
+.locdlg select{min-height:50px;border:2px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.locdlg select:focus{border-color:var(--hibiscus);outline:0}
+.locdlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.locdlg .row button{min-height:48px;padding:0 20px;border-radius:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.locdlg .cancel{border:2px solid var(--line);background:#fff;color:var(--ink)}
+.locdlg .save{border:0;background:var(--hibiscus);color:#fff}
+.locdlg .save:hover{background:var(--hibiscus-dark)}
 .site-foot .base .disc{max-width:620px;justify-self:center;text-align:center}
 .site-foot .base .disc a{color:#BFC2D6;text-decoration:underline;text-underline-offset:2px}
 .site-foot .top{display:inline-flex;align-items:center;gap:6px;color:#BFC2D6;font-weight:700}
@@ -84,6 +105,7 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
   .site-foot .cols{grid-template-columns:1fr 1fr;gap:34px 22px}
   .site-foot .brand{grid-column:1/-1}
   .site-foot .base{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .site-foot .loc{align-items:center}
 }
 @media (prefers-reduced-motion:reduce){.site-foot *{transition:none!important}}
 </style>
@@ -149,9 +171,40 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
       </nav>
     </div>
     <div class="base">
-      <p>&copy; <?= date('Y') ?> inoutin.com</p>
+      <div class="loc">
+        <button type="button" class="locbtn" data-locale-open aria-haspopup="dialog"><span aria-hidden="true"><?= \App\Services\Locale::flag($loc['country']) ?></span><?= e($locName) ?> · <?= e(trim($locCur[0]) === $loc['currency'] ? $loc['currency'] : trim($locCur[0]) . ' ' . $loc['currency']) ?></button>
+        <p>&copy; <?= date('Y') ?> inoutin.com</p>
+      </div>
       <p class="disc">Some links go to partner sites for hotels, tours and transport. If you book through them we may earn a commission, at no extra cost to you. <a href="/terms#money">How we make money</a></p>
       <a class="top" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>Back to top</a>
     </div>
   </div>
 </footer>
+<dialog class="locdlg" id="locdlg" aria-labelledby="locdlg-h">
+  <form method="post" action="/locale">
+    <h2 id="locdlg-h">Your country and currency</h2>
+    <p>We use these to show prices in your currency, distances in <?= $loc['units'] === 'mi' ? 'miles' : 'km' ?>, and places in your country first.<?php if ($loc['source'] === 'ip'): ?> We guessed them from your internet connection.<?php endif; ?></p>
+    <input type="hidden" name="back" value="<?= e(strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '#')) ?>">
+    <label for="loc-c">Country or region</label>
+    <select id="loc-c" name="country">
+      <?php if (\App\Services\IPzentra::enabled()): ?><option value="AUTO"<?= !$loc['chosen'] ? ' selected' : '' ?>>Work it out for me</option><?php endif; ?>
+      <option value="XX"<?= $loc['chosen'] && $loc['country'] === null ? ' selected' : '' ?>>Anywhere (no country)</option>
+      <?php foreach (($footData['all'] ?? []) as $iso => $nm): ?><option value="<?= e($iso) ?>"<?= $loc['chosen'] && $loc['country'] === $iso ? ' selected' : '' ?>><?= e($nm) ?></option><?php endforeach; ?>
+    </select>
+    <label for="loc-u">Currency</label>
+    <select id="loc-u" name="currency">
+      <?php foreach (\App\Services\Locale::CURRENCIES as $code => [$sym, $nm]): ?><option value="<?= e($code) ?>"<?= $code === $loc['currency'] ? ' selected' : '' ?>><?= e($code . ' · ' . $nm) ?></option><?php endforeach; ?>
+    </select>
+    <p class="small">Prices on partner sites may be shown in another currency. Your choice is saved in a cookie on this device.</p>
+    <div class="row"><button type="button" class="cancel" data-locale-close>Cancel</button><button type="submit" class="save">Save</button></div>
+  </form>
+</dialog>
+<script>
+(function () {
+  var d = document.getElementById('locdlg'); if (!d || !d.showModal) return;
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-locale-open]'); if (o) { e.preventDefault(); d.showModal(); return; }
+    if (e.target.closest('[data-locale-close]') || e.target === d) d.close();
+  });
+})();
+</script>

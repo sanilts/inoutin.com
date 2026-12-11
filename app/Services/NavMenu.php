@@ -13,7 +13,7 @@ use App\Core\DB;
 final class NavMenu
 {
     private const TTL = 21600; // 6 hours
-    private const EMPTY = ['places' => [], 'countries' => [], 'popular' => [], 'things' => [], 'totals' => ['countries' => 0, 'destinations' => 0, 'things' => 0], 'built' => 0];
+    private const EMPTY = ['places' => [], 'countries' => [], 'popular' => [], 'things' => [], 'totals' => ['countries' => 0, 'destinations' => 0, 'things' => 0], 'all' => [], 'built' => 0];
 
     /** @return array{places: array<int, array>, countries: array<int, array>, built: int} */
     public static function data(): array
@@ -22,7 +22,7 @@ final class NavMenu
         if ($memo !== null) {
             return $memo;
         }
-        $file = BASE_PATH . '/storage/cache/nav-menu-v4.json';
+        $file = BASE_PATH . '/storage/cache/nav-menu-v5.json';
         $raw = is_file($file) ? @file_get_contents($file) : false;
         $data = $raw !== false ? json_decode($raw, true) : null;
         if (is_array($data) && (int) ($data['built'] ?? 0) > time() - self::TTL) {
@@ -48,7 +48,7 @@ final class NavMenu
     /** Drop the cached copy (after an import or a photo change). */
     public static function forget(): void
     {
-        @unlink(BASE_PATH . '/storage/cache/nav-menu-v4.json');
+        @unlink(BASE_PATH . '/storage/cache/nav-menu-v5.json');
     }
 
     private static function build(): array
@@ -135,6 +135,11 @@ final class NavMenu
         }
         $tot = DB::run('SELECT (SELECT COUNT(*) FROM countries WHERE dest_count > 0) AS countries, (SELECT COUNT(*) FROM destinations) AS destinations, (SELECT COUNT(*) FROM attractions) AS things')->fetch() ?: [];
         $totals = ['countries' => (int) ($tot['countries'] ?? 0), 'destinations' => (int) ($tot['destinations'] ?? 0), 'things' => (int) ($tot['things'] ?? 0)];
-        return ['places' => $places, 'countries' => $countries, 'popular' => $popular, 'things' => $things, 'totals' => $totals, 'built' => time()];
+        // every country, for the country picker at the bottom of the page
+        $all = [];
+        foreach (DB::run("SELECT iso2, name FROM countries WHERE iso2 REGEXP '^[A-Z]{2}$' ORDER BY name")->fetchAll() as $c) {
+            $all[$c['iso2']] = $c['name'];
+        }
+        return ['places' => $places, 'countries' => $countries, 'popular' => $popular, 'things' => $things, 'totals' => $totals, 'all' => $all, 'built' => time()];
     }
 }

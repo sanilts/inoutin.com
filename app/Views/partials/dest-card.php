@@ -8,7 +8,7 @@ $cat  = App\Repos\Places::CATEGORIES[$d['category']] ?? '';
     <?php if ($d['image_file']): ?>
       <img src="/media/d/<?= (int) $d['id'] ?>" alt="<?= e($d['name']) ?>" loading="lazy" decoding="async" width="360" height="270" onerror="this.parentNode.classList.add('noimg');this.remove()">
     <?php endif; ?>
-    <?php if (!empty($showRank)): ?><span class="rank">#<?= (int) $d['rank_in_country'] ?></span><?php endif; ?>
+    <?php if (!empty($showRank) && (int) $d['rank_in_country'] > 0): ?><span class="rank">#<?= (int) $d['rank_in_country'] ?></span><?php endif; ?>
   </div>
   <div class="body">
     <h3><?= e($d['name']) ?></h3>

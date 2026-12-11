@@ -44,10 +44,30 @@ final class Viator
         return Settings::get('viator_env', 'sandbox') === 'live' ? 'https://api.viator.com/partner' : 'https://api.sandbox.viator.com/partner';
     }
 
+    /** The visitor's currency (see Locale), unless Viator has refused it before; then the default */
     public static function currency(): string
     {
-        $c = strtoupper((string) Settings::get('viator_currency', 'USD'));
-        return preg_match('/^[A-Z]{3}$/', $c) ? $c : 'USD';
+        $cur = Locale::currency();
+        return in_array($cur, self::refusedCurrencies(), true) ? Locale::defaultCurrency() : $cur;
+    }
+
+    /** Currencies Viator answered with an error for (kept a week) */
+    private static function refusedCurrencies(): array
+    {
+        $f = STORAGE_PATH . '/cache/viator-refused-currencies.json';
+        $d = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
+        return is_array($d) && (int) ($d['until'] ?? 0) > time() ? (array) ($d['list'] ?? []) : [];
+    }
+
+    private static function refuseCurrency(string $cur): void
+    {
+        $f = STORAGE_PATH . '/cache/viator-refused-currencies.json';
+        if (!is_dir(dirname($f))) {
+            @mkdir(dirname($f), 0775, true);
+        }
+        $list = array_values(array_unique(array_merge(self::refusedCurrencies(), [$cur])));
+        @file_put_contents($f, json_encode(['list' => $list, 'until' => time() + 604800]));
+        error_log('viator: currency ' . $cur . ' refused, using ' . Locale::defaultCurrency());
     }
 
     /** @return array{0:int,1:?array,2:string} [status, decoded body, raw body] */
@@ -161,6 +181,10 @@ final class Viator
                     'currency' => $cur,
                 ]);
                 if ($code !== 200) {
+                    if ($code === 400 && $cur !== Locale::defaultCurrency()) {
+                        self::refuseCurrency($cur);
+                        return self::tours($viatorDest, $count, $term);
+                    }
                     return [];
                 }
                 $products = $data['products'] ?? [];
@@ -181,6 +205,12 @@ final class Viator
         $in = implode(',', array_fill(0, count($codes), '?'));
         $rows = DB::run("SELECT * FROM viator_products WHERE product_code IN ({$in}) AND fetched_at > UTC_TIMESTAMP() - INTERVAL 24 HOUR", $codes)->fetchAll();
         $byCode = array_column($rows, null, 'product_code');
+        foreach (DB::run("SELECT product_code, price_from FROM viator_prices WHERE currency = ? AND product_code IN ({$in})", array_merge([$cur], $codes))->fetchAll() as $pr) {
+            if (isset($byCode[$pr['product_code']])) {
+                $byCode[$pr['product_code']]['price_from'] = $pr['price_from'];
+                $byCode[$pr['product_code']]['currency'] = $cur;
+            }
+        }
         $out = [];
         foreach ($codes as $c) {
             if (isset($byCode[$c])) {
@@ -265,6 +295,11 @@ final class Viator
             in_array('FREE_CANCELLATION', (array) ($p['flags'] ?? []), true) ? 1 : 0,
             mb_substr(implode(',', array_map('intval', (array) ($p['tags'] ?? []))), 0, 400),
         ]);
+        $pc = strtoupper((string) ($p['pricing']['currency'] ?? $cur));
+        if (preg_match('/^[A-Z]{3}$/', $pc)) {
+            DB::run('REPLACE INTO viator_prices (product_code, currency, price_from, fetched_at) VALUES (?, ?, ?, UTC_TIMESTAMP())',
+                [$code, $pc, is_numeric($price) ? round((float) $price, 2) : null]);
+        }
         return $code;
     }
 
@@ -364,8 +399,7 @@ final class Viator
 
     public static function money(float $v, string $cur): string
     {
-        $sym = ['USD' => '$', 'EUR' => '€', 'GBP' => '£', 'INR' => '₹', 'AUD' => 'A$', 'CAD' => 'C$', 'SGD' => 'S$', 'JPY' => '¥', 'AED' => 'AED '][$cur] ?? $cur . ' ';
-        return $sym . number_format($v, $cur === 'JPY' || $v >= 1000 ? 0 : 2);
+        return Locale::money($v, $cur);
     }
 
     public static function duration(?int $min, ?int $to): ?string

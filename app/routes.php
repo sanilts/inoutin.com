@@ -77,6 +77,7 @@ $router->get('/privacy', [PageController::class, 'privacy']);
 $router->get('/terms', [PageController::class, 'terms']);
 $router->get('/review-guidelines', [PageController::class, 'guidelines']);
 $router->get('/credits', [PageController::class, 'credits']);
+$router->post('/locale', [App\Controllers\LocaleController::class, 'save']);
 
 // admin
 $router->get('/admin', [AdminController::class, 'dashboard']);
@@ -87,6 +88,7 @@ $router->post('/admin/settings/test-mail', [AdminController::class, 'testMail'])
 $router->post('/admin/settings/test-ai', [AdminController::class, 'testAi']);
 $router->post('/admin/settings/test-routes', [AdminController::class, 'testRoutes']);
 $router->post('/admin/settings/test-viator', [AdminController::class, 'testViator']);
+$router->post('/admin/settings/test-ipzentra', [AdminController::class, 'testIpzentra']);
 $router->post('/admin/settings/{group}', [AdminController::class, 'saveSettings']);
 $router->get('/admin/members', [AdminController::class, 'members']);
 $router->get('/admin/partners', [AdminController::class, 'partners']);

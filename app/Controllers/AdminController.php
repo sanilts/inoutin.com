@@ -180,6 +180,15 @@ final class AdminController
         redirect('/admin/settings#viator');
     }
 
+    public function testIpzentra(): void
+    {
+        $this->admin();
+        $this->post('/admin/settings#ipzentra');
+        $r = \App\Services\IPzentra::test();
+        Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
+        redirect('/admin/settings#ipzentra');
+    }
+
     /* ---------------------------------------------------------------- affiliate partners */
     public function partners(): void
     {
