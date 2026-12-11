@@ -6,6 +6,8 @@
 require APP_PATH . '/Views/partials/site-header.php';
 $d = $place;
 $cat = \App\Repos\Places::CATEGORIES[$d['category']] ?? '';
+// what kind of place it is, as one word for the tag above the name
+$kind = ['cities' => 'City', 'regions' => 'Region', 'nature' => 'Nature spot', 'beaches' => 'Beach', 'islands' => 'Island', 'mountains' => 'Hills and mountains', 'sights' => 'Landmark'][$d['category']] ?? '';
 $osm = $d['lat'] !== null ? sprintf('https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=11/%1$s/%2$s', $d['lat'], $d['lon']) : null;
 $base = '/destinations/' . $country['slug'] . '/' . $d['slug'];
 $thingsUrl = $base . '/things-to-do';
@@ -42,17 +44,34 @@ $ico = static fn(string $path) => '<svg viewBox="0 0 24 24" aria-hidden="true">'
 ?>
 <style>
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.dtop{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin:4px 0 16px}
-.dtop h1{margin:0;font-size:clamp(34px,4.6vw,54px);letter-spacing:-.035em;line-height:1.04}
-.dtop .sub{margin:6px 0 0;color:var(--muted);font-size:17px}
-.dtop .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:15px;font-weight:700}
-.dtop .meta a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.dtop .meta a:hover{color:var(--hibiscus-dark);text-decoration:underline}
-.dtop .meta .dot{width:4px;height:4px;border-radius:50%;background:#C9CBD6}
-.dtop .acts{display:flex;gap:10px;flex-wrap:wrap}
-.dtop .acts button{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:16px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer}
-.dtop .acts button:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
-.dtop .acts svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the top of the page: name, one line about it, three quick facts, and what you can do */
+.dtop{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin:16px 0 18px}
+.dtop .tag{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:5px 11px 5px 9px;border-radius:99px;background:var(--hibiscus-soft);color:var(--hibiscus-dark);font-size:13px;font-weight:800}
+.dtop .tag svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dtop h1{margin:0;font-size:clamp(40px,5.4vw,64px);letter-spacing:-.045em;line-height:.98}
+.dtop .sub{margin:10px 0 0;color:#3E4260;font-size:18px;line-height:1.4}
+.dtop .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dtop .acts .ib{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,transform .15s}
+.dtop .acts .ib:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark);transform:translateY(-1px)}
+.dtop .acts .btn{min-height:52px;gap:9px;box-shadow:0 8px 22px -10px rgba(240,48,110,.7)}
+.dtop .acts .btn:hover{transform:translateY(-1px)}
+.dtop .acts svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dfacts{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0 0 20px;padding:0}
+.dfacts a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 6px;border-radius:99px;background:#fff;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:14.5px;line-height:1.2;transition:border-color .15s,transform .15s}
+.dfacts a:hover{border-color:currentColor;transform:translateY(-1px)}
+.dfacts i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.dfacts i svg{width:18px;height:18px;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.dfacts b{font-weight:800}
+.dfacts span{color:var(--muted);font-weight:600}
+.dfacts .f-rate i{background:#FFF1CC}.dfacts .f-rate svg{stroke:#D99A00;fill:#FFC933}
+.dfacts .f-rate a:hover{color:#B37F00}
+.dfacts .f-rank i{background:var(--hibiscus-soft)}.dfacts .f-rank svg{stroke:var(--hibiscus-dark)}
+.dfacts .f-rank a:hover{color:var(--hibiscus-dark)}
+.dfacts .f-todo i{background:#DDF6EA}.dfacts .f-todo svg{stroke:#14915A}
+.dfacts .f-todo a:hover{color:#14915A}
+.dfacts .f-new a{border-style:dashed}
+.dfacts .f-new span{color:var(--hibiscus-dark);font-weight:800}
+.dfacts .stars{display:inline-flex}
 .mosaic{position:relative;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;gap:8px;border-radius:24px;overflow:hidden}
 .mosaic.n1{grid-template-columns:1fr;grid-template-rows:420px}
 .mosaic.n2{grid-template-columns:2fr 1fr;grid-template-rows:410px}
@@ -137,7 +156,8 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
   .mosaic,.mosaic.n1,.mosaic.n2,.mosaic.n3,.mosaic.n4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;gap:6px;height:250px}
   .mosaic .m{flex:none;width:86%;scroll-snap-align:start;border-radius:16px}
   .mosaic .m:first-child{grid-row:auto}
-  .dtop .acts{width:100%}.dtop .acts a,.dtop .acts button{flex:1;justify-content:center}
+  .dtop .acts{width:100%}.dtop .acts .btn{order:-1;flex:1 1 100%;justify-content:center}.dtop .acts .ib{flex:1}
+  .dfacts{gap:8px}.dfacts a{min-height:42px;padding-right:13px;font-size:13.5px}.dfacts i{width:30px;height:30px}
   .gcard{padding:13px}
   .dmain .cards{grid-template-columns:repeat(2,1fr)}
 }
@@ -147,20 +167,29 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 
   <header class="dtop">
     <div>
+      <?php if ($kind): ?><p class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><?= e($kind) ?> in <?= e($country['name']) ?></p><?php endif; ?>
       <h1><?= e($d['name']) ?></h1>
       <p class="sub"><?= e($sub) ?></p>
-      <div class="meta">
-        <?php if ($nRev > 0): ?><a href="#reviews"><?php $value = $avg; require APP_PATH . '/Views/partials/stars.php'; ?> <?= e(number_format($avg, 1)) ?> · <?= $nRev ?> <?= $nRev === 1 ? 'review' : 'reviews' ?></a>
-        <?php else: ?><a href="<?= e($base) ?>/review">Be the first to review</a><?php endif; ?>
-        <?php if ((int) $d['rank_in_country'] > 0): ?><i class="dot"></i><a href="/destinations/<?= e($country['slug']) ?>">#<?= (int) $d['rank_in_country'] ?> of the places to visit in <?= e($country['name']) ?></a><?php endif; ?>
-        <?php if ($nThings > 0): ?><i class="dot"></i><a href="#things"><?= $nThings ?> things to do</a><?php endif; ?>
-      </div>
     </div>
     <div class="acts">
-      <a class="btn primary" href="/plan?to=<?= (int) $d['id'] ?>">Plan a trip here</a>
-      <button type="button" id="dshare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
+      <button type="button" class="ib" id="dshare"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
+      <?php if ($osm): ?><a class="ib" href="<?= e($osm) ?>" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Map</span></a><?php endif; ?>
+      <a class="btn primary" href="/plan?to=<?= (int) $d['id'] ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg>Plan a trip here</a>
     </div>
   </header>
+  <ul class="dfacts" aria-label="Quick facts">
+    <?php if ($nRev > 0): ?>
+      <li class="f-rate"><a href="#reviews"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.5L12 17.1l-5.8 3.3 1.4-6.5-5-4.5 6.6-.7z"/></svg></i><b><?= e(number_format($avg, 1)) ?></b><span><?= $nRev ?> <?= $nRev === 1 ? 'review' : 'reviews' ?></span></a></li>
+    <?php else: ?>
+      <li class="f-rate f-new"><a href="<?= e($base) ?>/review"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.5L12 17.1l-5.8 3.3 1.4-6.5-5-4.5 6.6-.7z"/></svg></i><b>No reviews yet</b><span>Write the first</span></a></li>
+    <?php endif; ?>
+    <?php if ((int) $d['rank_in_country'] > 0): ?>
+      <li class="f-rank"><a href="/destinations/<?= e($country['slug']) ?>"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.8L7 22l5-3 5 3-1.5-8.2"/></svg></i><b>#<?= (int) $d['rank_in_country'] ?></b><span>of <?= (int) ($country['dest_count'] ?? 0) > (int) $d['rank_in_country'] ? (int) $country['dest_count'] . ' ' : '' ?>places to visit in <?= e($country['name']) ?></span></a></li>
+    <?php endif; ?>
+    <?php if ($nThings > 0): ?>
+      <li class="f-todo"><a href="#things"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg></i><b><?= $nThings ?></b><span>things to do</span></a></li>
+    <?php endif; ?>
+  </ul>
 
   <?php if ($shown): ?>
     <div class="mosaic n<?= min(5, count($shown)) ?>" id="mosaic">
