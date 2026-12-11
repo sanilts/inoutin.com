@@ -32,7 +32,7 @@ final class NavMenu
             $data = self::build();
         } catch (\Throwable $e) {
             // keep showing the last good copy if the database is busy
-            return $memo = is_array($data) ? $data : ['places' => [], 'countries' => [], 'built' => 0];
+            return $memo = is_array($data) ? $data + self::EMPTY : self::EMPTY;
         }
         $dir = dirname($file);
         if (!is_dir($dir)) {
