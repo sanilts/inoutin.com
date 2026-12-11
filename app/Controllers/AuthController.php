@@ -210,7 +210,8 @@ final class AuthController
     public function account(): void
     {
         $u = Auth::requireUser();
-        $this->page('auth/account', ['title' => 'Your account | inoutin', 'user' => $u, 'reviews' => Reviews::byUser((int) $u['id']), 'errors' => []]);
+        $this->page('auth/account', ['title' => 'Your account | inoutin', 'user' => $u, 'reviews' => Reviews::byUser((int) $u['id']), 'errors' => [],
+            'trips' => DB::run('SELECT token, title, saved_at, updated_at FROM trips WHERE user_id = ? AND saved_at IS NOT NULL ORDER BY updated_at DESC LIMIT 100', [$u['id']])->fetchAll()]);
     }
 
     public function updateName(): void
@@ -263,6 +264,8 @@ final class AuthController
                                        FROM reviews r LEFT JOIN attractions a ON r.subject_type = \'attraction\' AND a.id = r.subject_id WHERE r.user_id = ?', [$u['id']])->fetchAll(),
             'helpful_votes' => DB::run('SELECT review_id, created_at FROM review_votes WHERE user_id = ?', [$u['id']])->fetchAll(),
             'reports_made'  => DB::run('SELECT review_id, reason, note, created_at FROM review_reports WHERE user_id = ?', [$u['id']])->fetchAll(),
+            'trips'         => array_map(static fn($t) => ['link' => '/trip/' . $t['token'], 'title' => $t['title'], 'kept_at' => $t['saved_at'], 'plan' => json_decode((string) $t['plan'], true)],
+                                   DB::run('SELECT token, title, saved_at, plan FROM trips WHERE user_id = ?', [$u['id']])->fetchAll()),
         ];
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="inoutin-my-data.json"');
@@ -283,6 +286,7 @@ final class AuthController
         }
         $subjects = DB::run('SELECT DISTINCT subject_type, subject_id FROM reviews WHERE user_id = ?', [$u['id']])->fetchAll();
         $voted = DB::run('SELECT review_id FROM review_votes WHERE user_id = ?', [$u['id']])->fetchAll(\PDO::FETCH_COLUMN);
+        DB::run('DELETE FROM trips WHERE user_id = ?', [$u['id']]);
         DB::run('DELETE FROM users WHERE id = ?', [$u['id']]); // reviews, votes and tokens go with it; reports they made stay without a name
         foreach ($voted as $rid) {
             DB::run('UPDATE reviews SET helpful_count = (SELECT COUNT(*) FROM review_votes WHERE review_id = ?) WHERE id = ?', [$rid, $rid]);
@@ -291,7 +295,7 @@ final class AuthController
             Reviews::refreshRating($s['subject_type'], (int) $s['subject_id']);
         }
         Auth::logout();
-        Session::flash('Your account and your reviews have been deleted.');
+        Session::flash('Your account, reviews and trips have been deleted.');
         redirect('/');
     }
 }

@@ -37,6 +37,12 @@ final class Settings
             'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console: enable the Routes API, create a key restricted to the Routes API and this server\'s IP addresses. Stored encrypted.', ''],
             'routes_daily_cap'  => ['Daily limit for route lookups', 'number', 'Each place checked for one plan is one lookup; repeat trips come from the cache free. 1000 a day stays within the India free allowance (35,000 a month). Above the limit the planner shows estimates instead.', '1000'],
         ]],
+        'viator' => ['Viator tours', 'Tours and experiences on destination pages, things to do and trip plans. Booking happens on viator.com; you earn commission on bookings made within 30 days. In your Viator partner account: Tools, API Access. Use the sandbox key while testing, then the production key.', [
+            'viator_api_key'  => ['API key', 'secret', 'The key from Tools, API Access (sandbox or production, matching the setting below). Stored encrypted.', ''],
+            'viator_env'      => ['Which key is it', 'select:sandbox=Sandbox (test data)|live=Production (real tours)', 'Sandbox returns test tours with working links; switch to Production with the production key before launch.', 'sandbox'],
+            'viator_currency' => ['Currency for prices', 'select:USD=US dollar|EUR=Euro|GBP=Pound sterling|INR=Indian rupee|AUD=Australian dollar|CAD=Canadian dollar|SGD=Singapore dollar|AED=UAE dirham|JPY=Japanese yen', 'Prices are "from" prices, refreshed at least once a day; the traveller sees the final price on Viator.', 'USD'],
+            'viator_campaign' => ['Campaign label', 'text', 'Optional. Added to links as campaign so Viator reports show where bookings came from, for example inoutin. The page type is added after it.', 'inoutin'],
+        ]],
         'travelpayouts' => ['Travelpayouts script', 'The site verification and Drive script from your Travelpayouts account (Drive can switch links to affiliate links and follow up with travellers). Use Verify only until Travelpayouts confirms the site, then switch to After consent so visitors in the EU, UK and elsewhere choose first.', [
             'tp_project_id' => ['Project ID', 'number', 'The number after t= in the code Travelpayouts gives you, for example 615581.', ''],
             'tp_mode'       => ['When to load it', 'select:off=Off|consent=After the visitor accepts (recommended)|verify=On every page, for verification only', '', 'off'],

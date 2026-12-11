@@ -48,13 +48,21 @@ final class Http
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_TIMEOUT        => $timeout,
             CURLOPT_USERAGENT      => self::UA,
-            CURLOPT_HTTPHEADER     => array_merge(['Content-Type: application/json', 'Accept: application/json'], $headers),
+            CURLOPT_HTTPHEADER     => self::withDefaults(['Content-Type: application/json', 'Accept: application/json'], $headers),
         ]);
         $body = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $err  = curl_error($ch);
         curl_close($ch);
         return $body === false ? [0, $err] : [$code, (string) $body];
+    }
+
+    /** Default headers, each replaced by a caller's header of the same name */
+    private static function withDefaults(array $defaults, array $headers): array
+    {
+        $names = array_map(static fn($h) => strtolower(trim(strtok((string) $h, ':'))), $headers);
+        $keep = array_filter($defaults, static fn($h) => !in_array(strtolower(trim(strtok($h, ':'))), $names, true));
+        return array_values(array_merge($keep, $headers));
     }
 
     public static function json(string $url, array $headers = [], int $timeout = 20): ?array

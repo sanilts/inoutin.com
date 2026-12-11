@@ -22,6 +22,10 @@ final class GoController
             $this->notFound();
             return;
         }
+        if ($p['kind'] === 'tours') {
+            $this->tour($p);
+            return;
+        }
         [$place, $country, $lat, $lng, $type, $sid] = $this->where();
         if ($place === '') {
             $this->notFound();
@@ -39,6 +43,32 @@ final class GoController
         if ($url === null) {
             $this->notFound();
             return;
+        }
+        if (empty($_GET['test'])) {
+            Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);
+        }
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        header('Location: ' . $url, true, 302);
+    }
+
+    /** A Viator tour: the product link Viator gave us (with our partner IDs), never any other address */
+    private function tour(array $p): void
+    {
+        $code = (string) ($_GET['t'] ?? '');
+        $product = preg_match('/^[A-Za-z0-9_-]{2,40}$/', $code) ? \App\Services\Viator::product($code) : null;
+        $src = preg_replace('/[^a-z]/', '', (string) ($_GET['src'] ?? 'page')) ?: 'page';
+        $url = $product ? \App\Services\Viator::link($product, $src) : null;
+        if ($url === null) {
+            $this->notFound();
+            return;
+        }
+        $type = null;
+        $sid = null;
+        if (ctype_digit((string) ($_GET['a'] ?? ''))) {
+            [$type, $sid] = ['attraction', (int) $_GET['a']];
+        } elseif (ctype_digit((string) ($_GET['d'] ?? ''))) {
+            [$type, $sid] = ['destination', (int) $_GET['d']];
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);

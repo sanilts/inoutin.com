@@ -80,6 +80,18 @@ Run as root on a fresh Ubuntu droplet, in order:
 - "Where to stay" box on destination and attraction pages and on the planner's last step. Buttons go through `/go/{partner}`, which counts the click (partner, page, time; nothing personal) and redirects only to that partner's own site.
 - Live prices on our pages need each partner's API approval (Booking.com Demand API, Agoda Search API, Expedia Rapid); the link layer stays as the fallback.
 
+## Trip builder and trip plans
+
+- `/plan` is the trip builder: where to, how many days (and dates if known), who is going, interests and pace. `POST /api/trip` builds the plan (`app/Services/Itinerary.php`): the best things to do for those interests within reach of the place, grouped by area into days, ordered in a short loop, with clock times, travel times between stops (Google Routes with traffic for that day and hour, cached; walking under about 1 km), a lunch break, one Viator tour idea per day, more ideas and where to stay.
+- Plans live at `/trip/{token}` (not indexed). Whoever made one (same browser session) can change it: move places earlier or later or to another day, remove, add from the ideas, add or remove days; each change rebuilds the times. Members keep plans in My trips (`/account#trips`); kept trips are in the data export and are deleted with the account. Unkept plans are deleted after 30 days by `bin/housekeeping.php`.
+- The day-out planner with live traffic from where you are moved to `/plan/nearby`.
+
+## Tours: Viator
+
+- Admin, Integrations, Viator: paste the API key (sandbox or production, and say which), pick the price currency, test. Then run `php bin/viator-sync.php` once and weekly by cron: it stores Viator's destination list locally (Viator asks partners to) and matches it to our countries and destinations.
+- Tours appear on destination pages, things-to-do pages and trip plans, loaded after the page through `/api/tours`. Search results are kept under a day (`viator_products`, `viator_lists`), photos are served from our server (`/media/v/{code}`), and the "See on Viator" button goes through `/go/viator?t={code}`, which counts the click and redirects only to the viator.com product link Viator gave us (it carries our partner IDs), with our campaign label added.
+- Admin, Partners has a Viator switch to hide all tours.
+
 ## Planner results
 
 - `POST /api/plan` (same-site only, 40 per hour per IP) turns the planner's answers into a plan (`app/Services/Planner.php`): day outs use Google Routes `computeRouteMatrix` with live traffic for the chosen day and hour, drop places beyond the travel time, and compare leaving an hour earlier or later for the top three; trips show things to do at a known place plus the drive there, or suggest places for "surprise me".

@@ -171,6 +171,15 @@ final class AdminController
         redirect('/admin/settings#maps');
     }
 
+    public function testViator(): void
+    {
+        $this->admin();
+        $this->post('/admin/settings#viator');
+        $r = \App\Services\Viator::test();
+        Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
+        redirect('/admin/settings#viator');
+    }
+
     /* ---------------------------------------------------------------- affiliate partners */
     public function partners(): void
     {
@@ -207,6 +216,10 @@ final class AdminController
             max(0, min(999, (int) ($_POST['sort'] ?? $p['sort']))), $p['id'],
         ]);
         $fresh = Partners::bySlug($slug);
+        if ($fresh['kind'] === 'tours') {
+            Session::flash($fresh['name'] . ($fresh['enabled'] ? ' tours are switched on.' : ' tours are hidden.'), 'ok');
+            redirect('/admin/partners#p-' . $slug);
+        }
         Session::flash($fresh['enabled'] && !Partners::ready($fresh)
             ? $fresh['name'] . ' saved, but it stays hidden until it has a link and your affiliate ID.'
             : $fresh['name'] . ' saved.', $fresh['enabled'] && !Partners::ready($fresh) ? 'error' : 'ok');

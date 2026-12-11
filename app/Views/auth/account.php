@@ -13,6 +13,18 @@ $csrf = \App\Core\Session::csrfField(); ?>
       </div>
     <?php endif; ?>
 
+    <div class="box" id="trips">
+      <h2>My trips</h2>
+      <?php if (empty($trips)): ?>
+        <p class="note" style="margin:0">No trips kept yet. <a href="/plan">Build a trip</a> and press "Keep in My trips".</p>
+      <?php else: foreach ($trips as $t): ?>
+        <div style="border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <a href="/trip/<?= e($t['token']) ?>" style="font-weight:800"><?= e($t['title']) ?></a>
+          <span class="note">Changed <?= e(date('j M Y', strtotime((string) $t['updated_at'] . ' UTC'))) ?></span>
+        </div>
+      <?php endforeach; endif; ?>
+    </div>
+
     <div class="box">
       <h2>Your reviews</h2>
       <?php if (!$reviews): ?>

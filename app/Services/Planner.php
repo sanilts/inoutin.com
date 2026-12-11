@@ -222,7 +222,7 @@ final class Planner
      * Attractions and destinations around a point, scored for the chosen interests.
      * $minKm/$maxKm are straight-line distances. $inDest also takes attractions filed under that destination.
      */
-    private static function candidates(array $q, float $lat, float $lon, float $maxKm, float $minKm, bool $withDestinations, ?int $inDest = null, bool $destOnly = false): array
+    public static function candidates(array $q, float $lat, float $lon, float $maxKm, float $minKm, bool $withDestinations, ?int $inDest = null, bool $destOnly = false): array
     {
         $dLat = $maxKm / 111;
         $dLon = $maxKm / max(1, 111 * cos(deg2rad($lat)));
@@ -302,6 +302,9 @@ final class Planner
                     }
                 }
             }
+            if (!$hit && $v === 'culture' && $r['type'] === 'attraction' && (int) ($r['heritage'] ?? 0) === 1) {
+                $hit = true; // World Heritage sites are history and culture, whatever their type
+            }
             if ($hit) {
                 $why[] = self::VIBE_LABELS[$v];
             }
@@ -363,7 +366,7 @@ final class Planner
         return $d->modify('saturday this week')->format('Y-m') === $month ? $d->modify('saturday this week')->format('Y-m-d') : $d->modify('next saturday')->format('Y-m-d');
     }
 
-    private static function km(float $lat1, float $lon1, float $lat2, float $lon2): float
+    public static function km(float $lat1, float $lon1, float $lat2, float $lon2): float
     {
         $a = sin(deg2rad($lat2 - $lat1) / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin(deg2rad($lon2 - $lon1) / 2) ** 2;
         return 6371 * 2 * asin(min(1, sqrt($a)));

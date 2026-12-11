@@ -15,7 +15,14 @@ use App\Controllers\ThingsController;
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/health', [HomeController::class, 'health']);
 
-$router->get('/plan', [PlanController::class, 'index']);
+$router->get('/plan', [App\Controllers\TripController::class, 'builder']);
+$router->get('/plan/nearby', [PlanController::class, 'index']);
+$router->get('/api/destinations/search', [App\Controllers\TripController::class, 'search']);
+$router->post('/api/trip', [App\Controllers\TripController::class, 'create']);
+$router->get('/trip/{token}', [App\Controllers\TripController::class, 'show']);
+$router->post('/api/trip/{token}/edit', [App\Controllers\TripController::class, 'edit']);
+$router->post('/api/trip/{token}/save', [App\Controllers\TripController::class, 'save']);
+$router->post('/api/trip/{token}/delete', [App\Controllers\TripController::class, 'delete']);
 $router->post('/api/plan', [PlanController::class, 'api']);
 $router->post('/api/plan/summary', [PlanController::class, 'summary']);
 
@@ -30,6 +37,8 @@ $router->get('/destinations/{country}/{place}/things-to-do', [ThingsController::
 $router->get('/things-to-do/{country}/{slug}', [ThingsController::class, 'show']);
 $router->get('/media/d/{id}', [DestinationsController::class, 'media']);
 $router->get('/media/a/{id}', [ThingsController::class, 'media']);
+$router->get('/media/v/{code}', [App\Controllers\ToursController::class, 'media']);
+$router->get('/api/tours', [App\Controllers\ToursController::class, 'api']);
 
 // things to do: reviews
 $router->get('/things-to-do/{country}/{slug}/review', [ReviewController::class, 'form']);
@@ -69,6 +78,7 @@ $router->get('/admin/settings', [AdminController::class, 'settings']);
 $router->post('/admin/settings/test-mail', [AdminController::class, 'testMail']);
 $router->post('/admin/settings/test-ai', [AdminController::class, 'testAi']);
 $router->post('/admin/settings/test-routes', [AdminController::class, 'testRoutes']);
+$router->post('/admin/settings/test-viator', [AdminController::class, 'testViator']);
 $router->post('/admin/settings/{group}', [AdminController::class, 'saveSettings']);
 $router->get('/admin/members', [AdminController::class, 'members']);
 $router->get('/admin/partners', [AdminController::class, 'partners']);

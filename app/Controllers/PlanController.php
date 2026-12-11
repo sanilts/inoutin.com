@@ -82,12 +82,28 @@ final class PlanController
             . 'Use only the facts given: never add places, prices, opening hours, distances or travel times that are not in the facts. '
             . 'Suggest which one or two picks to start with and why, using the interests and travel times. If leaving at a different time saves time, say so. '
             . 'No lists, no headings, no emojis, and never use the em dash character; use commas or full stops instead.';
-        $r = \App\Services\AI::complete($system, (string) file_get_contents($file), 350);
+        $facts = (string) file_get_contents($file);
+        $trip = str_starts_with($facts, 'Itinerary:') ? \App\Core\DB::run('SELECT id, ai_text FROM trips WHERE token = ?', [$id])->fetch() : false;
+        if ($trip && $trip['ai_text']) { // written once per version of the plan
+            View::json(['text' => $trip['ai_text']]);
+            return;
+        }
+        if (str_starts_with($facts, 'Itinerary:')) {
+            $system = 'You are the friendly trip planner on inoutin.com. Write a warm overview of this trip plan in 3 to 5 sentences, in plain English. '
+                . 'Use only the facts given: never add places, prices, opening hours, food, hotels, distances or travel times that are not in the facts. '
+                . 'Say what makes each day different and which day suits the traveller\'s interests best. '
+                . 'No lists, no headings, no emojis, and never use the em dash character; use commas or full stops instead.';
+        }
+        $r = \App\Services\AI::complete($system, $facts, 350);
         if (!$r['ok']) {
             View::json(['error' => 'unavailable'], 503);
             return;
         }
-        View::json(['text' => trim(str_replace(['—', '–'], [',', '-'], (string) $r['text']))]);
+        $text = trim(str_replace(['—', '–'], [',', '-'], (string) $r['text']));
+        if ($trip) {
+            \App\Core\DB::run('UPDATE trips SET ai_text = ? WHERE id = ?', [mb_substr($text, 0, 2000), $trip['id']]);
+        }
+        View::json(['text' => $text]);
     }
 
     /** Only our own pages may call the plan API (keeps the Google and AI allowance for real visitors) */

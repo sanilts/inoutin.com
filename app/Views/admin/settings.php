@@ -50,6 +50,11 @@ $me = \App\Core\Auth::user(); ?>
           <p class="note" style="margin:0 0 12px">Asks Google for the drive from MG Road to Electronic City, Bengaluru, leaving now (one request, within the free monthly allowance).</p>
           <button class="btn ghost small" type="submit">Test traffic key</button>
         </form>
+      <?php elseif ($group === 'viator'): ?>
+        <form class="box" method="post" action="/admin/settings/test-viator" style="margin-top:-10px"><?= $csrf ?>
+          <p class="note" style="margin:0 0 12px">Asks Viator for three tours in Las Vegas with the saved key. After the first good test, run <code>php bin/viator-sync.php</code> on the server once to match Viator's destinations to ours (cron then refreshes it weekly).</p>
+          <button class="btn ghost small" type="submit">Test Viator key</button>
+        </form>
       <?php elseif ($group === 'ai'): ?>
         <form class="box" method="post" action="/admin/settings/test-ai" style="margin-top:-10px"><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Sends one tiny request with the saved settings (costs a fraction of a cent).</p>

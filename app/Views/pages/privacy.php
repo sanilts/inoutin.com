@@ -14,6 +14,8 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <tr><td>Reviews, ratings, when you visited, who you went with, helpful votes and reports</td><td>When you write or interact with reviews</td><td>To publish reviews and keep them trustworthy</td></tr>
 <tr><td>The date you accepted our terms, and the version</td><td>At sign-up</td><td>To keep a record of your agreement</td></tr>
 <tr><td>Your answers in the trip planner and, if you allow it, your device's location</td><td>When you use the planner</td><td>To make your plan. Your answers stay in your browser for this visit. When you press "Find my plan" they are sent to us to work out the plan, and your starting point and the places considered are sent to Google Maps to get travel times. We keep the travel times for up to 30 days with the starting point rounded to about 1 km and nothing that identifies you; the plan itself is deleted after a day. If an AI summary is shown, the plan's place names and times (not your location) are sent to our AI provider to write it. Location is only used if you tap to share it</td></tr>
+<tr><td>Trip plans from the trip builder: the destination, number of days, dates if you give them, who is going, interests and pace, and the plan we make</td><td>When you build a trip</td><td>To show and change your plan by its link. It holds no name, email or location of yours. A plan you do not keep is deleted 30 days after it was made. If you keep it in My trips it is linked to your account until you remove it or delete your account. Anyone you give the link to can see the plan. Places in the plan are sent to Google Maps for travel times, and the plan's place names (nothing about you) to our AI provider for the overview</td></tr>
+<tr><td>A note in your session of the plans you made in this visit</td><td>When you build a trip</td><td>So only you can change them. It is kept with the <code>inoutin_sid</code> cookie and ends when the session does</td></tr>
 <tr><td>Clicks on partner links (which partner, which page, when). No name, IP address or cookie is stored with it</td><td>When you click "See prices on" a partner</td><td>To count which partners and places are useful, and to check commissions</td></tr>
 <tr><td>Technical data: IP address, browser type, pages requested</td><td>Every visit (server logs)</td><td>To keep the site secure and working, and to stop abuse such as password guessing</td></tr>
 </table>
@@ -27,12 +29,12 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 </ul>
 
 <h2 id="cookies">Cookies</h2>
-<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in or fill in a form. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use analytics cookies.</p>
+<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in, fill in a form or build a trip. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. We do not use analytics cookies.</p>
 <p><strong>Partner script, only if you accept.</strong> Our affiliate network, Travelpayouts, offers a script that can credit bookings to us when you follow our links to travel companies, switch ordinary links to affiliate links, and show travel offers. It may set cookies or similar identifiers. We load it only after you press "Accept" in the cookie box, and your choice is kept in your browser's storage, not on our servers. You can change it any time with "Cookie settings" at the bottom of every page. If you reject it, everything on inoutin still works.</p>
-<p>When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy.</p>
+<p>When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy. Tours come from Viator: their photos are delivered from our own server, so your browser does not contact Viator until you choose to open a tour.</p>
 
 <h2>Who we share it with</h2>
-<p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean), our email delivery provider, Google (travel times for the planner) and our AI provider (plan summaries). Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>
+<p>We do not sell or rent your personal data, and we do not share it for advertising. Service providers process it for us under contract: our hosting provider (DigitalOcean), our email delivery provider, Google (travel times for the planner) and our AI provider (plan summaries). Viator provides tour listings; we send it only the place a page is about, never anything about you. Your reviews and your chosen name are public on the site. We may disclose data if the law requires it.</p>
 
 <h2>Where it is stored</h2>
 <p>Our servers may be in a different country from yours. Where the law requires, transfers are protected by safeguards such as standard contractual clauses.</p>
@@ -41,6 +43,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <ul>
 <li>Account data and published reviews: until you delete them or your account.</li>
 <li>Reviews that were rejected or removed: up to 180 days after the decision, so we can handle appeals and complaints, then deleted.</li>
+<li>Trip plans you do not keep: 30 days. Kept trips: until you remove them or delete your account.</li>
 <li>Sign-in attempt records: 1 day. Unused email links: deleted after they expire.</li>
 <li>Server logs: up to 30 days.</li>
 </ul>

@@ -6,7 +6,7 @@ $total = array_sum($clicks); ?>
   <?php require APP_PATH . '/Views/admin/_nav.php'; ?>
   <div class="formwrap wide" style="margin-top:0">
     <h1>Partners</h1>
-    <p class="lead">Hotel booking sites shown in the "Where to stay" box on destination, attraction and planner pages. A partner appears once it is switched on and has its link and your affiliate ID. <?= $total ?> clicks in the last 30 days.</p>
+    <p class="lead">Tours from Viator, and hotel booking sites shown in the "Where to stay" box on destination, attraction and planner pages. A partner appears once it is switched on and has its link and your affiliate ID. <?= $total ?> clicks in the last 30 days.</p>
 
     <div class="box">
       <h2>How links are built</h2>
@@ -23,7 +23,17 @@ $total = array_sum($clicks); ?>
       </table></div>
     <?php endif; ?>
 
-    <?php foreach ($rows as $p): $ready = Partners::ready($p); $live = $ready && $p['enabled']; ?>
+    <?php foreach ($rows as $p): if ($p['kind'] === 'tours'): $vOk = \App\Services\Viator::configured(); ?>
+      <form class="box" id="p-<?= e($p['slug']) ?>" method="post" action="/admin/partners/<?= e($p['slug']) ?>" autocomplete="off"><?= $csrf ?>
+        <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= e($p['name']) ?> <span class="note">tours</span>
+          <span class="pill <?= $p['enabled'] && $vOk ? 'published' : ($p['enabled'] ? 'pending' : '') ?>"><?= $p['enabled'] && $vOk ? 'Live' : ($p['enabled'] ? 'On, waiting for the API key' : 'Off') ?></span>
+          <span class="note" style="font-weight:600"><?= (int) ($clicks[(int) $p['id']] ?? 0) ?> clicks in 30 days</span></h2>
+        <?php if ($p['help']): ?><p class="note" style="margin:-4px 0 14px"><?= e($p['help']) ?> <a href="/admin/settings#viator">Viator settings</a></p><?php endif; ?>
+        <input type="hidden" name="name" value="<?= e($p['name']) ?>"><input type="hidden" name="sort" value="<?= (int) $p['sort'] ?>">
+        <label class="check"><input type="checkbox" name="enabled" value="1"<?= $p['enabled'] ? ' checked' : '' ?>> Show Viator tours to travellers</label>
+        <button class="btn primary small" type="submit">Save</button>
+      </form>
+    <?php continue; endif; $ready = Partners::ready($p); $live = $ready && $p['enabled']; ?>
       <form class="box" id="p-<?= e($p['slug']) ?>" method="post" action="/admin/partners/<?= e($p['slug']) ?>" autocomplete="off"><?= $csrf ?>
         <h2 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= e($p['name']) ?>
           <span class="pill <?= $live ? 'published' : ($p['enabled'] ? 'pending' : '') ?>"><?= $live ? 'Live' : ($p['enabled'] ? 'On, but missing link or ID' : 'Off') ?></span>
