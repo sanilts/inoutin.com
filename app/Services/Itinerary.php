@@ -97,7 +97,7 @@ final class Itinerary
 
         $tz = self::timezone($place);
         $start = $q['start'] ?? (new \DateTimeImmutable('now', $tz))->modify('+14 days')->format('Y-m-d');
-        $tours = ($place['viator_id'] && Viator::visible()) ? Viator::tours($place['viator_id'], 16) : [];
+        $tours = ($place['viator_id'] && Viator::visible()) ? Viator::rank(Viator::tours($place['viator_id'], 20), $place['name']) : [];
         $usedTours = [];
         $dayTours = [];
         foreach ($days as $i => $items) { // tours about a place in that day first
@@ -506,8 +506,8 @@ final class Itinerary
             return null;
         }
         foreach ($tours as $t) {
-            if (isset($used[$t['code']])) {
-                continue;
+            if (isset($used[$t['code']]) || ($t['minutes'] !== null && $t['minutes'] > 720)) {
+                continue; // a tour idea for one day must fit in that day
             }
             $title = ' ' . $norm($t['title']) . ' ';
             foreach ($items as $c) {

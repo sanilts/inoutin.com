@@ -21,21 +21,21 @@ final class ToursController
         $tours = [];
         $param = '';
         if (ctype_digit((string) ($_GET['a'] ?? ''))) {
-            $a = DB::run('SELECT a.id, a.name, a.lat, a.lon, d.viator_id, d.lat AS dlat, d.lon AS dlon FROM attractions a LEFT JOIN destinations d ON d.id = a.destination_id WHERE a.id = ?', [(int) $_GET['a']])->fetch();
+            $a = DB::run('SELECT a.id, a.name, a.lat, a.lon, d.viator_id, d.name AS dname FROM attractions a LEFT JOIN destinations d ON d.id = a.destination_id WHERE a.id = ?', [(int) $_GET['a']])->fetch();
             if ($a) {
                 $vid = $a['viator_id'] ? (int) $a['viator_id'] : Viator::destFor(['lat' => $a['lat'], 'lon' => $a['lon']]);
                 if ($vid) {
-                    $tours = Viator::tours($vid, 6, (string) $a['name']);
+                    $tours = Viator::rank(Viator::tours($vid, 10, (string) $a['name']), (string) ($a['dname'] ?: $a['name']));
                     if (count($tours) < 3) {
-                        $tours = array_merge($tours, Viator::tours($vid, 8));
+                        $tours = array_merge($tours, Viator::rank(Viator::tours($vid, 20), (string) ($a['dname'] ?: $a['name'])));
                     }
                 }
                 $param = '&a=' . (int) $a['id'];
             }
         } elseif (ctype_digit((string) ($_GET['d'] ?? ''))) {
-            $d = DB::run('SELECT id, viator_id, lat, lon FROM destinations WHERE id = ?', [(int) $_GET['d']])->fetch();
+            $d = DB::run('SELECT id, name, viator_id, lat, lon FROM destinations WHERE id = ?', [(int) $_GET['d']])->fetch();
             if ($d && ($vid = Viator::destFor($d))) {
-                $tours = Viator::tours($vid, 10);
+                $tours = Viator::rank(Viator::tours($vid, 20), (string) $d['name']);
                 $param = '&d=' . (int) $d['id'];
             }
         }

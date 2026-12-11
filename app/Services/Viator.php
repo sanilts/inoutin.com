@@ -190,6 +190,31 @@ final class Viator
         return $out;
     }
 
+    /**
+     * Best order for a visit to $place: tours that fit in a day and start there first, then full-day trips,
+     * then multi-day packages and tours that start somewhere else. Viator's own order is kept within each group.
+     */
+    public static function rank(array $tours, string $place): array
+    {
+        $norm = static fn(string $s) => trim(preg_replace('/[^a-z0-9]+/', ' ', mb_strtolower($s)));
+        $p = $norm($place);
+        $tier = static function (array $t) use ($norm, $p): int {
+            $m = $t['minutes'];
+            $n = $m === null ? 1 : ($m <= 600 ? 0 : ($m <= 1440 ? 1 : 3));
+            // "... from New Delhi": starts somewhere else (unless that is this place)
+            if (preg_match('/\bfrom\s+([^,(|:]+)$/i', $t['title'], $mm) && $p !== '' && !str_contains(' ' . $norm($mm[1]) . ' ', ' ' . $p . ' ')) {
+                $n += 2;
+            }
+            return $n;
+        };
+        $keyed = [];
+        foreach (array_values($tours) as $i => $t) {
+            $keyed[] = [$tier($t), $i, $t];
+        }
+        usort($keyed, static fn($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+        return array_column($keyed, 2);
+    }
+
     /** Free-text search within a destination (for one attraction). Null if the endpoint is not available to us. */
     private static function freetext(string $term, int $viatorDest, int $count, string $cur): ?array
     {
