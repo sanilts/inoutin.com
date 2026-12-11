@@ -25,7 +25,8 @@ final class TripController
         if (isset($_GET['to']) && ctype_digit((string) $_GET['to'])) {
             $d = \App\Repos\Places::byId((int) $_GET['to']);
             if ($d) {
-                $prefill = ['id' => (int) $d['id'], 'label' => $d['name'], 'detail' => $d['country_name'], 'photo' => $d['image_file'] ? '/media/d/' . (int) $d['id'] : null];
+                $prefill = ['id' => (int) $d['id'], 'label' => $d['name'], 'detail' => $d['country_name'], 'photo' => $d['image_file'] ? '/media/d/' . (int) $d['id'] : null,
+                            'days' => ctype_digit((string) ($_GET['days'] ?? '')) ? max(1, min(14, (int) $_GET['days'])) : null];
             }
         }
         View::render('trip/builder', [

@@ -72,6 +72,8 @@ final class DestinationsController
             'place'       => $d,
             'nearby'      => Places::nearby($d),
             'things'      => Things::list('destination', (int) $d['id'], null, 1, 8)[0],
+            'photos'      => Places::photos($d, $c['slug']),
+            'counts'      => Things::categoryCounts('destination', (int) $d['id']),
         ]);
     }
 

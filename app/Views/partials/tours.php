@@ -40,7 +40,7 @@ if (\App\Services\Viator::visible()): ?>
   box.hidden = false;
   fetch(box.getAttribute('data-src'), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
     var list = (j && j.tours) || [];
-    if (!list.length) { box.remove(); return; }
+    if (!list.length) { gone(); return; }
     row.textContent = '';
     list.forEach(function (t) {
       var a = document.createElement('a');
@@ -63,7 +63,8 @@ if (\App\Services\Viator::visible()): ?>
       b.appendChild(p);
       a.appendChild(ph); a.appendChild(b); row.appendChild(a);
     });
-  }).catch(function () { box.remove(); });
+  }).catch(gone);
+  function gone() { box.remove(); var t = document.querySelector('a[href="#tours"]'); if (t && t.closest('.dtabs')) t.remove(); }
 })();
 </script>
 <?php endif; ?>

@@ -12,7 +12,11 @@
   const S = { step: 0, dest: null, days: 3, start: null, who: null, vibe: [], pace: 'balanced' };
   try { Object.assign(S, JSON.parse(sessionStorage.getItem(KEY) || '{}'), { step: 0 }); } catch (e) { /* storage off */ }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
-  try { const p = $('tb-prefill'); if (p) S.dest = JSON.parse(p.textContent); } catch (e) { /* ignore */ }
+  let jump = false;
+  try {
+    const p = $('tb-prefill');
+    if (p) { const v = JSON.parse(p.textContent); if (v.days) { S.days = v.days; jump = true; } delete v.days; S.dest = v; }
+  } catch (e) { /* ignore */ }
 
   const ICON = {
     solo: '<circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-2.5a6.5 6.5 0 0113 0V21"/>',
@@ -189,5 +193,6 @@
   }
 
   showPicked(); days(); drawWho(); drawVibes(); refresh();
-  if (!S.dest) q.focus({ preventScroll: true });
+  if (jump) { go(2); } // place and days chosen on the destination page: straight to who's going
+  else if (!S.dest) q.focus({ preventScroll: true });
 })();
