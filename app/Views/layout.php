@@ -26,6 +26,7 @@ $canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_
 <?php if (!empty($jsonld)): ?><?= \App\Services\Seo::script($jsonld) ?>
 <?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className+=' js'</script>
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Fonts are self-hosted (no third-party font requests). Plus Jakarta Sans, SIL OFL 1.1 */
@@ -44,11 +45,31 @@ a{color:var(--hibiscus-dark)} a:hover{color:var(--hibiscus)}
 img,svg{max-width:100%;display:block}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 :focus-visible{outline:3px solid var(--hibiscus);outline-offset:3px;border-radius:6px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* scroll reveal: things slide up softly as they come into view (only with JavaScript, never in print) */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .75s cubic-bezier(.2,.8,.2,1) var(--rd,0s),transform .75s cubic-bezier(.2,.8,.2,1) var(--rd,0s)}
+.js .rv.in{opacity:1;transform:none}
+@media print{.js .rv{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <?= $content ?>
+<script>
+(function () {
+  /* reveal on scroll: anything marked .rv, every card in a grid, and each child of [data-reveal] (staggered) */
+  var els = [].slice.call(document.querySelectorAll('.rv, .cards > a, [data-reveal] > *'));
+  els.forEach(function (el) {
+    if (!el.classList.contains('rv')) el.classList.add('rv');
+    var p = el.parentElement, i = p ? [].indexOf.call(p.children, el) : 0;
+    if (!el.style.getPropertyValue('--rd')) el.style.setProperty('--rd', Math.min(i, 8) * 0.07 + 's');
+  });
+  if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (en) {
+    en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
 <?php require APP_PATH . '/Views/partials/partner-script.php'; ?>
 </body>
 </html>
