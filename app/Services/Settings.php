@@ -53,6 +53,9 @@ final class Settings
             'ipzentra_key'  => ['API key', 'secret', 'A server key (not a browser key). Stored encrypted.', ''],
             'ipzentra_mode' => ['Use it', 'select:off=Off (everyone sees the defaults below)|on=On (guess country and currency from the visitor\'s network)', 'The free plan allows 1,000 lookups a day; each network is looked up at most once a month, and search engine bots are never looked up.', 'off'],
         ]],
+        'restaurants' => ['Restaurants', 'Restaurants and cafes come from OpenStreetMap (free, credited on each page) and are refreshed by bin/import-restaurants.php. Table booking partners (OpenTable, TheFork) are switched on under Partners once they approve you.', [
+            'overpass_url' => ['OpenStreetMap data server', 'text', 'An Overpass API address. The public server is free for modest use; leave as it is unless you run your own.', \App\Services\Overpass::DEFAULT_URL],
+        ]],
         'search' => ['Search engines', 'While this is off, every page asks Google and others not to list it (noindex), and there is no sitemap. Switch it on once the legal pages are checked and you are happy for the site to appear in search results; then submit the sitemap in Google Search Console and Bing Webmaster Tools.', [
             'seo_index' => ['Let search engines list the site', 'select:off=Off (pages are not listed)|on=On (pages are listed, sitemap published)', 'Sitemap address once on: /sitemap.xml', 'off'],
         ]],

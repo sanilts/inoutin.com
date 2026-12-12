@@ -34,6 +34,17 @@ final class ReviewController
         $this->store($this->destination($country, $place));
     }
 
+    /** GET /restaurants/{country}/{slug}/review : write or edit your review of a restaurant */
+    public function restaurantForm(string $country, string $slug): void
+    {
+        $this->showForm($this->restaurant($country, $slug));
+    }
+
+    public function restaurantSave(string $country, string $slug): void
+    {
+        $this->store($this->restaurant($country, $slug));
+    }
+
     private function showForm(array $s): void
     {
         $u = Auth::requireUser();
@@ -128,6 +139,18 @@ final class ReviewController
         }
         return ['type' => 'destination', 'id' => (int) $d['id'], 'name' => $d['name'], 'url' => "/destinations/{$c['slug']}/{$d['slug']}",
                 'where' => $c['name'], 'what' => 'destination'];
+    }
+
+    /** The restaurant being reviewed, as a review subject */
+    private function restaurant(string $country, string $slug): array
+    {
+        $c = Places::country($country);
+        $r = $c ? \App\Repos\Restaurants::find((int) $c['id'], $slug) : null;
+        if (!$r) {
+            $this->notFound();
+        }
+        return ['type' => 'restaurant', 'id' => (int) $r['id'], 'name' => $r['name'], 'url' => "/restaurants/{$c['slug']}/{$r['slug']}",
+                'where' => ($r['dest_name'] ? $r['dest_name'] . ', ' : '') . $c['name'], 'what' => $r['kind'] === 'cafe' ? 'cafe' : 'restaurant'];
     }
 
     private function notFound(): never

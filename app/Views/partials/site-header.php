@@ -139,9 +139,9 @@ $navPlaces = array_slice($navData['places'], 0, 6);
 $navCountries = $navData['countries'];
 $myCc = \App\Services\Locale::country();
 if ($myCc !== null && isset($navData['all'][$myCc])) {
-    $mine = array_values(array_filter($navCountries, static fn($c) => $c['name'] === $navData['all'][$myCc]));
-    if ($mine) {
-        $navCountries = array_merge($mine, array_values(array_filter($navCountries, static fn($c) => $c['name'] !== $navData['all'][$myCc])));
+    $navMine = array_values(array_filter($navCountries, static fn($c) => $c['name'] === $navData['all'][$myCc]));
+    if ($navMine) {
+        $navCountries = array_merge($navMine, array_values(array_filter($navCountries, static fn($c) => $c['name'] !== $navData['all'][$myCc])));
     }
 }
 $navCountries = array_slice($navCountries, 0, 8);

@@ -40,6 +40,11 @@ $router->get('/destinations/{country}/things-to-do', [ThingsController::class, '
 $router->get('/destinations/{country}/{place}', [DestinationsController::class, 'show']);
 $router->get('/destinations/{country}/{place}/things-to-do', [ThingsController::class, 'place']);
 $router->get('/things-to-do/{country}/{slug}', [ThingsController::class, 'show']);
+$router->get('/destinations/{country}/{place}/restaurants', [App\Controllers\RestaurantsController::class, 'place']);
+$router->get('/restaurants/{country}/{slug}', [App\Controllers\RestaurantsController::class, 'show']);
+$router->get('/restaurants/{country}/{slug}/review', [ReviewController::class, 'restaurantForm']);
+$router->post('/restaurants/{country}/{slug}/review', [ReviewController::class, 'restaurantSave']);
+$router->get('/media/r/{id}', [App\Controllers\RestaurantsController::class, 'media']);
 $router->get('/media/d/{id}', [DestinationsController::class, 'media']);
 $router->get('/media/a/{id}', [ThingsController::class, 'media']);
 $router->get('/media/v/{code}', [App\Controllers\ToursController::class, 'media']);

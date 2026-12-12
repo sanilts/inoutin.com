@@ -26,6 +26,10 @@ final class GoController
             $this->tour($p);
             return;
         }
+        if ($p['kind'] === 'dining') {
+            $this->table($p);
+            return;
+        }
         [$place, $country, $lat, $lng, $type, $sid, $city] = $this->where();
         if ($place === '') {
             $this->notFound();
@@ -50,6 +54,25 @@ final class GoController
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);
+        }
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        header('Location: ' . $url, true, 302);
+    }
+
+    /** A table booking: the partner's page for this restaurant, from the id the partner gave us for it */
+    private function table(array $p): void
+    {
+        $rid = ctype_digit((string) ($_GET['r'] ?? '')) ? (int) $_GET['r'] : 0;
+        $ref = $rid ? \App\Repos\Restaurants::ref($rid, (int) $p['id']) : null;
+        $src = preg_replace('/[^a-z]/', '', (string) ($_GET['src'] ?? 'restaurant')) ?: 'restaurant';
+        $url = $ref !== null ? Partners::url($p, ['ref' => $ref, 'label' => 'inoutin-' . $src . '-r' . $rid]) : null;
+        if ($url === null) {
+            $this->notFound();
+            return;
+        }
+        if (empty($_GET['test'])) {
+            Partners::click((int) $p['id'], substr($src, 0, 20), 'restaurant', $rid);
         }
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');

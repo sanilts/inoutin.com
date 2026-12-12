@@ -77,15 +77,18 @@ final class Reviews
     {
         return DB::run(
             "SELECT r.id, r.rating, r.title, r.body, r.trip_type, r.visit_month, r.published_at, u.display_name,
-                    COALESCE(a.name, dd.name) AS subject_name, c.name AS country,
+                    COALESCE(a.name, dd.name, rs.name) AS subject_name, c.name AS country,
                     CASE WHEN a.id IS NOT NULL THEN CONCAT('/things-to-do/', c.slug, '/', a.slug)
-                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug) END AS subject_url,
+                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug)
+                         WHEN rs.id IS NOT NULL THEN CONCAT('/restaurants/', c.slug, '/', rs.slug) END AS subject_url,
                     CASE WHEN a.id IS NOT NULL AND a.image_file IS NOT NULL AND a.image_license IS NOT NULL THEN CONCAT('/media/a/', a.id)
-                         WHEN dd.id IS NOT NULL AND dd.image_file IS NOT NULL AND dd.image_license IS NOT NULL THEN CONCAT('/media/d/', dd.id) END AS subject_img
+                         WHEN dd.id IS NOT NULL AND dd.image_file IS NOT NULL AND dd.image_license IS NOT NULL THEN CONCAT('/media/d/', dd.id)
+                         WHEN rs.id IS NOT NULL AND rs.image_file IS NOT NULL AND rs.image_license IS NOT NULL THEN CONCAT('/media/r/', rs.id) END AS subject_img
              FROM reviews r JOIN users u ON u.id = r.user_id
              LEFT JOIN attractions a ON r.subject_type = 'attraction' AND a.id = r.subject_id
              LEFT JOIN destinations dd ON r.subject_type = 'destination' AND dd.id = r.subject_id
-             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id)
+             LEFT JOIN restaurants rs ON r.subject_type = 'restaurant' AND rs.id = r.subject_id
+             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id, rs.country_id)
              WHERE r.status = 'published' AND c.id IS NOT NULL
              ORDER BY r.published_at DESC LIMIT " . max(1, min(12, $limit))
         )->fetchAll();
@@ -94,12 +97,14 @@ final class Reviews
     public static function byUser(int $userId): array
     {
         return DB::run(
-            "SELECT r.*, COALESCE(a.name, dd.name) AS subject_name,
+            "SELECT r.*, COALESCE(a.name, dd.name, rs.name) AS subject_name,
                     CASE WHEN a.id IS NOT NULL THEN CONCAT('/things-to-do/', c.slug, '/', a.slug)
-                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug) END AS subject_url
+                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug)
+                         WHEN rs.id IS NOT NULL THEN CONCAT('/restaurants/', c.slug, '/', rs.slug) END AS subject_url
              FROM reviews r LEFT JOIN attractions a ON r.subject_type = 'attraction' AND a.id = r.subject_id
              LEFT JOIN destinations dd ON r.subject_type = 'destination' AND dd.id = r.subject_id
-             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id)
+             LEFT JOIN restaurants rs ON r.subject_type = 'restaurant' AND rs.id = r.subject_id
+             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id, rs.country_id)
              WHERE r.user_id = ? ORDER BY r.created_at DESC",
             [$userId]
         )->fetchAll();
@@ -208,7 +213,7 @@ final class Reviews
     /** Keep the place's average and count in step with its published reviews */
     public static function refreshRating(string $type, int $id): void
     {
-        $table = ['attraction' => 'attractions', 'destination' => 'destinations'][$type] ?? null;
+        $table = ['attraction' => 'attractions', 'destination' => 'destinations', 'restaurant' => 'restaurants'][$type] ?? null;
         if ($table === null) {
             return;
         }
@@ -216,6 +221,13 @@ final class Reviews
                    rating_count = (SELECT COUNT(*) FROM reviews WHERE subject_type = ? AND subject_id = ? AND status = 'published'),
                    rating_avg = (SELECT ROUND(AVG(rating), 2) FROM reviews WHERE subject_type = ? AND subject_id = ? AND status = 'published')
                  WHERE id = ?", [$type, $id, $type, $id, $id]);
+        if ($type === 'restaurant') {
+            // travellers' reviews move a restaurant up its destination's list straight away
+            DB::run('UPDATE restaurants r JOIN (
+                       SELECT x.id, ROW_NUMBER() OVER (ORDER BY x.score + LEAST(x.rating_count, 20) * COALESCE(x.rating_avg, 0) DESC, x.id) AS rd
+                       FROM restaurants x WHERE x.destination_id = (SELECT destination_id FROM restaurants WHERE id = ?)
+                     ) t ON t.id = r.id SET r.rank_in_dest = t.rd', [$id]);
+        }
     }
 
     public static function toggleVote(int $reviewId, int $userId): void
@@ -249,15 +261,17 @@ final class Reviews
             default    => "r.status = 'pending'",
         };
         return DB::run(
-            "SELECT r.*, u.display_name, u.email, u.created_at AS member_since, COALESCE(a.name, dd.name) AS subject_name,
+            "SELECT r.*, u.display_name, u.email, u.created_at AS member_since, COALESCE(a.name, dd.name, rs.name) AS subject_name,
                     CASE WHEN a.id IS NOT NULL THEN CONCAT('/things-to-do/', c.slug, '/', a.slug)
-                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug) END AS subject_url,
+                         WHEN dd.id IS NOT NULL THEN CONCAT('/destinations/', c.slug, '/', dd.slug)
+                         WHEN rs.id IS NOT NULL THEN CONCAT('/restaurants/', c.slug, '/', rs.slug) END AS subject_url,
                     (SELECT GROUP_CONCAT(CONCAT(rr.reason, IF(rr.note IS NULL, '', CONCAT(': ', rr.note))) SEPARATOR ' | ')
                        FROM review_reports rr WHERE rr.review_id = r.id AND rr.resolved_at IS NULL) AS reports
              FROM reviews r JOIN users u ON u.id = r.user_id
              LEFT JOIN attractions a ON r.subject_type = 'attraction' AND a.id = r.subject_id
              LEFT JOIN destinations dd ON r.subject_type = 'destination' AND dd.id = r.subject_id
-             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id)
+             LEFT JOIN restaurants rs ON r.subject_type = 'restaurant' AND rs.id = r.subject_id
+             LEFT JOIN countries c ON c.id = COALESCE(a.country_id, dd.country_id, rs.country_id)
              WHERE {$where} ORDER BY r.created_at ASC LIMIT 100"
         )->fetchAll();
     }

@@ -1,0 +1,197 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Restaurants and cafes around each destination, from OpenStreetMap (ODbL). One small query per destination,
+ * best-known destinations first, with a pause between queries as the public OpenStreetMap servers ask.
+ * Restaurants with a Wikidata entry get their fame (sitelinks), short description and a credited photo from there.
+ *
+ *   php bin/import-restaurants.php                 the next 200 destinations not done in the last 60 days
+ *   php bin/import-restaurants.php --batch=500     more at once (about 5 seconds each)
+ *   php bin/import-restaurants.php --country=IN    only destinations in these countries
+ *   php bin/import-restaurants.php --dest=34       one destination (its id), even if done recently
+ *   php bin/import-restaurants.php --keep=60       most restaurants to list per destination (default 60 for cities, 30 otherwise)
+ *
+ * Safe to re-run: restaurants are matched by their OpenStreetMap id and page addresses never change.
+ * Restaurants that disappear from OpenStreetMap are removed after 180 days, unless travellers have reviewed them.
+ */
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+use App\Core\DB;
+use App\Services\Commons;
+use App\Services\Overpass;
+use App\Services\Wikidata;
+
+$opt = getopt('', ['batch:', 'country:', 'dest:', 'keep:']);
+$batch = max(1, min(5000, (int) ($opt['batch'] ?? 200)));
+$t0 = microtime(true);
+$log = static fn(string $m) => print('[' . gmdate('H:i:s') . "] {$m}" . PHP_EOL);
+
+$lock = fopen(STORAGE_PATH . '/import-restaurants.lock', 'c');
+if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+    $log('Another run is still going; stopping.');
+    exit(0);
+}
+
+$where = ["d.category <> 'regions'", 'd.lat IS NOT NULL'];
+$args = [];
+if (isset($opt['dest'])) {
+    $where[] = 'd.id = ?';
+    $args[] = (int) $opt['dest'];
+} else {
+    $where[] = '(d.rest_at IS NULL OR d.rest_at < UTC_TIMESTAMP() - INTERVAL 60 DAY)';
+}
+if (isset($opt['country'])) {
+    $codes = array_filter(array_map('strtoupper', array_map('trim', explode(',', (string) $opt['country']))));
+    if ($codes) {
+        $where[] = 'c.iso2 IN (' . implode(',', array_fill(0, count($codes), '?')) . ')';
+        $args = array_merge($args, $codes);
+    }
+}
+$dests = DB::run('SELECT d.id, d.name, d.slug, d.category, d.lat, d.lon, d.country_id FROM destinations d JOIN countries c ON c.id = d.country_id
+                  WHERE ' . implode(' AND ', $where) . ' ORDER BY d.rest_at IS NOT NULL, d.sitelinks DESC LIMIT ' . $batch, $args)->fetchAll();
+if (!$dests) {
+    $log('Nothing to do: every destination was done in the last 60 days.');
+    exit(0);
+}
+$log('Looking for restaurants around ' . count($dests) . ' destinations...');
+
+$km = static function (float $a, float $b, float $c, float $d): float {
+    $x = sin(deg2rad($c - $a) / 2) ** 2 + cos(deg2rad($a)) * cos(deg2rad($c)) * sin(deg2rad($d - $b) / 2) ** 2;
+    return 6371 * 2 * asin(min(1, sqrt($x)));
+};
+$cols = ['name', 'kind', 'cuisine', 'diet', 'address', 'phone', 'website', 'opening_hours', 'reservation', 'outdoor_seating', 'wheelchair', 'lat', 'lon', 'qid'];
+$added = $updated = $moved = $failed = 0;
+
+foreach ($dests as $n => $d) {
+    $city = $d['category'] === 'cities';
+    $keep = isset($opt['keep']) ? max(5, min(200, (int) $opt['keep'])) : ($city ? 60 : 30);
+    $els = Overpass::eateries((int) $d['id'], (float) $d['lat'], (float) $d['lon'], $city ? 4000 : 2500);
+    if ($els === null) {
+        $failed++;
+        continue; // tried again on the next run
+    }
+    $rows = [];
+    foreach ($els as $el) {
+        $r = Overpass::row($el);
+        if ($r === null) {
+            continue;
+        }
+        $r['km'] = round($km((float) $d['lat'], (float) $d['lon'], $r['lat'], $r['lon']), 1);
+        $r['score'] = Overpass::score($r) - (int) floor($r['km']);
+        $rows[$r['osm_type'] . $r['osm_id']] = $r;
+    }
+
+    // fame and photos from Wikidata for the few that have an entry
+    $qids = array_values(array_unique(array_filter(array_column($rows, 'qid'))));
+    $wd = [];
+    foreach (array_chunk($qids, 80) as $chunk) {
+        $q = "#inoutin restaurants\nSELECT ?item ?sitelinks ?img ?description WHERE { VALUES ?item { wd:" . implode(' wd:', $chunk) . " }
+               ?item wikibase:sitelinks ?sitelinks. OPTIONAL { ?item wdt:P18 ?img } OPTIONAL { ?item schema:description ?description FILTER(LANG(?description) = 'en') } }";
+        foreach (Wikidata::sparql($q, 2) ?? [] as $b) {
+            $id = Wikidata::qid($b['item']['value'] ?? '');
+            $img = (string) ($b['img']['value'] ?? '');
+            $wd[$id] = [
+                'sitelinks' => (int) ($b['sitelinks']['value'] ?? 0),
+                'description' => isset($b['description']['value']) ? mb_substr($b['description']['value'], 0, 255) : null,
+                'image_file' => $img !== '' ? mb_substr(rawurldecode(basename(parse_url($img, PHP_URL_PATH) ?: '')), 0, 255) : null,
+            ];
+        }
+    }
+    foreach ($rows as &$r) {
+        $w = $r['qid'] ? ($wd[$r['qid']] ?? null) : null;
+        $r['sitelinks'] = $w['sitelinks'] ?? 0;
+        $r['description'] = $w['description'] ?? null;
+        $r['image_file'] = $r['image_file'] ?? ($w['image_file'] ?? null);
+        $r['score'] += min(30, $r['sitelinks']) * 2;
+    }
+    unset($r);
+
+    // already listed ones stay listed (and are refreshed); new ones only if they are among the best here
+    $existing = [];
+    foreach (DB::run('SELECT id, osm_type, osm_id, destination_id, distance_km, image_file FROM restaurants WHERE ' .
+        ($rows ? '(osm_type, osm_id) IN (' . implode(',', array_fill(0, count($rows), '(?, ?)')) . ')' : '0'),
+        array_merge(...array_map(static fn($r) => [$r['osm_type'], $r['osm_id']], array_values($rows)) ?: [[]]))->fetchAll() as $e) {
+        $existing[$e['osm_type'] . $e['osm_id']] = $e;
+    }
+    uasort($rows, static fn($a, $b) => $b['score'] <=> $a['score']);
+    $listedHere = (int) DB::run('SELECT COUNT(*) FROM restaurants WHERE destination_id = ?', [$d['id']])->fetchColumn();
+    $room = max(0, $keep - $listedHere);
+
+    foreach ($rows as $key => $r) {
+        $vals = array_map(static fn($c) => $r[$c], $cols);
+        if (isset($existing[$key])) {
+            $e = $existing[$key];
+            $here = $e['destination_id'] === null || (int) $e['destination_id'] === (int) $d['id'] || (float) $e['distance_km'] > $r['km'] + 0.5;
+            $moved += $here && (int) $e['destination_id'] !== (int) $d['id'] ? 1 : 0;
+            // a changed photo loses its old credit (set before the photo itself: MySQL applies SET left to right)
+            DB::run('UPDATE restaurants SET ' . implode(', ', array_map(static fn($c) => "{$c} = ?", $cols)) . ', sitelinks = ?, description = ?, seen_at = UTC_TIMESTAMP(),
+                       image_author = IF(image_file <=> ?, image_author, NULL), image_license = IF(image_file <=> ?, image_license, NULL),
+                       image_license_url = IF(image_file <=> ?, image_license_url, NULL), image_file = ?'
+                . ($here ? ', destination_id = ?, distance_km = ?, score = ?' : '') . ' WHERE id = ?',
+                array_merge($vals, [$r['sitelinks'], $r['description'], $r['image_file'], $r['image_file'], $r['image_file'], $r['image_file']],
+                    $here ? [$d['id'], $r['km'], $r['score']] : [], [$e['id']]));
+            $updated++;
+            continue;
+        }
+        if ($room <= 0 || $r['score'] < 4) {
+            continue; // not enough known about it to be worth a page
+        }
+        $slug = slugify($r['name']);
+        foreach ([$slug, $slug . '-' . $d['slug'], $slug . '-' . $r['osm_type'] . $r['osm_id']] as $try) {
+            if (!DB::run('SELECT 1 FROM restaurants WHERE country_id = ? AND slug = ?', [$d['country_id'], $try])->fetchColumn()) {
+                break;
+            }
+        }
+        DB::run('INSERT IGNORE INTO restaurants (osm_type, osm_id, country_id, destination_id, distance_km, slug, sitelinks, description, image_file, score, '
+            . implode(', ', $cols) . ') VALUES (' . implode(', ', array_fill(0, 10 + count($cols), '?')) . ')',
+            array_merge([$r['osm_type'], $r['osm_id'], $d['country_id'], $d['id'], $r['km'], $try, $r['sitelinks'], $r['description'], $r['image_file'], $r['score']], $vals));
+        $added++;
+        $room--;
+    }
+    DB::run('UPDATE destinations SET rest_at = UTC_TIMESTAMP() WHERE id = ?', [$d['id']]);
+    if (($n + 1) % 25 === 0) {
+        $log(sprintf('  %d of %d destinations, %d restaurants added so far', $n + 1, count($dests), $added));
+    }
+    if (!getenv('IMPORT_FIXTURES')) {
+        sleep(4); // be polite to the public OpenStreetMap server
+    }
+}
+$log("{$added} restaurants added, {$updated} refreshed, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . '.');
+
+// closed for good: gone from OpenStreetMap for half a year and never reviewed
+$gone = DB::run('DELETE FROM restaurants WHERE seen_at < UTC_TIMESTAMP() - INTERVAL 180 DAY AND rating_count = 0')->rowCount();
+if ($gone) {
+    $log("{$gone} restaurants no longer on OpenStreetMap removed.");
+}
+
+// ranks (travellers' reviews count most, then fame and how much we know) and counts
+DB::run('UPDATE restaurants r JOIN (
+           SELECT id, ROW_NUMBER() OVER (PARTITION BY destination_id ORDER BY score + LEAST(rating_count, 20) * COALESCE(rating_avg, 0) DESC, id) AS rd FROM restaurants
+         ) x ON x.id = r.id SET r.rank_in_dest = x.rd');
+DB::run('UPDATE destinations d SET rest_count = (SELECT COUNT(*) FROM restaurants r WHERE r.destination_id = d.id)');
+
+// photo credits (a photo is shown only with its author and licence)
+$files = DB::run('SELECT DISTINCT image_file FROM restaurants WHERE image_file IS NOT NULL AND image_license IS NULL')->fetchAll(PDO::FETCH_COLUMN);
+if ($files) {
+    $credited = 0;
+    foreach (array_chunk($files, 500) as $chunk) {
+        $cr = Commons::credits($chunk);
+        foreach ($chunk as $file) {
+            $c = $cr[$file] ?? null;
+            if (!$c || $c['license'] === null) {
+                DB::run('UPDATE restaurants SET image_file = NULL WHERE image_file = ?', [$file]);
+                continue;
+            }
+            DB::run('UPDATE restaurants SET image_author = ?, image_license = ?, image_license_url = ? WHERE image_file = ?', [$c['author'], $c['license'], $c['license_url'], $file]);
+            $credited++;
+        }
+    }
+    $log("Photo credits saved for {$credited} photos.");
+}
+$left = (int) DB::run("SELECT COUNT(*) FROM destinations WHERE category <> 'regions' AND lat IS NOT NULL AND rest_at IS NULL")->fetchColumn();
+$log(sprintf('Done in %.1f minutes. %d destinations not looked at yet.', (microtime(true) - $t0) / 60, $left));

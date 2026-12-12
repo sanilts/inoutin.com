@@ -33,8 +33,8 @@ $here = $base . ($sort !== 'newest' || $rpage > 1 ? '?' . http_build_query(array
 .rvi .acts button[aria-pressed=true]{color:var(--hibiscus-dark)}
 .rvi details form{margin-top:8px;display:grid;gap:8px;max-width:420px}
 .rvi details select,.rvi details input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.rvbtn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:14px;background:var(--hibiscus-btn);color:#fff;font-weight:800;text-decoration:none}
-.rvbtn:hover{background:var(--hibiscus-dark);color:#fff}
+.rvbtn,.sechead a.rvbtn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:14px;background:var(--hibiscus-btn);color:#fff;font-weight:800;text-decoration:none}
+.rvbtn:hover,.sechead a.rvbtn:hover{background:var(--hibiscus-dark);color:#fff}
 .rvempty{border:1px dashed #D9DAE3;border-radius:18px;padding:22px;color:var(--muted)}
 @media (max-width:720px){.rvtop{grid-template-columns:1fr;gap:18px}}
 </style>

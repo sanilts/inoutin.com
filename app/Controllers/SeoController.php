@@ -33,6 +33,10 @@ final class SeoController
         for ($i = 1; $i <= max(1, (int) ceil($things / self::PER_FILE)); $i++) {
             $files[] = "/sitemaps/things-{$i}.xml";
         }
+        $food = (int) DB::run('SELECT COUNT(*) FROM restaurants')->fetchColumn();
+        for ($i = 1; $i <= (int) ceil($food / self::PER_FILE); $i++) {
+            $files[] = "/sitemaps/restaurants-{$i}.xml";
+        }
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($files as $f) {
             echo '<sitemap><loc>' . htmlspecialchars(Seo::base() . $f, ENT_XML1) . "</loc></sitemap>\n";
@@ -54,16 +58,25 @@ final class SeoController
                 $urls[] = "/destinations/{$c['slug']}/things-to-do";
             }
         } elseif ($name === 'destinations') {
-            foreach (DB::run('SELECT d.slug, c.slug AS cs, d.attr_count FROM destinations d JOIN countries c ON c.id = d.country_id ORDER BY d.id')->fetchAll() as $d) {
+            foreach (DB::run('SELECT d.slug, c.slug AS cs, d.attr_count, d.rest_count FROM destinations d JOIN countries c ON c.id = d.country_id ORDER BY d.id')->fetchAll() as $d) {
                 $urls[] = "/destinations/{$d['cs']}/{$d['slug']}";
                 if ((int) $d['attr_count'] > 0) {
                     $urls[] = "/destinations/{$d['cs']}/{$d['slug']}/things-to-do";
+                }
+                if ((int) $d['rest_count'] > 0) {
+                    $urls[] = "/destinations/{$d['cs']}/{$d['slug']}/restaurants";
                 }
             }
         } elseif (preg_match('/^things-(\d{1,3})$/', $name, $m) && (int) $m[1] >= 1) {
             $off = ((int) $m[1] - 1) * self::PER_FILE;
             foreach (DB::run('SELECT a.slug, c.slug AS cs FROM attractions a JOIN countries c ON c.id = a.country_id ORDER BY a.id LIMIT ' . self::PER_FILE . ' OFFSET ' . $off)->fetchAll() as $a) {
                 $urls[] = "/things-to-do/{$a['cs']}/{$a['slug']}";
+            }
+        }
+        if (preg_match('/^restaurants-(\d{1,3})$/', $name, $m) && (int) $m[1] >= 1) {
+            $off = ((int) $m[1] - 1) * self::PER_FILE;
+            foreach (DB::run('SELECT r.slug, c.slug AS cs FROM restaurants r JOIN countries c ON c.id = r.country_id ORDER BY r.id LIMIT ' . self::PER_FILE . ' OFFSET ' . $off)->fetchAll() as $r) {
+                $urls[] = "/restaurants/{$r['cs']}/{$r['slug']}";
             }
         }
         if (!$urls) {

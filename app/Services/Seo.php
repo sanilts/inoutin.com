@@ -84,6 +84,49 @@ final class Seo
         return [$t, self::crumbs($trail)];
     }
 
+    /** Restaurant structured data (our own members' reviews only) plus breadcrumbs */
+    public static function restaurant(array $c, array $r): array
+    {
+        $t = [
+            '@type' => $r['kind'] === 'cafe' ? 'CafeOrCoffeeShop' : 'Restaurant',
+            'name' => $r['name'],
+            'url' => self::base() . "/restaurants/{$c['slug']}/{$r['slug']}",
+            'address' => ['@type' => 'PostalAddress', 'addressCountry' => $c['iso2'] ?? $c['name']]
+                + ($r['address'] ? ['streetAddress' => $r['address']] : []) + (!empty($r['dest_name']) ? ['addressLocality' => $r['dest_name']] : []),
+            'geo' => ['@type' => 'GeoCoordinates', 'latitude' => (float) $r['lat'], 'longitude' => (float) $r['lon']],
+        ];
+        if ($r['cuisine']) {
+            $t['servesCuisine'] = array_map(static fn($x) => ucfirst(str_replace('_', ' ', trim($x))), array_slice(explode(';', (string) $r['cuisine']), 0, 4));
+        }
+        if ($r['phone']) {
+            $t['telephone'] = $r['phone'];
+        }
+        if ($r['website']) {
+            $t['sameAs'] = $r['website'];
+        }
+        if ($r['opening_hours'] && preg_match('/^[A-Za-z0-9:,;\s+\/-]{4,255}$/', (string) $r['opening_hours'])) {
+            $t['openingHours'] = array_values(array_filter(array_map('trim', explode(';', (string) $r['opening_hours']))));
+        }
+        if (in_array($r['reservation'], ['yes', 'required', 'recommended', 'only'], true)) {
+            $t['acceptsReservations'] = true;
+        } elseif ($r['reservation'] === 'no') {
+            $t['acceptsReservations'] = false;
+        }
+        if (!empty($r['image_file']) && !empty($r['image_license'])) {
+            $t['image'] = self::base() . '/media/r/' . (int) $r['id'];
+        }
+        if ((int) $r['rating_count'] > 0 && $r['rating_avg'] !== null) {
+            $t['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => round((float) $r['rating_avg'], 1), 'reviewCount' => (int) $r['rating_count'], 'bestRating' => 5, 'worstRating' => 1];
+        }
+        $trail = [['Destinations', '/destinations'], [$c['name'], "/destinations/{$c['slug']}"]];
+        if (!empty($r['dest_slug'])) {
+            $trail[] = [$r['dest_name'], "/destinations/{$c['slug']}/{$r['dest_slug']}"];
+            $trail[] = ['Restaurants', "/destinations/{$c['slug']}/{$r['dest_slug']}/restaurants"];
+        }
+        $trail[] = [$r['name'], null];
+        return [$t, self::crumbs($trail)];
+    }
+
     /**
      * A list page (country, things to do): breadcrumbs plus the first entries as an ItemList.
      * @param array<int, array{0:string,1:?string}> $trail  [name, path] pairs, last one the page itself

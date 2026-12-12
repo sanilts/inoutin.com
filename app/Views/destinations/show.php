@@ -112,7 +112,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 .dmain .cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .dmain .seeall{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;padding:0 20px;border-radius:14px;border:2px solid var(--line);font-weight:800;color:var(--ink);text-decoration:none}
 .dmain .seeall:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
-.dmain .rv,.dmain .tours,.dmain .stay,.dmain .extras,.dmain .near{margin-top:0;margin-bottom:52px}
+.dmain section.rv,.dmain .tours,.dmain .stay,.dmain .extras,.dmain .near{margin-top:0;margin-bottom:52px}
 .side{position:sticky;top:130px;display:flex;flex-direction:column;gap:16px}
 .pcard{background:var(--bg-soft);border:1px solid #F6D3DF;border-radius:24px;padding:22px}
 .pcard h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
@@ -219,6 +219,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
   <nav class="dtabs" id="dtabs" aria-label="On this page">
     <a href="#overview">Overview</a>
     <?php if ($things): ?><a href="#things">Things to do<small><?= $nThings ?></small></a><?php endif; ?>
+    <?php if (!empty($food)): ?><a href="#food">Where to eat<small><?= (int) $d['rest_count'] ?></small></a><?php endif; ?>
     <a href="#reviews">Reviews<small><?= $nRev ?></small></a>
     <?php if ($hasTours): ?><a href="#tours">Tours</a><?php endif; ?>
     <?php if ($hasStay): ?><a href="#stay">Where to stay</a><?php endif; ?>
@@ -270,6 +271,16 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
             foreach ($things as $i => $t) { $t['rank'] = $i + 1; echo '<div data-cat="' . e($t['category']) . '" style="display:contents">'; require APP_PATH . '/Views/partials/thing-card.php'; echo '</div>'; } ?>
           </div>
           <a class="seeall" id="seeall" href="<?= e($thingsUrl) ?>" data-base="<?= e($thingsUrl) ?>" data-all="See all <?= $nThings ?> things to do">See all <?= $nThings ?> things to do</a>
+        </section>
+      <?php endif; ?>
+
+      <?php if (!empty($food)): ?>
+        <section id="food" class="near" aria-labelledby="food-h">
+          <div class="sechead"><h2 id="food-h">Where to eat in <?= e($d['name']) ?></h2><a href="<?= e($base) ?>/restaurants">See all <?= (int) $d['rest_count'] ?> restaurants</a></div>
+          <div class="cards">
+            <?php $countrySlug = $country['slug']; $showRank = true;
+            foreach ($food as $i => $rc) { $rc['rank'] = $i + 1; require APP_PATH . '/Views/partials/restaurant-card.php'; } ?>
+          </div>
         </section>
       <?php endif; ?>
 

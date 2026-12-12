@@ -8,9 +8,9 @@ use App\Core\DB;
 /** Affiliate partners and the links we send travellers to */
 final class Partners
 {
-    public const PLACEHOLDERS = ['id', 'place', 'city', 'country', 'country_slug', 'lat', 'lng', 'checkin', 'checkout', 'nights', 'adults', 'rooms', 'label'];
+    public const PLACEHOLDERS = ['id', 'ref', 'place', 'city', 'country', 'country_slug', 'lat', 'lng', 'checkin', 'checkout', 'nights', 'adults', 'rooms', 'label'];
     /** What each kind of partner is called on pages, in the order they are shown */
-    public const KINDS = ['hotels' => 'Places to stay', 'tickets' => 'Tickets and passes', 'transfers' => 'Airport transfer', 'cars' => 'Car rental', 'esim' => 'eSIM mobile data', 'tours' => 'Tours'];
+    public const KINDS = ['hotels' => 'Places to stay', 'tickets' => 'Tickets and passes', 'transfers' => 'Airport transfer', 'cars' => 'Car rental', 'esim' => 'eSIM mobile data', 'tours' => 'Tours', 'dining' => 'Table booking'];
 
     /** Partners that are switched on and have what they need to build a link */
     public static function live(string $kind = 'hotels'): array
@@ -44,7 +44,7 @@ final class Partners
     public static function extras(): array
     {
         $out = [];
-        foreach (DB::run("SELECT * FROM partners WHERE enabled = 1 AND kind NOT IN ('hotels', 'tours') ORDER BY sort, name")->fetchAll() as $p) {
+        foreach (DB::run("SELECT * FROM partners WHERE enabled = 1 AND kind NOT IN ('hotels', 'tours', 'dining') ORDER BY sort, name")->fetchAll() as $p) {
             if (self::ready($p)) {
                 $out[$p['kind']][] = $p;
             }
@@ -105,10 +105,11 @@ final class Partners
     public static function topPlaces(int $days = 30, int $limit = 10): array
     {
         return DB::run(
-            "SELECT pc.subject_type, pc.subject_id, COUNT(*) n, COALESCE(d.name, a.name) AS name
+            "SELECT pc.subject_type, pc.subject_id, COUNT(*) n, COALESCE(d.name, a.name, rs.name) AS name
              FROM partner_clicks pc
              LEFT JOIN destinations d ON pc.subject_type = 'destination' AND d.id = pc.subject_id
              LEFT JOIN attractions a ON pc.subject_type = 'attraction' AND a.id = pc.subject_id
+             LEFT JOIN restaurants rs ON pc.subject_type = 'restaurant' AND rs.id = pc.subject_id
              WHERE pc.created_at > UTC_TIMESTAMP() - INTERVAL ? DAY AND pc.subject_id IS NOT NULL
              GROUP BY pc.subject_type, pc.subject_id ORDER BY n DESC LIMIT " . (int) $limit,
             [$days]

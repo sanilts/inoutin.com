@@ -55,7 +55,7 @@ final class Commons
     /** Path of the cached JPEG for a photo ($kind 'd' destination, 'a' attraction), fetching and resizing it on first use */
     public static function cachedThumb(int $id, string $file, string $kind = 'd', bool $large = false): ?string
     {
-        $dir = STORAGE_PATH . '/media/' . ($kind === 'a' ? 'a' : 'd');
+        $dir = STORAGE_PATH . '/media/' . (in_array($kind, ['a', 'r'], true) ? $kind : 'd');
         $path = $large ? "{$dir}/{$id}-l.jpg" : "{$dir}/{$id}.jpg";
         if (is_file($path) && filesize($path) > 0) {
             return $path;
