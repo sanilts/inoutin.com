@@ -16,7 +16,7 @@ $me = \App\Core\Auth::user(); ?>
             <label for="<?= e($key) ?>"><?= e($label) ?></label>
             <?php if ($type === 'secret'): $saved = $val !== ''; $mask = $saved ? Settings::mask($val) : ''; ?>
               <input type="<?= $saved ? 'text' : 'password' ?>" class="secret" id="<?= e($key) ?>" name="<?= e($key) ?>" value="<?= e($mask) ?>" data-mask="<?= e($mask) ?>" placeholder="<?= $saved ? '' : 'Not set' ?>" autocomplete="off" spellcheck="false">
-              <?php if ($saved): ?><label class="check" style="margin-top:6px;font-weight:500"><input type="checkbox" name="<?= e($key) ?>__clear" value="1"> Remove the saved value</label><?php endif; ?>
+              <?php if ($saved): ?><label class="check" style="margin-top:6px;font-weight:500"><input type="checkbox" name="<?= e($key) ?>__clear" value="1"> <span>Remove the saved value</span></label><?php endif; ?>
             <?php elseif (str_starts_with($type, 'select:')): ?>
               <select id="<?= e($key) ?>" name="<?= e($key) ?>"><?php foreach (explode('|', substr($type, 7)) as $o): [$ov, $ol] = explode('=', $o, 2); ?><option value="<?= e($ov) ?>"<?= $val === $ov ? ' selected' : '' ?>><?= e($ol) ?></option><?php endforeach; ?></select>
             <?php elseif ($type === 'textarea'): ?>

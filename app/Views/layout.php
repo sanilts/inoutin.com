@@ -2,7 +2,8 @@
 /** @var string $content */
 $title       = $title ?? 'inoutin';
 $description = $description ?? 'inoutin is an AI trip planner for day outings and longer holidays.';
-$canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
+$canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_SERVER['REQUEST_URI'] ?? '/', '?')
+             . ((int) ($_GET['page'] ?? 1) > 1 ? '?page=' . (int) $_GET['page'] : ''); // later pages of a list are pages of their own
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -27,6 +28,7 @@ $canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_
 <?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className+=' js'</script>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Fonts are self-hosted (no third-party font requests). Plus Jakarta Sans, SIL OFL 1.1 */
@@ -34,7 +36,7 @@ $canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_
 @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
 :root{
-  --hibiscus:#F0306E; --hibiscus-dark:#C81E57; --hibiscus-soft:#FFE3EC;
+  --hibiscus:#F0306E; --hibiscus-btn:#E0245E; --hibiscus-dark:#C81E57; --hibiscus-soft:#FFE3EC;
   --ink:#0E1024; --muted:#5A5F7A; --line:#ECECF2; --bg:#FFFFFF; --bg-soft:#FFF7F9;
   --radius:20px; --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -44,6 +46,8 @@ body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-
 a{color:var(--hibiscus-dark)} a:hover{color:var(--hibiscus)}
 img,svg{max-width:100%;display:block}
 .wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+input,select,textarea{min-width:0}
 :focus-visible{outline:3px solid var(--hibiscus);outline-offset:3px;border-radius:6px}
 /* scroll reveal: things slide up softly as they come into view (only with JavaScript, never in print) */
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .75s cubic-bezier(.2,.8,.2,1) var(--rd,0s),transform .75s cubic-bezier(.2,.8,.2,1) var(--rd,0s)}

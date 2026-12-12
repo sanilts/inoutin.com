@@ -23,6 +23,7 @@ $link = static fn(?string $t, int $p = 1) => $base . ($t || $p > 1 ? '?' . http_
       <a href="<?= e($link($key)) ?>"<?= $type === $key ? ' aria-current="true"' : '' ?>><?= e($label) ?> <small><?= (int) $counts[$key] ?></small></a>
     <?php endforeach; ?>
   </nav>
+  <h2 class="sr-only">Things to do</h2>
   <div class="cards">
     <?php $countrySlug = $country['slug']; $showRank = $type === null; $showPlace = $place === null;
     foreach ($things as $i => $t) { $t['rank'] = ($page - 1) * App\Repos\Things::PER_PAGE + $i + 1; require APP_PATH . '/Views/partials/thing-card.php'; } ?>

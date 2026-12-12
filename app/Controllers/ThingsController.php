@@ -79,24 +79,12 @@ final class ThingsController
     public function media(string $id): void
     {
         $a = ctype_digit($id) ? Things::byId((int) $id) : null;
-        $large = ($_GET['s'] ?? '') === 'l';
-        $path = ($a && $a['image_file']) ? (($large ? Commons::cachedThumb((int) $a['id'], $a['image_file'], 'a', true) : null)
-            ?? Commons::cachedThumb((int) $a['id'], $a['image_file'], 'a')) : null;
-        if (!$path) {
+        if (!$a || !$a['image_file']) {
             http_response_code(404);
             header('Cache-Control: public, max-age=3600');
             return;
         }
-        $etag = '"' . dechex((int) filemtime($path)) . '-' . dechex((int) filesize($path)) . '"';
-        header('Content-Type: image/jpeg');
-        header('Cache-Control: public, max-age=2592000');
-        header('ETag: ' . $etag);
-        if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
-            http_response_code(304);
-            return;
-        }
-        header('Content-Length: ' . filesize($path));
-        readfile($path);
+        Commons::serve((int) $a['id'], (string) $a['image_file'], 'a');
     }
 
     private function renderList(array $c, ?array $d): void
@@ -109,7 +97,14 @@ final class ThingsController
         $counts = Things::categoryCounts($scope, $id);
         $name = $d['name'] ?? $c['name'];
         $base = '/destinations/' . $c['slug'] . ($d ? '/' . $d['slug'] : '') . '/things-to-do';
+        $trail = [['Destinations', '/destinations'], [$c['name'], '/destinations/' . $c['slug']]];
+        if ($d) {
+            $trail[] = [$d['name'], '/destinations/' . $c['slug'] . '/' . $d['slug']];
+        }
+        $trail[] = ['Things to do', null];
         View::render('things/list', [
+            'jsonld'      => \App\Services\Seo::listing($trail, array_map(static fn($t) => [$t['name'], "/things-to-do/{$c['slug']}/{$t['slug']}"], $rows)),
+            'ogImage'     => ($first = array_values(array_filter($rows, static fn($t) => $t['image_file']))[0] ?? null) ? '/media/a/' . (int) $first['id'] : null,
             'title'       => "Things to do in {$name}" . ($d ? ", {$c['name']}" : '') . ' | inoutin',
             'description' => "The top things to do in {$name}: landmarks, museums, historic sites, nature and more, with photos and maps.",
             'robots'      => \App\Services\Seo::robots(),

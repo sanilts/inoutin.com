@@ -15,6 +15,7 @@ $all = array_sum($counts);
       <a href="/destinations/<?= e($country['slug']) ?>?type=<?= e($key) ?>"<?= $type === $key ? ' aria-current="true"' : '' ?>><?= e($label) ?> <small><?= (int) $counts[$key] ?></small></a>
     <?php endforeach; ?>
   </nav>
+  <h2 class="sr-only">Places</h2>
   <div class="cards">
     <?php $countrySlug = $country['slug']; $showRank = $type === null;
     foreach ($places as $d) { require APP_PATH . '/Views/partials/dest-card.php'; } ?>

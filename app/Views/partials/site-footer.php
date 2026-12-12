@@ -32,7 +32,7 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
 .site-foot .next h2{margin:0;color:#fff;font-size:clamp(28px,3.2vw,40px);letter-spacing:-.035em;line-height:1.05}
 .site-foot .next p{margin:12px 0 22px;max-width:330px;color:#BFC2D6;font-size:15.5px}
 .site-foot .acts{display:flex;flex-wrap:wrap;gap:10px}
-.site-foot .go{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;background:var(--hibiscus);color:#fff;font-weight:800;font-size:16px}
+.site-foot .go{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;background:var(--hibiscus-btn);color:#fff;font-weight:800;font-size:16px}
 .site-foot .go:hover{background:#FF4F86;color:#fff}
 .site-foot .go.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
 .site-foot .go.ghost:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
@@ -91,9 +91,9 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
 .locdlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
 .locdlg .row button{min-height:48px;padding:0 20px;border-radius:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
 .locdlg .cancel{border:2px solid var(--line);background:#fff;color:var(--ink)}
-.locdlg .save{border:0;background:var(--hibiscus);color:#fff}
+.locdlg .save{border:0;background:var(--hibiscus-btn);color:#fff}
 .locdlg .save:hover{background:var(--hibiscus-dark)}
-.site-foot .base .disc{max-width:620px;justify-self:center;text-align:center}
+.site-foot .base .disc{color:#8F92AD;font-size:12.5px;max-width:620px;justify-self:center;text-align:center}
 .site-foot .base .disc a{color:#BFC2D6;text-decoration:underline;text-underline-offset:2px}
 .site-foot .top{display:inline-flex;align-items:center;gap:6px;color:#BFC2D6;font-weight:700}
 .site-foot .top svg{width:16px;height:16px}
@@ -123,7 +123,7 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
         </div>
         <div class="strip">
           <?php foreach ($footPlaces as $fp): ?>
-            <a href="<?= e($fp['url']) ?>"><img src="<?= e($fp['img']) ?>" alt="" loading="lazy" decoding="async" width="180" height="240" onerror="this.remove()"><span><?= e($fp['name']) ?><?php if (!empty($fp['country']) && $fp['country'] !== $fp['name']): ?><small><?= e($fp['country']) ?></small><?php endif; ?></span></a>
+            <a href="<?= e($fp['url']) ?>"><img src="<?= e($fp['img']) ?>?s=s" alt="" loading="lazy" decoding="async" width="180" height="240" onerror="this.remove()"><span><?= e($fp['name']) ?><?php if (!empty($fp['country']) && $fp['country'] !== $fp['name']): ?><small><?= e($fp['country']) ?></small><?php endif; ?></span></a>
           <?php endforeach; ?>
         </div>
       </section>
@@ -143,7 +143,7 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
         <h3 id="ft-ex">Popular countries</h3>
         <ul class="ctry">
           <?php foreach ($footCountries as $fc): ?>
-            <li><a class="cnt" href="<?= e($fc['url']) ?>"><i aria-hidden="true"><?php if (!empty($fc['img'])): ?><img src="<?= e($fc['img']) ?>" alt="" loading="lazy" decoding="async" width="32" height="32" onerror="this.remove()"><?php endif; ?></i><b><?= e($fc['name']) ?></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+            <li><a class="cnt" href="<?= e($fc['url']) ?>"><i aria-hidden="true"><?php if (!empty($fc['img'])): ?><img src="<?= e($fc['img']) ?>?s=s" alt="" loading="lazy" decoding="async" width="32" height="32" onerror="this.remove()"><?php endif; ?></i><b><?= e($fc['name']) ?></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
           <?php endforeach; ?>
         </ul>
         <a class="all" href="/destinations">See all destinations<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>

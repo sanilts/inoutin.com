@@ -98,6 +98,71 @@ final class Commons
         return $path;
     }
 
+    /**
+     * Send a cached photo: size 's' (360px, for small thumbnails), 'l' (1600px banners) or the normal 720px copy,
+     * as WebP when the browser accepts it (about a third smaller), else JPEG. Copies are made once and kept.
+     */
+    public static function serve(int $id, string $file, string $kind): void
+    {
+        $size = (string) ($_GET['s'] ?? '');
+        $path = ($size === 'l' ? self::cachedThumb($id, $file, $kind, true) : null) ?? self::cachedThumb($id, $file, $kind);
+        if (!$path) {
+            http_response_code(404);
+            header('Cache-Control: public, max-age=3600');
+            return;
+        }
+        if ($size === 's') {
+            $path = self::derived($path, substr($path, 0, -4) . '-s.jpg', 360) ?? $path;
+        }
+        $type = 'image/jpeg';
+        if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'image/webp') && function_exists('imagewebp')) {
+            $webp = self::derived($path, substr($path, 0, -4) . '.webp', null);
+            if ($webp) {
+                $path = $webp;
+                $type = 'image/webp';
+            }
+        }
+        $etag = '"' . dechex((int) filemtime($path)) . '-' . dechex((int) filesize($path)) . '"';
+        header('Content-Type: ' . $type);
+        header('Cache-Control: public, max-age=2592000');
+        header('Vary: Accept');
+        header('ETag: ' . $etag);
+        if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+            http_response_code(304);
+            return;
+        }
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+    }
+
+    /** A smaller JPEG ($width) or a WebP copy ($width null, ending .webp) of a cached photo, made once */
+    private static function derived(string $src, string $dest, ?int $width): ?string
+    {
+        if (is_file($dest) && filesize($dest) > 0 && filemtime($dest) >= filemtime($src)) {
+            return $dest;
+        }
+        $img = @imagecreatefromjpeg($src);
+        if ($img === false) {
+            return null;
+        }
+        if ($width !== null && imagesx($img) > $width) {
+            $h = (int) round(imagesy($img) * $width / imagesx($img));
+            $small = imagecreatetruecolor($width, $h);
+            imagecopyresampled($small, $img, 0, 0, 0, 0, $width, $h, imagesx($img), imagesy($img));
+            imagedestroy($img);
+            $img = $small;
+        }
+        $tmp = $dest . '.' . getmypid() . '.tmp';
+        $ok = str_ends_with($dest, '.webp') ? @imagewebp($img, $tmp, 74) : (imageinterlace($img, true) !== null && @imagejpeg($img, $tmp, 78));
+        imagedestroy($img);
+        if (!$ok || !is_file($tmp) || filesize($tmp) === 0) {
+            @unlink($tmp);
+            return null;
+        }
+        rename($tmp, $dest);
+        return $dest;
+    }
+
     private static function clean(?string $html, int $max): ?string
     {
         if ($html === null) {

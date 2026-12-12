@@ -25,8 +25,8 @@ $f = static fn(string $k) => !empty($errors[$k]) ? ' err' : ''; ?>
         <span class="help">At least 10 characters.</span>
         <?php if (!empty($errors['password'])): ?><span class="err-msg"><?= e($errors['password']) ?></span><?php endif; ?>
       </div>
-      <label class="check"><input type="checkbox" name="adult" value="1"<?= !empty($_POST['adult']) ? ' checked' : '' ?>> I am 18 or older.</label>
-      <label class="check"><input type="checkbox" name="terms" value="1"<?= !empty($_POST['terms']) ? ' checked' : '' ?>> I agree to the <a href="/terms" target="_blank">Terms of use</a> and have read the <a href="/privacy" target="_blank">Privacy notice</a>.</label>
+      <label class="check"><input type="checkbox" name="adult" value="1"<?= !empty($_POST['adult']) ? ' checked' : '' ?>> <span>I am 18 or older.</span></label>
+      <label class="check"><input type="checkbox" name="terms" value="1"<?= !empty($_POST['terms']) ? ' checked' : '' ?>> <span>I agree to the <a href="/terms" target="_blank">Terms of use</a> and have read the <a href="/privacy" target="_blank">Privacy notice</a>.</span></label>
       <?php if (!empty($errors['terms'])): ?><span class="err-msg"><?= e($errors['terms']) ?></span><?php endif; ?>
       <p style="margin:18px 0 0"><button class="btn primary" type="submit">Create account</button></p>
       <p class="alt">Already a member? <a href="/signin?next=<?= e(rawurlencode($next)) ?>">Sign in</a></p>

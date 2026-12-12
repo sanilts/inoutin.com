@@ -18,7 +18,7 @@ if ($stayPartners):
 .stay .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .stay .go button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer}
 .stay .go button:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
-.stay .go button:first-child{background:var(--hibiscus);border-color:var(--hibiscus);color:#fff}
+.stay .go button:first-child{background:var(--hibiscus-btn);border-color:var(--hibiscus);color:#fff}
 .stay .disc{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
 @media (max-width:720px){.stay{padding:18px}.stay .row{grid-template-columns:1fr 1fr;gap:10px}.stay input,.stay select{font-size:16px;padding:10px}.stay .go button{flex:1 1 100%;justify-content:center}}
 </style>

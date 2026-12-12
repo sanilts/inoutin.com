@@ -34,14 +34,27 @@ final class DestinationsController
             return;
         }
         $type = isset($_GET['type']) && isset(Places::CATEGORIES[$_GET['type']]) ? (string) $_GET['type'] : null;
+        $places = Places::destinations((int) $c['id'], $type);
+        $cover = null;
+        foreach ($places as $pl) {
+            if ($pl['image_file']) {
+                $cover = '/media/d/' . (int) $pl['id'];
+                break;
+            }
+        }
         View::render('destinations/country', [
+            'jsonld'      => \App\Services\Seo::listing(
+                [['Destinations', '/destinations'], [$c['name'], null]],
+                array_map(static fn($pl) => [$pl['name'], "/destinations/{$c['slug']}/{$pl['slug']}"], $places)
+            ),
+            'ogImage'     => $cover,
             'title'       => "Top places to visit in {$c['name']} | inoutin",
             'description' => "The most popular tourist destinations in {$c['name']}: cities, nature, beaches and sights, with photos and travel guides.",
             'robots'      => \App\Services\Seo::robots(),
             'country'     => $c,
             'type'        => $type,
             'counts'      => Places::categoryCounts((int) $c['id']),
-            'places'      => Places::destinations((int) $c['id'], $type),
+            'places'      => $places,
             'things'      => $type === null ? Things::list('country', (int) $c['id'], null, 1, 8)[0] : [],
         ]);
     }
@@ -90,24 +103,12 @@ final class DestinationsController
     public function media(string $id): void
     {
         $d = ctype_digit($id) ? Places::byId((int) $id) : null;
-        $large = ($_GET['s'] ?? '') === 'l';
-        $path = ($d && $d['image_file']) ? (($large ? Commons::cachedThumb((int) $d['id'], $d['image_file'], 'd', true) : null)
-            ?? Commons::cachedThumb((int) $d['id'], $d['image_file'])) : null;
-        if (!$path) {
+        if (!$d || !$d['image_file']) {
             http_response_code(404);
             header('Cache-Control: public, max-age=3600');
             return;
         }
-        $etag = '"' . dechex((int) filemtime($path)) . '-' . dechex((int) filesize($path)) . '"';
-        header('Content-Type: image/jpeg');
-        header('Cache-Control: public, max-age=2592000');
-        header('ETag: ' . $etag);
-        if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
-            http_response_code(304);
-            return;
-        }
-        header('Content-Length: ' . filesize($path));
-        readfile($path);
+        Commons::serve((int) $d['id'], (string) $d['image_file'], 'd');
     }
 
     private function notFound(): void

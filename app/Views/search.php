@@ -1,9 +1,9 @@
 <?php require APP_PATH . '/Views/partials/site-header.php'; ?>
 <style>
 .sform{display:flex;gap:10px;margin:8px 0 26px;max-width:720px}
-.sform input{flex:1;min-height:56px;padding:0 18px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:18px;font-weight:600}
+.sform input{flex:1;min-width:0;min-height:56px;padding:0 18px;border-radius:16px;border:2px solid var(--line);font:inherit;font-size:18px;font-weight:600}
 .sform input:focus{outline:none;border-color:var(--hibiscus)}
-.sform button{min-height:56px;padding:0 24px;border-radius:16px;border:0;background:var(--hibiscus);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.sform button{min-height:56px;padding:0 24px;border-radius:16px;border:0;background:var(--hibiscus-btn);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .cchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
 .cchips a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);font-weight:800;color:var(--ink);text-decoration:none}
 .cchips a small{color:var(--muted);font-weight:600}

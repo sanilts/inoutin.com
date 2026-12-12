@@ -122,9 +122,9 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 .pcard .row label{position:relative}
 .pcard .row input{position:absolute;opacity:0;pointer-events:none}
 .pcard .row span{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:2px solid #F1C6D5;background:#fff;font-weight:800;font-size:14px;cursor:pointer}
-.pcard .row input:checked+span{border-color:var(--hibiscus);background:var(--hibiscus);color:#fff}
+.pcard .row input:checked+span{border-color:var(--hibiscus);background:var(--hibiscus-btn);color:#fff}
 .pcard .row input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
-.pcard button{width:100%;min-height:54px;border-radius:16px;border:0;background:var(--hibiscus);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.pcard button{width:100%;min-height:54px;border-radius:16px;border:0;background:var(--hibiscus-btn);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
 .pcard button:hover{background:var(--hibiscus-dark)}
 .gtk{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px 20px}
 .gtk h3{margin:0 0 10px;font-size:16px}
@@ -200,7 +200,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
     <div class="mosaic n<?= min(5, count($shown)) ?>" id="mosaic">
       <?php foreach ($shown as $i => $ph): ?>
         <button type="button" class="m" data-i="<?= $i ?>" aria-label="Open photo: <?= e($ph['name']) ?>">
-          <img <?= $i ? 'src="' . e($ph['src']) . '"' : wide_img($ph['src']) ?> alt="<?= e($ph['name']) ?>" <?= $i ? 'loading="lazy" ' : '' ?>decoding="async" onerror="this.parentNode.remove()">
+          <img <?= $i ? 'src="' . e($ph['src']) . '"' : wide_img($ph['src']) ?> alt="<?= e($ph['name']) ?>" <?= $i ? 'loading="lazy" ' : 'fetchpriority="high" ' ?>decoding="async" onerror="this.parentNode.remove()">
           <?php if ($ph['href']): ?><span><?= e($ph['name']) ?></span><?php endif; ?>
         </button>
       <?php endforeach; ?>

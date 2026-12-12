@@ -84,6 +84,24 @@ final class Seo
         return [$t, self::crumbs($trail)];
     }
 
+    /**
+     * A list page (country, things to do): breadcrumbs plus the first entries as an ItemList.
+     * @param array<int, array{0:string,1:?string}> $trail  [name, path] pairs, last one the page itself
+     * @param array<int, array{0:string,1:string}> $items  [name, path] of the entries shown
+     */
+    public static function listing(array $trail, array $items): array
+    {
+        $list = [];
+        foreach (array_slice($items, 0, 20) as $i => [$name, $path]) {
+            $list[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'url' => self::base() . $path];
+        }
+        $out = [self::crumbs($trail)];
+        if ($list) {
+            $out[] = ['@type' => 'ItemList', 'itemListOrder' => 'https://schema.org/ItemListOrderDescending', 'numberOfItems' => count($list), 'itemListElement' => $list];
+        }
+        return $out;
+    }
+
     private static function crumbs(array $trail): array
     {
         $items = [];

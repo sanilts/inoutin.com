@@ -30,7 +30,7 @@ $total = array_sum($clicks); ?>
           <span class="note" style="font-weight:600"><?= (int) ($clicks[(int) $p['id']] ?? 0) ?> clicks in 30 days</span></h2>
         <?php if ($p['help']): ?><p class="note" style="margin:-4px 0 14px"><?= e($p['help']) ?> <a href="/admin/settings#viator">Viator settings</a></p><?php endif; ?>
         <input type="hidden" name="name" value="<?= e($p['name']) ?>"><input type="hidden" name="sort" value="<?= (int) $p['sort'] ?>">
-        <label class="check"><input type="checkbox" name="enabled" value="1"<?= $p['enabled'] ? ' checked' : '' ?>> Show Viator tours to travellers</label>
+        <label class="check"><input type="checkbox" name="enabled" value="1"<?= $p['enabled'] ? ' checked' : '' ?>> <span>Show Viator tours to travellers</span></label>
         <button class="btn primary small" type="submit">Save</button>
       </form>
     <?php continue; endif; $ready = Partners::ready($p); $live = $ready && $p['enabled']; ?>
@@ -39,8 +39,8 @@ $total = array_sum($clicks); ?>
           <span class="pill <?= $live ? 'published' : ($p['enabled'] ? 'pending' : '') ?>"><?= $live ? 'Live' : ($p['enabled'] ? (($p['via'] ?? null) === 'travelpayouts' ? 'On, waiting for the Travelpayouts API token' : 'On, but missing link or ID') : 'Off') ?></span>
           <span class="note" style="font-weight:600"><?= (int) ($clicks[(int) $p['id']] ?? 0) ?> clicks in 30 days</span></h2>
         <?php if ($p['help']): ?><p class="note" style="margin:-4px 0 14px"><?= e($p['help']) ?></p><?php endif; ?>
-        <label class="check"><input type="checkbox" name="enabled" value="1"<?= $p['enabled'] ? ' checked' : '' ?>> Show this partner to travellers</label>
-        <label class="check"><input type="checkbox" name="via" value="travelpayouts"<?= ($p['via'] ?? null) === 'travelpayouts' ? ' checked' : '' ?>> Track through Travelpayouts <span class="note">(joined there: the link pattern is the brand's own address, no ID needed)</span></label>
+        <label class="check"><input type="checkbox" name="enabled" value="1"<?= $p['enabled'] ? ' checked' : '' ?>> <span>Show this partner to travellers</span></label>
+        <label class="check"><input type="checkbox" name="via" value="travelpayouts"<?= ($p['via'] ?? null) === 'travelpayouts' ? ' checked' : '' ?>> <span>Track through Travelpayouts <span class="note">(joined there: the link pattern is the brand's own address, no ID needed)</span></span></label>
         <div class="field"><label for="id-<?= e($p['slug']) ?>">Your affiliate ID</label>
           <input type="text" id="id-<?= e($p['slug']) ?>" name="affiliate_id" value="<?= e((string) $p['affiliate_id']) ?>" spellcheck="false"></div>
         <div class="field"><label for="t-<?= e($p['slug']) ?>">Link pattern</label>

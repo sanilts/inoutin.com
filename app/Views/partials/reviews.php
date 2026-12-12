@@ -18,7 +18,7 @@ $here = $base . ($sort !== 'newest' || $rpage > 1 ? '?' . http_build_query(array
 .bars{display:grid;gap:6px;margin-top:14px}
 .bar{display:grid;grid-template-columns:52px 1fr 36px;gap:8px;align-items:center;font-size:13.5px;color:var(--muted)}
 .bar i{display:block;height:8px;border-radius:99px;background:#EEEFF4;overflow:hidden}
-.bar i b{display:block;height:100%;background:var(--hibiscus);border-radius:99px}
+.bar i b{display:block;height:100%;background:var(--hibiscus-btn);border-radius:99px}
 .rvhow{font-size:13.5px;color:var(--muted);line-height:1.55}
 .rvtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 6px}
 .rvtools select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -33,7 +33,7 @@ $here = $base . ($sort !== 'newest' || $rpage > 1 ? '?' . http_build_query(array
 .rvi .acts button[aria-pressed=true]{color:var(--hibiscus-dark)}
 .rvi details form{margin-top:8px;display:grid;gap:8px;max-width:420px}
 .rvi details select,.rvi details input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.rvbtn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:14px;background:var(--hibiscus);color:#fff;font-weight:800;text-decoration:none}
+.rvbtn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:14px;background:var(--hibiscus-btn);color:#fff;font-weight:800;text-decoration:none}
 .rvbtn:hover{background:var(--hibiscus-dark);color:#fff}
 .rvempty{border:1px dashed #D9DAE3;border-radius:18px;padding:22px;color:var(--muted)}
 @media (max-width:720px){.rvtop{grid-template-columns:1fr;gap:18px}}

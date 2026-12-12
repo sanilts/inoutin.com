@@ -5,7 +5,7 @@ $items = ['/admin' => 'Overview', '/admin/reviews' => 'Reviews', '/admin/setting
 .adm{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .adm a{padding:9px 14px;border-radius:12px;font-weight:700;font-size:14.5px;color:var(--ink);text-decoration:none}
 .adm a[aria-current]{background:var(--ink);color:#fff}
-.adm .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--hibiscus);color:#fff;font-size:12px;text-align:center}
+.adm .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--hibiscus-btn);color:#fff;font-size:12px;text-align:center}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th,.tbl td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}

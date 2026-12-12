@@ -43,7 +43,7 @@ body{background:var(--bg-soft)}
 .tb-steps li.done button{color:var(--ink)}
 .tb-steps li.done i{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
 .tb-steps li.cur button{background:var(--ink);color:#fff}
-.tb-steps li.cur i{background:var(--hibiscus);color:#fff}
+.tb-steps li.cur i{background:var(--hibiscus-btn);color:#fff}
 .tb-alt{font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}
 .tb-alt:hover{color:var(--hibiscus-dark)}
 .tb-card{position:relative;background:#fff;border-radius:28px;box-shadow:0 20px 50px -30px rgba(14,16,36,.35);padding:36px 40px 28px;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
@@ -70,7 +70,7 @@ body{background:var(--bg-soft)}
 .picked .th img{width:100%;height:100%;object-fit:cover}
 .picked b{display:block;font-size:20px;letter-spacing:-.01em}.picked small{color:var(--hibiscus-dark);font-weight:700}
 .picked button{margin-left:auto;border:0;background:#fff;border-radius:12px;min-height:44px;padding:0 14px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
-.ideas h3{margin:6px 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ideas .ih{margin:6px 0 10px;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .ideas .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .idea{position:relative;border:0;padding:0;border-radius:18px;overflow:hidden;aspect-ratio:4/5;cursor:pointer;background:var(--hibiscus-soft);font:inherit;text-align:left}
 .idea img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
@@ -108,7 +108,7 @@ body{background:var(--bg-soft)}
 .tb-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px}
 .tb-nav .back{border:0;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;min-height:48px;padding:0 6px}
 .tb-nav .back:hover{color:var(--ink)}
-.tb-nav .next{min-height:56px;padding:0 30px;border-radius:18px;border:0;background:var(--hibiscus);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:background .15s,transform .15s}
+.tb-nav .next{min-height:56px;padding:0 30px;border-radius:18px;border:0;background:var(--hibiscus-btn);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:background .15s,transform .15s}
 .tb-nav .next:hover{background:var(--hibiscus-dark);transform:translateY(-1px)}
 .tb-nav .next:disabled{background:#F6B9CC;cursor:not-allowed;transform:none}
 .tb-err{margin:0;color:#9B1C1C;font-weight:700}
@@ -170,7 +170,7 @@ body{background:var(--bg-soft)}
       <div class="picked" id="picked" hidden></div>
       <?php if ($popular): ?>
       <div class="ideas" id="ideas">
-        <h3>Or start with one of these</h3>
+        <h2 class="ih">Or start with one of these</h2>
         <div class="grid">
           <?php foreach ($popular as $p): ?>
             <button type="button" class="idea" data-place="<?= e(json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">

@@ -9,7 +9,7 @@
 .site-head nav a:hover,.site-head nav a[aria-current],.site-head .mmbtn:hover,.site-head .mmbtn[aria-expanded="true"]{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
 .site-head .mmbtn svg.chev{width:14px;height:14px;transition:transform .2s}
 .site-head .mmbtn[aria-expanded="true"] svg.chev{transform:rotate(180deg)}
-.site-head nav a.cta{background:var(--hibiscus);color:#fff;padding:11px 18px}
+.site-head nav a.cta{background:var(--hibiscus-btn);color:#fff;padding:11px 18px}
 .site-head nav a.cta:hover{background:var(--hibiscus-dark);color:#fff}
 .site-head nav a.sicon{padding:10px}
 .site-head .burger{display:none;padding:10px}
@@ -36,7 +36,7 @@
 .mm .promo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:16px 18px;border-radius:18px;background:var(--bg-soft);border:1px solid #F6D3DF}
 .mm .promo b{display:block;font-size:15.5px}
 .mm .promo span{font-size:13.5px;color:var(--muted)}
-.mm .promo a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--hibiscus);color:#fff;font-weight:800;text-decoration:none}
+.mm .promo a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--hibiscus-btn);color:#fff;font-weight:800;text-decoration:none}
 .mm .promo a:hover{background:var(--hibiscus-dark)}
 .mm .links{display:none}
 .mm-dim{position:fixed;inset:68px 0 0 0;z-index:30;background:rgba(14,16,36,.32)}
@@ -95,7 +95,7 @@ details.credits a{color:var(--muted)}
 .facts a:hover{background:var(--hibiscus-soft);color:var(--hibiscus-dark)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:16px;font-weight:800;text-decoration:none;font-size:16px}
-.btn.primary{background:var(--hibiscus);color:#fff}.btn.primary:hover{background:var(--hibiscus-dark);color:#fff}
+.btn.primary{background:var(--hibiscus-btn);color:#fff}.btn.primary:hover{background:var(--hibiscus-dark);color:#fff}
 .btn.ghost{border:2px solid var(--line);color:var(--ink)}.btn.ghost:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
 .near{margin-top:56px}
 .near h2{margin:0 0 16px;font-size:26px;letter-spacing:-.02em}
@@ -185,7 +185,7 @@ $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           <h3>Explore by country</h3>
           <ul class="clist">
             <?php foreach ($navCountries as $nc): ?>
-              <li><a href="<?= e($nc['url']) ?>"><i><?php if ($nc['img']): ?><img src="<?= e($nc['img']) ?>" alt="" loading="lazy" decoding="async" width="36" height="36" onerror="this.remove()"><?php endif; ?></i><span><?= e($nc['name']) ?><small><?= (int) $nc['count'] ?> <?= $nc['count'] === 1 ? 'place' : 'places' ?></small></span></a></li>
+              <li><a href="<?= e($nc['url']) ?>"><i><?php if ($nc['img']): ?><img src="<?= e($nc['img']) ?>?s=s" alt="" loading="lazy" decoding="async" width="36" height="36" onerror="this.remove()"><?php endif; ?></i><span><?= e($nc['name']) ?><small><?= (int) $nc['count'] ?> <?= $nc['count'] === 1 ? 'place' : 'places' ?></small></span></a></li>
             <?php endforeach; ?>
           </ul>
         <?php endif; ?>

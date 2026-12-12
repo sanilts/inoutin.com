@@ -15,7 +15,7 @@ $site = $a['website'] ? preg_replace('~^https?://~i', '', rtrim($a['website'], '
   <section class="dhead">
     <div>
       <div class="dphoto<?= $a['image_file'] ? '' : ' noimg' ?>">
-        <?php if ($a['image_file']): ?><img src="/media/a/<?= (int) $a['id'] ?>" alt="<?= e($a['name']) ?>" width="720" height="540" onerror="this.parentNode.classList.add('noimg');this.remove()"><?php endif; ?>
+        <?php if ($a['image_file']): ?><img src="/media/a/<?= (int) $a['id'] ?>" alt="<?= e($a['name']) ?>" width="720" height="540" fetchpriority="high" decoding="async" onerror="this.parentNode.classList.add('noimg');this.remove()"><?php endif; ?>
       </div>
       <?php if ($a['image_file'] || $a['summary']): ?>
         <details class="credits"><summary>Sources and credits</summary><ol>

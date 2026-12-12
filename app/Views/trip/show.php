@@ -17,7 +17,7 @@ body{background:var(--bg-soft);overflow-x:clip}
 .thero img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 45%;opacity:0;transition:opacity 1.4s ease}
 .thero img.on{opacity:1;animation:tkb 12s ease-out both}
 @keyframes tkb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
-.thero.noimg{background:var(--hibiscus)}
+.thero.noimg{background:var(--hibiscus-btn)}
 .thero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,36,.05) 25%,rgba(14,16,36,.8)),linear-gradient(90deg,rgba(14,16,36,.45),rgba(14,16,36,0) 60%)}
 .thero .in{width:min(1180px,100% - 32px);margin:0 auto;padding:0 0 34px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}
 .thero .txt{flex:1 1 520px;min-width:0}
@@ -34,7 +34,7 @@ body{background:var(--bg-soft);overflow-x:clip}
 .tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
 .tbar button,.tbar a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer}
 .tbar button:hover,.tbar a:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
-.tbar .keep{background:var(--hibiscus);border-color:var(--hibiscus);color:#fff}
+.tbar .keep{background:var(--hibiscus-btn);border-color:var(--hibiscus);color:#fff}
 .tbar .keep:hover{background:var(--hibiscus-dark);color:#fff}
 .tbar .keep[aria-pressed="true"]{background:#fff;color:var(--hibiscus-dark);border-color:var(--hibiscus)}
 .tbar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -107,7 +107,7 @@ body{background:var(--bg-soft);overflow-x:clip}
 .sbox p{margin:0 0 12px;color:var(--muted);font-size:14px}
 .sbox .links{display:flex;flex-direction:column;gap:8px}
 .sbox .links a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);font-weight:800;text-decoration:none;color:var(--ink)}
-.sbox .links a:first-child{background:var(--hibiscus);border-color:var(--hibiscus);color:#fff}
+.sbox .links a:first-child{background:var(--hibiscus-btn);border-color:var(--hibiscus);color:#fff}
 .sbox small{display:block;margin-top:10px;color:var(--muted);font-size:12.5px;line-height:1.45}
 .more{margin-top:10px}
 .more h2{font-size:24px;letter-spacing:-.02em;margin:26px 0 12px}
@@ -160,7 +160,7 @@ body{background:var(--bg-soft);overflow-x:clip}
 <main class="trip" data-token="<?= e($trip['token']) ?>" data-edit="<?= $canEdit ? '1' : '0' ?>">
   <?php $heroPhotos = $heroPhotos ?? ($place['photo'] ? [['src' => $place['photo'], 'name' => $place['name']]] : []); ?>
   <section class="thero<?= $heroPhotos ? '' : ' noimg' ?>"<?= count($heroPhotos) > 1 ? ' data-fade' : '' ?>>
-    <?php foreach ($heroPhotos as $hi => $hp): ?><img class="<?= $hi === 0 ? 'on' : '' ?>" <?= wide_img($hp['src']) ?> alt="" decoding="async"<?= $hi ? ' loading="lazy"' : '' ?> onerror="this.remove()"><?php endforeach; ?>
+    <?php foreach ($heroPhotos as $hi => $hp): ?><img class="<?= $hi === 0 ? 'on' : '' ?>" <?= wide_img($hp['src']) ?> alt="" decoding="async"<?= $hi ? ' loading="lazy"' : ' fetchpriority="high"' ?> onerror="this.remove()"><?php endforeach; ?>
     <?php
       $nPlaces = 0; $road = 0;
       foreach ($plan['days'] as $dd) { $road += (int) ($dd['drive_min'] ?? 0); foreach ($dd['items'] as $ii) { if (($ii['kind'] ?? '') === 'place') $nPlaces++; } }
