@@ -56,23 +56,42 @@ final class Overpass
         return array_values($out);
     }
 
-    /** Ask each server in turn; the elements of the first complete answer, or null */
+    /** Servers found broken in this run (their database is down), skipped for the rest of it */
+    private static array $down = [];
+
+    /**
+     * Ask the main server, waiting and asking again when it is only busy (502, 504, 429), then the other servers.
+     * The elements of the first complete answer, or null.
+     */
     private static function ask(string $q, string $label): ?array
     {
         $main = (string) (Settings::get('overpass_url') ?: self::DEFAULT_URL);
-        $servers = array_values(array_unique(array_merge([str_starts_with($main, 'https://') ? $main : self::DEFAULT_URL], self::FALLBACK_URLS)));
-        foreach ($servers as $i => $url) {
-            if ($i > 0) {
-                sleep(8);
+        $main = str_starts_with($main, 'https://') ? $main : self::DEFAULT_URL;
+        $tries = [[$main, 0], [$main, 20], [$main, 60]];
+        foreach (self::FALLBACK_URLS as $u) {
+            if ($u !== $main) {
+                $tries[] = [$u, 5];
             }
+        }
+        $last = count($tries) - 1;
+        foreach ($tries as $i => [$url, $wait]) {
+            $host = (string) parse_url($url, PHP_URL_HOST);
+            if (isset(self::$down[$host])) {
+                continue;
+            }
+            sleep($wait);
             [$code, $body] = Http::get($url, ['Accept: application/json'], 150, true, ['data' => $q]);
             $data = $code === 200 ? json_decode($body, true) : null;
             $remark = is_array($data) ? (string) ($data['remark'] ?? '') : '';
             if (is_array($data) && isset($data['elements']) && !preg_match('/error|timed out|out of memory/i', $remark)) {
                 return $data['elements'];
             }
-            fwrite(STDERR, '  ' . parse_url($url, PHP_URL_HOST) . " ({$label}): " . self::why($code, $body, $remark)
-                . ($i < count($servers) - 1 ? ', trying the next server' : ', will try again next run') . "\n");
+            $why = self::why($code, $body, $remark);
+            if (str_contains($why, 'No such file or directory')) {
+                self::$down[$host] = true; // its database is not running; no point asking again today
+                $why = 'not working at the moment, skipped for the rest of this run';
+            }
+            fwrite(STDERR, "  {$host} ({$label}): {$why}" . ($i < $last ? '' : ', will try again next run') . "\n");
         }
         return null;
     }
