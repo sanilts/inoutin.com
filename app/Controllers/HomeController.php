@@ -33,7 +33,15 @@ final class HomeController
             $thingsCountry = $tc ? [
                 'country' => $tc,
                 'counts' => \App\Repos\Things::categoryCounts('country', (int) $tc['id']),
-                'top' => \App\Repos\Things::list('country', (int) $tc['id'], null, 1, 10)[0],
+                // best known sights first (World Heritage, then the most Wikipedia languages), those with a photo ahead
+                'top' => DB::run(
+                    "SELECT a.id, a.name, a.slug, a.category, a.heritage, IF(a.image_license IS NULL, NULL, a.image_file) AS image_file, d.name AS dest_name
+                       FROM attractions a LEFT JOIN destinations d ON d.id = a.destination_id
+                      WHERE a.country_id = ?
+                      ORDER BY (a.image_file IS NOT NULL AND a.image_license IS NOT NULL) DESC, a.heritage DESC, a.sitelinks DESC, a.id
+                      LIMIT 10",
+                    [(int) $tc['id']]
+                )->fetchAll(),
             ] : null;
             // tours for the best known place there that Viator covers
             $tourDest = $tc && \App\Services\Viator::visible()

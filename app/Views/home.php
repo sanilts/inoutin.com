@@ -132,8 +132,11 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .top10 a{display:flex;align-items:center;gap:16px;padding:10px 14px 10px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
 .top10 a:hover{border-color:var(--hibiscus);transform:translateX(4px);box-shadow:0 16px 30px -24px rgba(14,16,36,.5)}
 .top10 .no{flex:none;width:42px;text-align:center;font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--hibiscus)}
-.top10 .th{flex:none;width:96px;height:72px;border-radius:14px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/40% no-repeat}
-.top10 .th img{width:100%;height:100%;object-fit:cover}
+.top10 .th{position:relative;flex:none;display:grid;place-items:center;width:96px;height:72px;border-radius:14px;overflow:hidden}
+.top10 .th svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.top10 a:hover .th svg{transform:scale(1.15) rotate(-6deg)}
+.top10 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.top10 a:hover .th img{transform:scale(1.08)}
 .top10 .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .top10 .tx b{font-size:16.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top10 .tx small{font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -292,7 +295,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
         <div class="hd rv"><div><h2 id="h-top">Top <?= count($thingsCountry['top']) ?> things to do in <?= e($tcn['name']) ?></h2><?= $sq ?><p>The sights travellers know and love most.</p></div><a class="more" href="/destinations/<?= e($tcn['slug']) ?>/things-to-do">See the full list <i>&rarr;</i></a></div>
         <div class="top10" data-reveal>
           <?php foreach ($thingsCountry['top'] as $i => $t): ?>
-            <a href="/things-to-do/<?= e($tcn['slug']) ?>/<?= e($t['slug']) ?>"><span class="no"><?= $i + 1 ?></span><span class="th"><?php if ($t['image_file']): ?><img src="/media/a/<?= (int) $t['id'] ?>" alt="" loading="lazy" decoding="async" width="96" height="72" onerror="this.remove()"><?php endif; ?></span><span class="tx"><b><?= e($t['name']) ?></b><small><?= e(trim(($tcats[$t['category']] ?? '') . ($t['dest_name'] ? ' · ' . $t['dest_name'] : ''), ' ·')) ?></small><?php if ((int) $t['heritage'] === 1): ?><span class="badge">World Heritage</span><?php endif; ?></span></a>
+            <a href="/things-to-do/<?= e($tcn['slug']) ?>/<?= e($t['slug']) ?>"><span class="no"><?= $i + 1 ?></span><?php [$tbg, $tfg] = $tints[$i % count($tints)]; ?><span class="th" style="background:<?= $tbg ?>;color:<?= $tfg ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $catIcon[$t['category']] ?? $catIcon['landmarks'] ?></svg><?php if ($t['image_file']): ?><img src="/media/a/<?= (int) $t['id'] ?>" alt="" loading="lazy" decoding="async" width="96" height="72" onerror="this.remove()"><?php endif; ?></span><span class="tx"><b><?= e($t['name']) ?></b><small><?= e(trim(($tcats[$t['category']] ?? '') . ($t['dest_name'] ? ' · ' . $t['dest_name'] : ''), ' ·')) ?></small><?php if ((int) $t['heritage'] === 1): ?><span class="badge">World Heritage</span><?php endif; ?></span></a>
           <?php endforeach; ?>
         </div>
       </section>
