@@ -43,7 +43,7 @@ html,body{margin:0;padding:0}
 body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.5}
 a{color:var(--hibiscus-dark)} a:hover{color:var(--hibiscus)}
 img,svg{max-width:100%;display:block}
-.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
 :focus-visible{outline:3px solid var(--hibiscus);outline-offset:3px;border-radius:6px}
 /* scroll reveal: things slide up softly as they come into view (only with JavaScript, never in print) */
 .js .rv{opacity:0;transform:translateY(26px);transition:opacity .75s cubic-bezier(.2,.8,.2,1) var(--rd,0s),transform .75s cubic-bezier(.2,.8,.2,1) var(--rd,0s)}

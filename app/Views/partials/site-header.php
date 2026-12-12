@@ -41,6 +41,15 @@
 .mm .links{display:none}
 .mm-dim{position:fixed;inset:68px 0 0 0;z-index:30;background:rgba(14,16,36,.32)}
 .mm-dim[hidden]{display:none}
+@media (max-width:400px){
+  .site-head .wrap{gap:2px}
+  .site-head .logo{margin-right:auto}
+  .site-head .logo img{height:24px!important}
+  .site-head nav{gap:2px}
+  .site-head nav a.cta{padding:9px 12px!important;font-size:13.5px!important}
+  .site-head nav a.sicon,.site-head .burger{padding:9px}
+  .site-head nav a.sicon svg,.site-head .burger svg{width:21px;height:21px;flex:none}
+}
 @media (max-width:900px){
   .site-head nav.main,.site-head nav .hide-md{display:none}
   .site-head .wrap{justify-content:space-between}

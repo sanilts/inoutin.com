@@ -37,6 +37,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 <style>
 .home{overflow:hidden;padding-bottom:8px}
 .home section{margin-top:84px}
+.home .wrap > section:first-child{margin-top:64px}
 .home .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;margin-bottom:22px}
 .home .hd h2{margin:0;font-size:clamp(26px,3.2vw,36px);letter-spacing:-.035em;line-height:1.08}
 .home .hd .sq{display:block;width:84px;height:14px;margin:8px 0 0;overflow:visible}
@@ -47,24 +48,24 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .home .hd .more i{font-style:normal;transition:transform .25s}
 .home .hd .more:hover i{transform:translateX(5px)}
 /* ---------- banner ---------- */
-.banner{position:relative;margin-top:22px;border-radius:32px;overflow:hidden;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;background:#2A2D4A;isolation:isolate}
+.banner{position:relative;overflow:hidden;min-height:clamp(560px,calc(100vh - 69px),760px);display:flex;flex-direction:column;justify-content:flex-end;background:#2A2D4A;isolation:isolate}
 .banner .sl{position:absolute;inset:0;z-index:-2;opacity:0;transition:opacity 1.4s ease}
 .banner .sl.on{opacity:1}
 .banner .sl img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
 .banner .sl.on img{animation:kb 9s ease-out both}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12)}}
 .banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,36,0) 30%,rgba(14,16,36,.62) 100%),linear-gradient(90deg,rgba(14,16,36,.35),rgba(14,16,36,0) 55%)}
-.banner .inner{padding:0 44px 40px;display:flex;flex-direction:column;gap:16px}
+.banner .inner{padding:0 0 48px;display:flex;flex-direction:column;gap:16px}
 .banner .feat{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:99px;background:rgba(255,255,255,.95);color:var(--ink);font-size:13.5px;font-weight:800;text-decoration:none;box-shadow:0 8px 20px -10px rgba(14,16,36,.5)}
 .banner .feat i{width:9px;height:9px;border-radius:50%;background:var(--hibiscus);animation:pulse 1.6s ease-in-out infinite}
 .banner .feat:hover{color:var(--hibiscus-dark)}
 @keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
-.banner h1{margin:0;color:#fff;font-size:clamp(38px,5.2vw,66px);line-height:1.02;letter-spacing:-.045em;text-shadow:0 4px 30px rgba(14,16,36,.35);max-width:820px}
+.banner h1{margin:0;color:#fff;font-size:clamp(30px,5.2vw,68px);line-height:1.02;letter-spacing:-.045em;text-shadow:0 4px 30px rgba(14,16,36,.35);max-width:820px}
 .rot{position:relative;display:inline-grid;vertical-align:bottom;color:#FFD2E0}
 .rot span{grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(60%);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .rot span.on{opacity:1;transform:none}
 .rot span.out{opacity:0;transform:translateY(-60%)}
-.banner .dots{position:absolute;right:28px;top:26px;display:flex;gap:6px}
+.banner .dots{position:absolute;right:max(20px,calc((100% - 1240px) / 2));top:26px;display:flex;gap:6px}
 .banner .dots button{width:10px;height:10px;padding:0;border-radius:99px;border:0;background:rgba(255,255,255,.55);cursor:pointer;transition:width .3s,background .3s}
 .banner .dots button.on{width:28px;background:#fff}
 /* search card */
@@ -73,6 +74,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .sc .tabs button{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:99px;background:#F4F4F8;color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;padding:10px 16px;cursor:pointer;transition:background .2s,color .2s}
 .sc .tabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sc .tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.sc .tabs button svg{flex:none}
 .sc form{display:grid;gap:8px}
 .sc form[hidden]{display:none}
 .sc .f{position:relative;display:flex;flex-direction:column;gap:2px;padding:10px 16px;border-radius:16px;background:#F4F4F8;font-size:12px;font-weight:800;color:var(--muted);min-width:0;transition:box-shadow .2s,background .2s}
@@ -126,6 +128,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .bento small{font-size:14px;font-weight:600;opacity:.9}
 /* ---------- top 10 ---------- */
 .top10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.top10 a{min-width:0}
 .top10 a{display:flex;align-items:center;gap:16px;padding:10px 14px 10px 10px;border-radius:20px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
 .top10 a:hover{border-color:var(--hibiscus);transform:translateX(4px);box-shadow:0 16px 30px -24px rgba(14,16,36,.5)}
 .top10 .no{flex:none;width:42px;text-align:center;font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--hibiscus)}
@@ -171,18 +174,24 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .home .tours .sechead h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.035em}
 @media (max-width:1000px){
   .car .track{grid-auto-columns:calc((100% - 40px) / 3)}
-  .top10{grid-template-columns:1fr}
-  .revs{grid-template-columns:1fr}
+  .top10{grid-template-columns:minmax(0,1fr)}
+  .revs{grid-template-columns:minmax(0,1fr)}
+  .banner .inner{padding:0 0 34px}
   .dayout{grid-template-columns:1fr}.reach{min-height:240px;order:-1}
   .sc .s2{grid-template-columns:1fr 1fr}.sc .s2 .f:first-child{grid-column:1/-1}
 }
 @media (max-width:640px){
-  .home section{margin-top:60px}
-  .banner{border-radius:24px;min-height:560px;margin-top:12px}
-  .banner .inner{padding:0 14px 16px}
-  .banner .dots{right:16px;top:16px}
+  .home section{margin-top:56px}
+  .home .hd h2{font-size:26px}
+  .banner{min-height:0;padding-top:170px}
+  .banner .inner{padding:0 0 18px;gap:12px}
+  .banner .dots{right:20px;top:16px}
+  .banner .feat{font-size:12.5px;padding:6px 12px 6px 9px}
+  .banner .stats{font-size:13px;gap:4px 14px}.banner .stats b{font-size:15px}.banner .stats span:last-child{display:none}
   .sc{padding:8px;border-radius:20px}
-  .sc .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sc .tabs button{flex:none;padding:9px 13px}
+  .sc .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:2px 2px 8px}
+  .sc .tabs button{justify-content:center;padding:10px 6px;font-size:13.5px;gap:5px;min-height:44px}
+  .sc .tabs .lg{display:none}
   .sc .s1,.sc .s2,.sc .s3{grid-template-columns:1fr}
   .sc .go{min-height:54px}
   .car .track{grid-auto-columns:64%}
@@ -192,9 +201,17 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
   .top10 .th{width:76px;height:60px}.top10 .no{width:30px;font-size:24px}
   .dayout .txt{padding:32px 24px}
 }
+@media (max-width:380px){
+  .banner{padding-top:140px}
+  .sc .tabs button svg{display:none}
+  .car .track{grid-auto-columns:78%}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1600px){
+  .banner .inner{padding-bottom:64px}
+}
 </style>
 <main class="home">
-  <div class="wrap">
     <div class="banner">
       <?php foreach ($slides as $i => $sl): ?>
         <div class="sl<?= $i === 0 ? ' on' : '' ?>" data-name="<?= e($sl['name']) ?>" data-url="<?= e($sl['url']) ?>"><img src="<?= e($sl['img']) ?>" alt="" width="1240" height="600" decoding="async"<?= $i ? ' loading="lazy"' : ' fetchpriority="high"' ?>></div>
@@ -202,15 +219,15 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       <?php if (count($slides) > 1): ?>
         <div class="dots" role="group" aria-label="Featured photos"><?php foreach ($slides as $i => $sl): ?><button type="button" aria-label="Show <?= e($sl['name']) ?>"<?= $i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"' ?> data-i="<?= $i ?>"></button><?php endforeach; ?></div>
       <?php endif; ?>
-      <div class="inner">
+      <div class="inner wrap">
         <?php if ($slides): ?><a class="feat" id="feat" href="<?= e($slides[0]['url']) ?>"><i aria-hidden="true"></i><span>Featured: <span id="feat-n"><?= e($slides[0]['name']) ?></span></span></a><?php endif; ?>
         <h1><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Plan the perfect trip</span><span aria-hidden="true">Plan the perfect <span class="rot" id="rot"><?php foreach ($rotate as $i => $w): ?><span<?= $i === 0 ? ' class="on"' : '' ?>><?= e($w) ?></span><?php endforeach; ?></span></span></h1>
 
         <div class="sc">
           <div class="tabs" role="tablist" aria-label="What are you looking for?">
             <button type="button" role="tab" id="tb1" aria-controls="sf1" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</button>
-            <button type="button" role="tab" id="tb2" aria-controls="sf2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan a trip</button>
-            <button type="button" role="tab" id="tb3" aria-controls="sf3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Day out near me</button>
+            <button type="button" role="tab" id="tb2" aria-controls="sf2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan<span class="lg"> a trip</span></span></button>
+            <button type="button" role="tab" id="tb3" aria-controls="sf3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Day out<span class="lg"> near me</span></span></button>
           </div>
           <form class="s1" id="sf1" role="tabpanel" aria-labelledby="tb1" action="/search" method="get">
             <label class="f">Where to?<input id="hq" name="q" type="search" placeholder="Places to go, things to do" autocomplete="off" minlength="2" maxlength="80" required data-try="<?= e(json_encode($tryNames, JSON_UNESCAPED_UNICODE)) ?>"></label>
@@ -232,6 +249,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       </div>
     </div>
 
+  <div class="wrap">
     <?php if ($thingsCountry && $thingsCountry['counts']): $tcn = $thingsCountry['country']; $k = 0; ?>
       <section aria-labelledby="h-cats">
         <div class="hd rv"><div><h2 id="h-cats">Things to do in <?= e($tcn['name']) ?></h2><?= $sq ?><p>Pick what you are in the mood for.</p></div><a class="more" href="/destinations/<?= e($tcn['slug']) ?>/things-to-do">See all <i>&rarr;</i></a></div>
