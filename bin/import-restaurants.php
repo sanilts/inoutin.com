@@ -2,8 +2,15 @@
 declare(strict_types=1);
 
 /*
- * Restaurants and cafes around each destination, from OpenStreetMap (ODbL). One small query per destination,
- * best-known destinations first, with a pause between queries as the public OpenStreetMap servers ask.
+ * Restaurants and cafes around each destination, from OpenStreetMap (ODbL), in one of two ways:
+ *   --extract  (recommended) a whole country at a time from its Geofabrik download, filtered with osmium
+ *              (apt install osmium-tool). Minutes per country, no busy servers.
+ *   default    one Overpass query per destination, best-known first, with pauses as the public servers ask.
+ *
+ *   php bin/import-restaurants.php --extract                  the next 6 countries not done in the last 30 days
+ *   php bin/import-restaurants.php --extract --countries=20   more countries at once
+ *   php bin/import-restaurants.php --extract --country=IN,LK  these countries now, all their destinations
+ *
  * Restaurants with a Wikidata entry get their fame (sitelinks), short description and a credited photo from there.
  *
  *   php bin/import-restaurants.php                 the next 200 destinations not done in the last 60 days
@@ -27,7 +34,8 @@ use App\Services\Commons;
 use App\Services\Overpass;
 use App\Services\Wikidata;
 
-$opt = getopt('', ['batch:', 'country:', 'dest:', 'keep:', 'force']);
+$opt = getopt('', ['batch:', 'country:', 'dest:', 'keep:', 'force', 'extract', 'countries:']);
+$extract = isset($opt['extract']);
 $batch = max(1, min(5000, (int) ($opt['batch'] ?? 200)));
 $t0 = microtime(true);
 $log = static fn(string $m) => print('[' . gmdate('H:i:s') . "] {$m}" . PHP_EOL);
@@ -42,7 +50,24 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
 const EAT_CATS = "'cities', 'beaches', 'islands', 'sights'";
 $where = ['d.category IN (' . EAT_CATS . ')', 'd.lat IS NOT NULL'];
 $args = [];
-if (isset($opt['dest'])) {
+if ($extract) {
+    if (!\App\Services\OsmExtract::available()) {
+        $log('osmium is not installed. Install it with: apt install -y osmium-tool');
+        exit(1);
+    }
+    if (!isset($opt['country'])) {
+        // the countries whose download is oldest (never done first), biggest first
+        $codes = DB::run('SELECT c.iso2 FROM countries c WHERE c.iso2 IS NOT NULL AND (c.rest_at IS NULL OR c.rest_at < UTC_TIMESTAMP() - INTERVAL 30 DAY)
+                            AND EXISTS (SELECT 1 FROM destinations d WHERE d.country_id = c.id AND d.category IN (' . EAT_CATS . '))
+                          ORDER BY c.rest_at IS NOT NULL, c.rest_at, c.dest_count DESC LIMIT ' . max(1, min(250, (int) ($opt['countries'] ?? 6))))->fetchAll(PDO::FETCH_COLUMN);
+        if (!$codes) {
+            $log('Nothing to do: every country was done in the last 30 days.');
+            exit(0);
+        }
+        $opt['country'] = implode(',', $codes);
+    }
+    $batch = 100000; // every destination in those countries
+} elseif (isset($opt['dest'])) {
     $where[] = 'd.id = ?';
     $args[] = (int) $opt['dest'];
 } elseif (!isset($opt['force'])) {
@@ -55,10 +80,10 @@ if (isset($opt['country'])) {
         $args = array_merge($args, $codes);
     }
 }
-$dests = DB::run('SELECT d.id, d.name, d.slug, d.category, d.lat, d.lon, d.country_id FROM destinations d JOIN countries c ON c.id = d.country_id
-                  WHERE ' . implode(' AND ', $where) . ' ORDER BY d.rest_at IS NOT NULL, d.sitelinks DESC LIMIT ' . $batch, $args)->fetchAll();
+$dests = DB::run('SELECT d.id, d.name, d.slug, d.category, d.lat, d.lon, d.country_id, c.iso2 FROM destinations d JOIN countries c ON c.id = d.country_id
+                  WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . ($extract ? 'c.dest_count DESC, c.id, ' : '') . 'd.rest_at IS NOT NULL, d.sitelinks DESC LIMIT ' . $batch, $args)->fetchAll();
 if (!$dests) {
-    $log('Nothing to do: every destination was done in the last 60 days.');
+    $log($extract ? 'Nothing to do: no towns, beaches, islands or sights in those countries.' : 'Nothing to do: every destination was done in the last 60 days.');
     exit(0);
 }
 $log('Looking for restaurants around ' . count($dests) . ' destinations...');
@@ -69,13 +94,34 @@ $km = static function (float $a, float $b, float $c, float $d): float {
 };
 $cols = ['name', 'kind', 'cuisine', 'diet', 'address', 'phone', 'website', 'opening_hours', 'reservation', 'outdoor_seating', 'wheelchair', 'lat', 'lon', 'qid'];
 $added = $updated = $moved = $failed = $pruned = 0;
+$grid = null;
+$gridCc = null;
+$countryOk = [];
 
 foreach ($dests as $n => $d) {
     $city = $d['category'] === 'cities';
     $keep = isset($opt['keep']) ? max(5, min(200, (int) $opt['keep'])) : ($city ? 60 : 30);
-    $els = Overpass::eateries((int) $d['id'], (float) $d['lat'], (float) $d['lon'], $city ? 4000 : 2500);
+    if ($extract) {
+        if ($gridCc !== $d['iso2']) {
+            $gridCc = $d['iso2'];
+            $t = microtime(true);
+            $log("{$d['iso2']}: getting the country's restaurants...");
+            $all = \App\Services\OsmExtract::country((string) $d['iso2'], $log);
+            $grid = $all === null ? null : \App\Services\OsmExtract::grid($all);
+            $countryOk[$d['country_id']] = $all !== null;
+            if ($all !== null) {
+                $log(sprintf('%s: %d restaurants and cafes in OpenStreetMap (%.0f s)', $d['iso2'], count($all), microtime(true) - $t));
+            }
+            unset($all);
+        }
+        $els = $grid === null ? null : \App\Services\OsmExtract::near($grid, (float) $d['lat'], (float) $d['lon'], $city ? 4000 : 2500);
+    } else {
+        $els = Overpass::eateries((int) $d['id'], (float) $d['lat'], (float) $d['lon'], $city ? 4000 : 2500);
+    }
     if ($els === null) {
-        $log("  {$d['name']} (id {$d['id']}): no complete answer, left as it was");
+        if (!$extract) { // a failed country was already reported once
+            $log("  {$d['name']} (id {$d['id']}): no complete answer, left as it was");
+        }
         $failed++;
         continue; // tried again on the next run
     }
@@ -177,10 +223,16 @@ foreach ($dests as $n => $d) {
         $log(sprintf('  %d of %d destinations, %d restaurants added so far', $n + 1, count($dests), $added));
     }
     if (!getenv('IMPORT_FIXTURES')) {
-        sleep(4); // be polite to the public OpenStreetMap server
+        $extract ? usleep($qids ? 300000 : 0) : sleep(4); // be polite to the public servers
     }
 }
 $log("{$added} restaurants added, {$updated} refreshed, {$pruned} weaker ones replaced, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . '.');
+
+foreach ($countryOk as $cid => $ok) {
+    if ($ok) {
+        DB::run('UPDATE countries SET rest_at = UTC_TIMESTAMP() WHERE id = ?', [$cid]);
+    }
+}
 
 // listed earlier under a river, range, park or region: removed unless reviewed
 $off = DB::run('DELETE r FROM restaurants r JOIN destinations d ON d.id = r.destination_id WHERE d.category NOT IN (' . EAT_CATS . ') AND r.rating_count = 0')->rowCount();
