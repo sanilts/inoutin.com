@@ -41,6 +41,7 @@ final class Wikidata
         if ($dir = getenv('IMPORT_FIXTURES')) {
             $file = match (true) {
                 str_starts_with($query, '#inoutin admin')                                 => "{$dir}/admin.json",
+                str_starts_with($query, '#inoutin photos')                                => "{$dir}/photos.json",
                 (bool) preg_match('/^#inoutin nearby dest=(Q[0-9A-Z]+)/', $query, $m)  => "{$dir}/nearby-{$m[1]}.json",
                 (bool) preg_match('/^#inoutin attractions type=(\w+) min=(\d+)/', $query, $m) => "{$dir}/attr-type-{$m[1]}.json",
                 (bool) preg_match('/VALUES \?item \{ wd:(Q\d+) \}/', $query, $m) => "{$dir}/self-{$m[1]}.json",
