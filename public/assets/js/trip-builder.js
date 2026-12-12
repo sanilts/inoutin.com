@@ -5,14 +5,14 @@
   const card = $('tb');
   if (!card) return;
   const steps = [...card.querySelectorAll('.tb-step')];
-  const bars = [...document.querySelectorAll('.tb-steps i')];
+  const bars = [...document.querySelectorAll('.tb-steps li')];
   const next = $('next'), back = $('back'), err = $('err');
   const KEY = 'inoutin.trip.v1';
 
   const S = { step: 0, dest: null, days: 3, start: null, who: null, vibe: [], pace: 'balanced' };
   try { Object.assign(S, JSON.parse(sessionStorage.getItem(KEY) || '{}'), { step: 0 }); } catch (e) { /* storage off */ }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
-  let jump = false;
+  let jump = false, ready = false;
   try {
     const p = $('tb-prefill');
     if (p) { const v = JSON.parse(p.textContent); if (v.days) { S.days = v.days; jump = true; } delete v.days; S.dest = v; }
@@ -115,7 +115,7 @@
     dminus.disabled = S.days <= 1; dplus.disabled = S.days >= 14;
     document.querySelectorAll('#quick button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.d === S.days)));
     hasdate.checked = !!S.start; start.hidden = !S.start; if (S.start) start.value = S.start;
-    save();
+    save(); if (ready) summary();
   }
   dminus.addEventListener('click', () => { S.days = Math.max(1, S.days - 1); days(); });
   dplus.addEventListener('click', () => { S.days = Math.min(14, S.days + 1); days(); });
@@ -124,7 +124,7 @@
     if (hasdate.checked) { const d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7)); S.start = iso(d); } else S.start = null;
     days(); if (S.start) start.focus();
   });
-  start.addEventListener('change', () => { S.start = start.value || null; save(); });
+  start.addEventListener('change', () => { S.start = start.value || null; save(); summary(); });
 
   /* ---------------- step 2 and 3: who, interests, pace ---------------- */
   const WHO = [['solo', 'Solo', ''], ['couple', 'Couple', ''], ['family', 'Family', 'with kids'], ['friends', 'Friends', '']];
@@ -153,6 +153,7 @@
     PACE.forEach(([k, l, s]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.pace === k));
       b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = l; b.lastChild.textContent = s;
       b.addEventListener('click', () => { S.pace = k; save(); drawVibes(); }); p.appendChild(b); });
+    if (ready) summary();
   }
 
   /* ---------------- moving between steps ---------------- */
@@ -161,8 +162,39 @@
     next.disabled = !ok;
     next.innerHTML = S.step === 3 ? 'Build my trip <span aria-hidden="true">&rarr;</span>' : 'Next <span aria-hidden="true">&rarr;</span>';
     back.hidden = S.step === 0;
-    bars.forEach((b, i) => b.classList.toggle('on', i <= S.step));
+    bars.forEach((b, i) => {
+      b.classList.toggle('cur', i === S.step); b.classList.toggle('done', i < S.step || done(i));
+      const btn = b.querySelector('button'); btn.disabled = !canGo(i);
+      if (i === S.step) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+    });
+    summary();
   }
+  /* which steps can be opened from the step list or the summary */
+  function canGo(i) { return i === 0 || (!!S.dest && (i <= 2 || !!S.who)); }
+  function done(i) { return [!!S.dest, !!S.dest, !!S.who, !!S.who && S.step > 3][i]; }
+  /* the "Your trip" panel beside the steps */
+  function summary() {
+    const ph = $('sum-ph'); if (!ph) return;
+    const row = (i, text, set) => { const b = $('sum-' + i); b.querySelector('b').textContent = text; b.className = set ? 'set' : 'unset'; b.disabled = !canGo(i); };
+    ph.textContent = '';
+    const cap = document.createElement('span'), t = document.createElement('b'), d = document.createElement('small');
+    if (S.dest) {
+      ph.className = 'sum-ph';
+      if (S.dest.photo) { const im = new Image(); im.src = S.dest.photo; im.alt = ''; im.onerror = () => im.remove(); ph.appendChild(im); }
+      t.textContent = S.dest.label; d.textContent = S.dest.detail || '';
+    } else { ph.className = 'sum-ph empty'; t.textContent = 'Your trip'; d.textContent = 'Pick a place to start'; }
+    cap.appendChild(t); cap.appendChild(d); ph.appendChild(cap);
+    row(0, S.dest ? S.dest.label : 'Not chosen yet', !!S.dest);
+    let len = S.days === 1 ? 'A day trip' : S.days + ' days';
+    if (S.start) { try { len += ', from ' + new Date(S.start + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) { /* ignore */ } }
+    row(1, len, S.step > 1 || !!S.start);
+    const who = WHO.find((w) => w[0] === S.who);
+    row(2, who ? who[1] + (who[2] ? ' ' + who[2] : '') : 'Not chosen yet', !!who);
+    const vib = S.vibe.map((v) => (VIBES.find((x) => x[0] === v) || [v, v])[1]);
+    const pace = (PACE.find((x) => x[0] === S.pace) || ['', ''])[1];
+    row(3, (vib.length ? vib.join(', ') : 'A bit of everything') + (pace ? ' · ' + pace : ''), vib.length > 0);
+  }
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.go; if (canGo(i) && i !== S.step) go(i); }));
   function go(n) {
     const backwards = n < S.step;
     S.step = Math.max(0, Math.min(3, n));
@@ -192,7 +224,7 @@
     }
   }
 
-  showPicked(); days(); drawWho(); drawVibes(); refresh();
+  showPicked(); days(); drawWho(); drawVibes(); ready = true; refresh();
   if (jump) { go(2); } // place and days chosen on the destination page: straight to who's going
   else if (!S.dest) q.focus({ preventScroll: true });
 })();
