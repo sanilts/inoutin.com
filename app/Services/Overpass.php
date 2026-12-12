@@ -16,12 +16,14 @@ final class Overpass
      * @return ?array list of OSM elements (type, id, tags, lat/lon or center), null when the server could not answer
      */
     /** Used when the main server is busy (it often answers 502 or 504 at peak times) */
-    public const FALLBACK_URL = 'https://overpass.kumi.systems/api/interpreter';
+    /** Other public Overpass servers, tried in turn when the main one is busy (it often answers 502 or 504 at peak times) */
+    public const FALLBACK_URLS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 
     /**
      * Three rings, so famous places are found even far from the map centre of a big city:
      * every named restaurant or cafe within $metres, well-documented ones (website and opening hours) within 2.5 times that,
-     * and ones with a Wikidata entry (the famous ones) within 4 times that.
+     * and ones with a Wikidata entry (the famous ones) within 4 times that (all of Mumbai from its map centre). Boxes and exact tag values keep the query light.
+     * @return ?array list of OSM elements, or null when no server gave a complete answer (nothing is changed then)
      */
     public static function eateries(int $destId, float $lat, float $lon, int $metres): ?array
     {
@@ -30,24 +32,35 @@ final class Overpass
             $file = "{$dir}/overpass-{$destId}.json";
             return is_file($file) ? (json_decode((string) file_get_contents($file), true)['elements'] ?? []) : [];
         }
-        $f = '["amenity"~"^(restaurant|cafe)$"]["name"]';
-        $at = static fn(int $m) => sprintf('(around:%d,%.6F,%.6F)', $m, $lat, $lon);
-        $q = '[out:json][timeout:120];(nwr' . $f . $at($metres) . ';nwr' . $f . '["website"]["opening_hours"]' . $at((int) ($metres * 2.5))
-           . ';nwr' . $f . '["wikidata"]' . $at($metres * 4) . ';);out center tags qt;';
-        $url = (string) (Settings::get('overpass_url') ?: self::DEFAULT_URL);
-        if (!str_starts_with($url, 'https://')) {
-            $url = self::DEFAULT_URL;
+        $box = static function (int $m) use ($lat, $lon): string {
+            $dLat = $m / 111320;
+            $dLon = $m / (111320 * max(0.2, cos(deg2rad($lat))));
+            return sprintf('(%.5F,%.5F,%.5F,%.5F)', $lat - $dLat, $lon - $dLon, $lat + $dLat, $lon + $dLon);
+        };
+        $parts = '';
+        foreach ([['', $metres], ['["website"]["opening_hours"]', (int) ($metres * 2.5)], ['["wikidata"]', $metres * 4]] as [$extra, $m]) {
+            foreach (['restaurant', 'cafe'] as $a) {
+                $parts .= 'nwr["amenity"="' . $a . '"]["name"]' . $extra . $box($m) . ';';
+            }
         }
-        for ($i = 1; $i <= 3; $i++) {
-            [$code, $body] = Http::get($i === 1 ? $url : self::FALLBACK_URL, ['Accept: application/json'], 150, true, ['data' => $q]);
-            if ($code === 200) {
-                $data = json_decode($body, true);
-                return is_array($data) ? ($data['elements'] ?? []) : null;
+        $q = '[out:json][timeout:100];(' . $parts . ');out center tags qt;';
+        $main = (string) (Settings::get('overpass_url') ?: self::DEFAULT_URL);
+        $servers = array_values(array_unique(array_merge([str_starts_with($main, 'https://') ? $main : self::DEFAULT_URL], self::FALLBACK_URLS)));
+        foreach ($servers as $i => $url) {
+            if ($i > 0) {
+                sleep(8);
             }
-            fwrite(STDERR, "  overpass HTTP {$code}, trying " . ($i < 3 ? 'the second server' : 'again next run') . "\n");
-            if ($i < 3) {
-                sleep($code === 429 ? 30 : 5);
+            $host = (string) parse_url($url, PHP_URL_HOST);
+            [$code, $body] = Http::get($url, ['Accept: application/json'], 150, true, ['data' => $q]);
+            $data = $code === 200 ? json_decode($body, true) : null;
+            $remark = is_array($data) ? (string) ($data['remark'] ?? '') : '';
+            if (is_array($data) && isset($data['elements']) && !preg_match('/error|timed out|out of memory/i', $remark)) {
+                return $data['elements'];
             }
+            // say why, so a server that keeps failing can be spotted in the log
+            $why = $code !== 200 ? "HTTP {$code}" : ($remark !== '' ? 'incomplete answer: ' . mb_substr($remark, 0, 90)
+                 : 'not data: ' . mb_substr(trim((string) preg_replace('/\s+/', ' ', strip_tags($body))), 0, 90));
+            fwrite(STDERR, "  {$host}: {$why}" . ($i < count($servers) - 1 ? ', trying the next server' : ', will try again next run') . "\n");
         }
         return null;
     }
