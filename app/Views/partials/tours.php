@@ -8,7 +8,22 @@ if (\App\Services\Viator::visible()): ?>
 <style>
 .tours{margin-top:48px}
 .tours .sechead p{margin:4px 0 0;color:var(--muted);font-size:15px}
-.trow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}
+.tours .sechead{align-items:flex-end}
+.twrap{position:relative}
+.trow{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px) / 4);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 14px;scrollbar-width:none;-ms-overflow-style:none}
+.trow::-webkit-scrollbar{display:none}
+.twrap::before,.twrap::after{content:"";position:absolute;top:0;bottom:14px;width:48px;z-index:1;pointer-events:none;opacity:0;transition:opacity .25s}
+.twrap::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+.twrap::after{right:0;background:linear-gradient(270deg,#fff,rgba(255,255,255,0))}
+.twrap.more-l::before,.twrap.more-r::after{opacity:1}
+.tnav{display:flex;align-items:center;gap:8px}
+.tnav button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.tnav button:hover:not(:disabled){border-color:var(--ink);background:var(--ink);color:#fff}
+.tnav button:disabled{opacity:.35;cursor:default}
+.tbar{height:4px;border-radius:99px;background:#F0F1F5;overflow:hidden;margin-top:2px}
+.tbar i{display:block;height:100%;width:30%;border-radius:99px;background:var(--hibiscus);transition:transform .2s,width .2s}
+@media (max-width:1000px){.trow{grid-auto-columns:calc((100% - 32px) / 3)}}
+@media (max-width:640px){.trow{grid-auto-columns:78%;gap:12px}.tnav{display:none}}
 .tcard{scroll-snap-align:start;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s;min-height:330px}
 .tcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(14,16,36,.35);color:var(--ink)}
 .tcard .tph{position:relative;aspect-ratio:3/2;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/34% no-repeat}
@@ -23,14 +38,16 @@ if (\App\Services\Viator::visible()): ?>
 .tcard .tp b{font-size:17px}
 .tcard .tp small{color:var(--muted);font-size:12.5px;font-weight:600}
 .tcard .tp span{font-size:13px;font-weight:800;color:var(--hibiscus-dark)}
-.tours .disc{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.tours .disc{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
 .tours .sk{border-radius:20px;background:#F4F4F8;min-height:330px;animation:tpulse 1.2s ease-in-out infinite}
 @keyframes tpulse{50%{opacity:.55}}
 </style>
 <section class="tours" id="tours" aria-labelledby="tours-h" hidden data-src="/api/tours?<?= e($toursParam) ?>=<?= (int) $toursId ?>&amp;src=<?= $toursParam === 'a' ? 'attraction' : 'destination' ?>">
   <div class="sechead"><div><h2 id="tours-h">Tours and experiences<?= $toursParam === 'a' ? ' at ' : ' in ' ?><?= e($toursName) ?></h2>
-    <p>Guided tours, activities and day trips you can book on Viator.</p></div></div>
-  <div class="trow" id="tours-row"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    <p>Guided tours, activities and day trips you can book on Viator.</p></div>
+    <div class="tnav"><button type="button" id="tours-prev" aria-label="Previous tours" disabled>&lsaquo;</button><button type="button" id="tours-next" aria-label="More tours">&rsaquo;</button></div></div>
+  <div class="twrap" id="tours-wrap"><div class="trow" id="tours-row" tabindex="0" aria-label="Tours, scroll sideways for more"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+  <div class="tbar" aria-hidden="true"><i id="tours-bar"></i></div>
   <p class="disc">Tours, ratings and from-prices come from Viator and were checked within the last day; the final price is shown on Viator. inoutin may earn a commission if you book, at no extra cost to you. <a href="/terms#money">How inoutin makes money</a></p>
 </section>
 <script>
@@ -63,7 +80,26 @@ if (\App\Services\Viator::visible()): ?>
       b.appendChild(p);
       a.appendChild(ph); a.appendChild(b); row.appendChild(a);
     });
+    state();
   }).catch(gone);
+  var wrap = document.getElementById('tours-wrap'), bar = document.getElementById('tours-bar'),
+      prev = document.getElementById('tours-prev'), next = document.getElementById('tours-next');
+  function state() {
+    var max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
+    wrap.classList.toggle('more-l', x > 4); wrap.classList.toggle('more-r', x < max - 4);
+    prev.disabled = x <= 4; next.disabled = x >= max - 4;
+    var w = row.scrollWidth ? row.clientWidth / row.scrollWidth : 1;
+    bar.parentNode.style.visibility = w >= 0.99 ? 'hidden' : 'visible';
+    bar.style.width = (w * 100) + '%'; bar.style.transform = 'translateX(' + (max > 0 ? (x / max) * (1 / w - 1) * 100 : 0) + '%)';
+  }
+  function step(dir) {
+    var card = row.querySelector('.tcard'), by = card ? card.getBoundingClientRect().width + 16 : row.clientWidth;
+    row.scrollBy({ left: dir * by * Math.max(1, Math.floor(row.clientWidth / by)), behavior: 'smooth' });
+  }
+  prev.addEventListener('click', function () { step(-1); });
+  next.addEventListener('click', function () { step(1); });
+  row.addEventListener('scroll', function () { window.requestAnimationFrame(state); }, { passive: true });
+  window.addEventListener('resize', state);
   function gone() { box.remove(); var t = document.querySelector('a[href="#tours"]'); if (t && t.closest('.dtabs')) t.remove(); }
 })();
 </script>
