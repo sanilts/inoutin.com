@@ -15,6 +15,14 @@ final class Overpass
      * Named restaurants and cafes within $metres of a point.
      * @return ?array list of OSM elements (type, id, tags, lat/lon or center), null when the server could not answer
      */
+    /** Used when the main server is busy (it often answers 502 or 504 at peak times) */
+    public const FALLBACK_URL = 'https://overpass.kumi.systems/api/interpreter';
+
+    /**
+     * Three rings, so famous places are found even far from the map centre of a big city:
+     * every named restaurant or cafe within $metres, well-documented ones (website and opening hours) within 2.5 times that,
+     * and ones with a Wikidata entry (the famous ones) within 4 times that.
+     */
     public static function eateries(int $destId, float $lat, float $lon, int $metres): ?array
     {
         // offline testing only: IMPORT_FIXTURES=/dir serves overpass-{destination id}.json
@@ -22,19 +30,24 @@ final class Overpass
             $file = "{$dir}/overpass-{$destId}.json";
             return is_file($file) ? (json_decode((string) file_get_contents($file), true)['elements'] ?? []) : [];
         }
-        $q = sprintf('[out:json][timeout:90];nwr["amenity"~"^(restaurant|cafe)$"]["name"](around:%d,%.6F,%.6F);out center tags qt;', $metres, $lat, $lon);
+        $f = '["amenity"~"^(restaurant|cafe)$"]["name"]';
+        $at = static fn(int $m) => sprintf('(around:%d,%.6F,%.6F)', $m, $lat, $lon);
+        $q = '[out:json][timeout:120];(nwr' . $f . $at($metres) . ';nwr' . $f . '["website"]["opening_hours"]' . $at((int) ($metres * 2.5))
+           . ';nwr' . $f . '["wikidata"]' . $at($metres * 4) . ';);out center tags qt;';
         $url = (string) (Settings::get('overpass_url') ?: self::DEFAULT_URL);
         if (!str_starts_with($url, 'https://')) {
             $url = self::DEFAULT_URL;
         }
         for ($i = 1; $i <= 3; $i++) {
-            [$code, $body] = Http::get($url, ['Accept: application/json'], 120, true, ['data' => $q]);
+            [$code, $body] = Http::get($i === 1 ? $url : self::FALLBACK_URL, ['Accept: application/json'], 150, true, ['data' => $q]);
             if ($code === 200) {
                 $data = json_decode($body, true);
                 return is_array($data) ? ($data['elements'] ?? []) : null;
             }
-            fwrite(STDERR, "  overpass HTTP {$code}, retry {$i}/3\n");
-            sleep($code === 429 || $code === 504 ? 30 * $i : 5 * $i);
+            fwrite(STDERR, "  overpass HTTP {$code}, trying " . ($i < 3 ? 'the second server' : 'again next run') . "\n");
+            if ($i < 3) {
+                sleep($code === 429 ? 30 : 5);
+            }
         }
         return null;
     }
@@ -81,7 +94,8 @@ final class Overpass
             'reservation' => in_array($res, ['yes', 'no', 'required', 'recommended', 'only'], true) ? $res : null,
             'outdoor_seating' => ($t['outdoor_seating'] ?? '') === 'yes' ? 1 : 0,
             'wheelchair' => in_array($t['wheelchair'] ?? '', ['yes', 'limited', 'no'], true) ? $t['wheelchair'] : null,
-            'qid' => preg_match('/^Q\d{1,12}$/', (string) ($t['wikidata'] ?? '')) ? $t['wikidata'] : null,
+            // a chain outlet's wikidata is often the brand's, which says nothing about this restaurant
+            'qid' => !isset($t['brand']) && !isset($t['brand:wikidata']) && preg_match('/^Q\d{1,12}$/', (string) ($t['wikidata'] ?? '')) ? $t['wikidata'] : null,
             'brand' => isset($t['brand']) || isset($t['brand:wikidata']),
             'image_file' => str_starts_with($img, 'File:') ? self::clean(substr($img, 5), 255) : null,
             'lat' => round((float) $lat, 6), 'lon' => round((float) $lon, 6),

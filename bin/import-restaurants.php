@@ -11,6 +11,7 @@ declare(strict_types=1);
  *   php bin/import-restaurants.php --country=IN    only destinations in these countries
  *   php bin/import-restaurants.php --dest=34       one destination (its id), even if done recently
  *   php bin/import-restaurants.php --keep=60       most restaurants to list per destination (default 60 for cities, 30 otherwise)
+ *   php bin/import-restaurants.php --force         redo destinations even if done in the last 60 days
  *
  * Safe to re-run: restaurants are matched by their OpenStreetMap id and page addresses never change.
  * Restaurants that disappear from OpenStreetMap are removed after 180 days, unless travellers have reviewed them.
@@ -26,7 +27,7 @@ use App\Services\Commons;
 use App\Services\Overpass;
 use App\Services\Wikidata;
 
-$opt = getopt('', ['batch:', 'country:', 'dest:', 'keep:']);
+$opt = getopt('', ['batch:', 'country:', 'dest:', 'keep:', 'force']);
 $batch = max(1, min(5000, (int) ($opt['batch'] ?? 200)));
 $t0 = microtime(true);
 $log = static fn(string $m) => print('[' . gmdate('H:i:s') . "] {$m}" . PHP_EOL);
@@ -42,7 +43,7 @@ $args = [];
 if (isset($opt['dest'])) {
     $where[] = 'd.id = ?';
     $args[] = (int) $opt['dest'];
-} else {
+} elseif (!isset($opt['force'])) {
     $where[] = '(d.rest_at IS NULL OR d.rest_at < UTC_TIMESTAMP() - INTERVAL 60 DAY)';
 }
 if (isset($opt['country'])) {
@@ -65,7 +66,7 @@ $km = static function (float $a, float $b, float $c, float $d): float {
     return 6371 * 2 * asin(min(1, sqrt($x)));
 };
 $cols = ['name', 'kind', 'cuisine', 'diet', 'address', 'phone', 'website', 'opening_hours', 'reservation', 'outdoor_seating', 'wheelchair', 'lat', 'lon', 'qid'];
-$added = $updated = $moved = $failed = 0;
+$added = $updated = $moved = $failed = $pruned = 0;
 
 foreach ($dests as $n => $d) {
     $city = $d['category'] === 'cities';
@@ -82,9 +83,18 @@ foreach ($dests as $n => $d) {
             continue;
         }
         $r['km'] = round($km((float) $d['lat'], (float) $d['lon'], $r['lat'], $r['lon']), 1);
-        $r['score'] = Overpass::score($r) - (int) floor($r['km']);
+        $r['score'] = Overpass::score($r);
         $rows[$r['osm_type'] . $r['osm_id']] = $r;
     }
+    // the same Wikidata id on several places is a chain or a mistake, not fame
+    $seen = array_count_values(array_filter(array_column($rows, 'qid')));
+    foreach ($rows as &$r) {
+        if ($r['qid'] && $seen[$r['qid']] > 1) {
+            $r['qid'] = null;
+            $r['score'] -= 10;
+        }
+    }
+    unset($r);
 
     // fame and photos from Wikidata for the few that have an entry
     $qids = array_values(array_unique(array_filter(array_column($rows, 'qid'))));
@@ -107,7 +117,8 @@ foreach ($dests as $n => $d) {
         $r['sitelinks'] = $w['sitelinks'] ?? 0;
         $r['description'] = $w['description'] ?? null;
         $r['image_file'] = $r['image_file'] ?? ($w['image_file'] ?? null);
-        $r['score'] += min(30, $r['sitelinks']) * 2;
+        $r['base'] = $r['score'] + min(30, $r['sitelinks']) * 2;   // what we know and how famous it is
+        $r['score'] = $r['base'] - intdiv((int) $r['km'], 3);       // a little lower the further from the centre
     }
     unset($r);
 
@@ -119,8 +130,9 @@ foreach ($dests as $n => $d) {
         $existing[$e['osm_type'] . $e['osm_id']] = $e;
     }
     uasort($rows, static fn($a, $b) => $b['score'] <=> $a['score']);
-    $listedHere = (int) DB::run('SELECT COUNT(*) FROM restaurants WHERE destination_id = ?', [$d['id']])->fetchColumn();
-    $room = max(0, $keep - $listedHere);
+    // the best $keep worth a page are listed here; weaker ones listed before and never reviewed make way for them
+    $best = array_slice(array_keys(array_filter($rows, static fn($r) => $r['base'] >= 4)), 0, $keep);
+    $bestSet = array_flip($best);
 
     foreach ($rows as $key => $r) {
         $vals = array_map(static fn($c) => $r[$c], $cols);
@@ -138,8 +150,8 @@ foreach ($dests as $n => $d) {
             $updated++;
             continue;
         }
-        if ($room <= 0 || $r['score'] < 4) {
-            continue; // not enough known about it to be worth a page
+        if (!isset($bestSet[$key])) {
+            continue; // not among the best here, or not enough known about it to be worth a page
         }
         $slug = slugify($r['name']);
         foreach ([$slug, $slug . '-' . $d['slug'], $slug . '-' . $r['osm_type'] . $r['osm_id']] as $try) {
@@ -151,7 +163,11 @@ foreach ($dests as $n => $d) {
             . implode(', ', $cols) . ') VALUES (' . implode(', ', array_fill(0, 10 + count($cols), '?')) . ')',
             array_merge([$r['osm_type'], $r['osm_id'], $d['country_id'], $d['id'], $r['km'], $try, $r['sitelinks'], $r['description'], $r['image_file'], $r['score']], $vals));
         $added++;
-        $room--;
+    }
+    $drop = DB::run('SELECT id, osm_type, osm_id FROM restaurants WHERE destination_id = ? AND rating_count = 0', [$d['id']])->fetchAll();
+    $dropIds = array_column(array_filter($drop, static fn($x) => !isset($bestSet[$x['osm_type'] . $x['osm_id']])), 'id');
+    if ($dropIds && count($best) >= min(10, $keep)) { // only when this answer was a full one
+        $pruned += DB::run('DELETE FROM restaurants WHERE id IN (' . implode(',', array_map('intval', $dropIds)) . ')')->rowCount();
     }
     DB::run('UPDATE destinations SET rest_at = UTC_TIMESTAMP() WHERE id = ?', [$d['id']]);
     if (($n + 1) % 25 === 0) {
@@ -161,7 +177,7 @@ foreach ($dests as $n => $d) {
         sleep(4); // be polite to the public OpenStreetMap server
     }
 }
-$log("{$added} restaurants added, {$updated} refreshed, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . '.');
+$log("{$added} restaurants added, {$updated} refreshed, {$pruned} weaker ones replaced, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . '.');
 
 // closed for good: gone from OpenStreetMap for half a year and never reviewed
 $gone = DB::run('DELETE FROM restaurants WHERE seen_at < UTC_TIMESTAMP() - INTERVAL 180 DAY AND rating_count = 0')->rowCount();
