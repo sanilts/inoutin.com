@@ -26,7 +26,7 @@ final class HomeController
             }
             if ($country) {
                 $rows = array_values(array_filter(\App\Repos\Places::destinations((int) $country['id']), static fn($d) => $d['image_file']));
-                $local = ['country' => $country, 'places' => array_slice($rows, 0, 10)];
+                $local = ['country' => $country, 'places' => array_slice($rows, 0, 8)];
             }
             // things to do by type and a top 10: the visitor's country, else the country with the most to do
             $tc = $country ?: (DB::run('SELECT c.id, c.name, c.slug, c.dest_count FROM countries c JOIN attractions a ON a.country_id = c.id GROUP BY c.id ORDER BY COUNT(*) DESC LIMIT 1')->fetch() ?: null);

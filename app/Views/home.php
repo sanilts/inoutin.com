@@ -100,22 +100,17 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .cats a svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
 .cats a:hover svg{transform:scale(1.15) rotate(-6deg)}
 .cats a small{font-weight:700;font-size:12.5px;opacity:.75}
-/* ---------- near you carousel ---------- */
-.car{position:relative}
-.car .track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 60px) / 4);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:4px 2px 8px}
-.car .track::-webkit-scrollbar{display:none}
-.car .it{scroll-snap-align:start;display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
-.car .it .pic{position:relative;aspect-ratio:1/1;border-radius:22px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat}
+/* ---------- near you: a grid, no sideways scrolling ---------- */
+.car .track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}
+.car .it{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);min-width:0}
+.car .it .pic{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.car .it:hover .pic{transform:translateY(-5px);box-shadow:0 20px 36px -24px rgba(14,16,36,.55)}
 .car .it img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .car .it:hover img{transform:scale(1.07)}
-.car .it .rk{position:absolute;top:12px;left:12px;background:#fff;color:var(--ink);font-weight:800;font-size:13px;padding:4px 10px;border-radius:99px}
-.car .it b{margin:12px 2px 0;font-size:17px;transition:color .2s}
+.car .it .rk{position:absolute;top:10px;left:10px;background:#fff;color:var(--ink);font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:99px}
+.car .it b{margin:11px 2px 0;font-size:16.5px;transition:color .2s}
 .car .it:hover b{color:var(--hibiscus-dark)}
-.car .it small{margin:2px 2px 0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.arrows{display:flex;gap:8px}
-.arrows button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:20px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
-.arrows button:hover{border-color:var(--ink);background:var(--ink);color:#fff}
-.arrows button:disabled{opacity:.35;cursor:default;background:#fff;color:var(--ink);border-color:var(--line)}
+.car .it small{margin:2px 2px 0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- popular bento ---------- */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:240px 240px;gap:14px}
 .bento a{position:relative;display:block;border-radius:26px;overflow:hidden;background:var(--hibiscus-soft) url(/assets/img/symbol.svg) center/30% no-repeat;color:#fff;text-decoration:none}
@@ -176,7 +171,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .home .tours{margin-top:84px}
 .home .tours .sechead h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.035em}
 @media (max-width:1000px){
-  .car .track{grid-auto-columns:calc((100% - 40px) / 3)}
+  .car .track{grid-template-columns:repeat(3,minmax(0,1fr))}.car .it:nth-child(n+7){display:none}
   .top10{grid-template-columns:minmax(0,1fr)}
   .revs{grid-template-columns:minmax(0,1fr)}
   .banner .inner{padding:0 0 34px}
@@ -197,7 +192,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
   .sc .tabs .lg{display:none}
   .sc .s1,.sc .s2,.sc .s3{grid-template-columns:1fr}
   .sc .go{min-height:54px}
-  .car .track{grid-auto-columns:64%}
+  .car .track{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.car .it:nth-child(n+5){display:none}.car .it b{font-size:15px}
   .bento{grid-template-columns:1fr 1fr;grid-template-rows:240px 150px 150px}
   .bento a:first-child{grid-column:1/3;grid-row:1}
   .bento b{font-size:17px}
@@ -207,7 +202,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 @media (max-width:380px){
   .banner{padding-top:140px}
   .sc .tabs button svg{display:none}
-  .car .track{grid-auto-columns:78%}
+  .car .it small{display:none}
   .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1600px){
@@ -266,9 +261,9 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 
     <?php if (!empty($local['places'])): $lc = $local['country']; ?>
       <section aria-labelledby="h-local">
-        <div class="hd rv"><div><h2 id="h-local">Explore near you</h2><?= $sq ?><p>The best places to visit in <?= e($lc['name']) ?>.</p></div><div class="arrows"><button type="button" data-car="-1" aria-label="Previous places">&lsaquo;</button><button type="button" data-car="1" aria-label="More places">&rsaquo;</button></div></div>
+        <div class="hd rv"><div><h2 id="h-local">Explore near you</h2><?= $sq ?><p>The best places to visit in <?= e($lc['name']) ?>.</p></div><a class="more" href="/destinations/<?= e($lc['slug']) ?>">All <?= (int) $lc['dest_count'] ?> places <i>&rarr;</i></a></div>
         <div class="car">
-          <div class="track" id="near">
+          <div class="track" id="near" data-reveal>
             <?php foreach ($local['places'] as $d): ?>
               <a class="it" href="/destinations/<?= e($lc['slug']) ?>/<?= e($d['slug']) ?>"><span class="pic"><img src="/media/d/<?= (int) $d['id'] ?>" alt="" loading="lazy" decoding="async" width="300" height="300" onerror="this.remove()"><?php if ((int) $d['rank_in_country'] > 0): ?><span class="rk">#<?= (int) $d['rank_in_country'] ?></span><?php endif; ?></span><b><?= e($d['name']) ?></b><small><?= e($d['description'] ? ucfirst($d['description']) : (\App\Repos\Places::CATEGORIES[$d['category']] ?? $lc['name'])) ?></small></a>
             <?php endforeach; ?>
@@ -427,13 +422,6 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
     });
     pw.addEventListener('blur', function () { setTimeout(close, 120); });
     document.getElementById('sf2').addEventListener('submit', function () { if (!pid.value && items[0]) pid.value = items[0].id; });
-  }
-  /* "Explore near you" arrows */
-  var tr = document.getElementById('near'), ab = [].slice.call(document.querySelectorAll('[data-car]'));
-  function upd() { if (!tr) return; ab[0].disabled = tr.scrollLeft < 8; ab[1].disabled = tr.scrollLeft + tr.clientWidth > tr.scrollWidth - 8; }
-  if (tr && ab.length) {
-    ab.forEach(function (b) { b.addEventListener('click', function () { tr.scrollBy({ left: +b.getAttribute('data-car') * tr.clientWidth * 0.9, behavior: still ? 'auto' : 'smooth' }); }); });
-    tr.addEventListener('scroll', function () { window.requestAnimationFrame(upd); }, { passive: true }); upd();
   }
   /* numbers count up */
   var nums = [].slice.call(document.querySelectorAll('.stats b[data-n]'));
