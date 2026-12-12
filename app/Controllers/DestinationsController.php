@@ -90,7 +90,9 @@ final class DestinationsController
     public function media(string $id): void
     {
         $d = ctype_digit($id) ? Places::byId((int) $id) : null;
-        $path = ($d && $d['image_file']) ? Commons::cachedThumb((int) $d['id'], $d['image_file']) : null;
+        $large = ($_GET['s'] ?? '') === 'l';
+        $path = ($d && $d['image_file']) ? (($large ? Commons::cachedThumb((int) $d['id'], $d['image_file'], 'd', true) : null)
+            ?? Commons::cachedThumb((int) $d['id'], $d['image_file'])) : null;
         if (!$path) {
             http_response_code(404);
             header('Cache-Control: public, max-age=3600');

@@ -79,7 +79,9 @@ final class ThingsController
     public function media(string $id): void
     {
         $a = ctype_digit($id) ? Things::byId((int) $id) : null;
-        $path = ($a && $a['image_file']) ? Commons::cachedThumb((int) $a['id'], $a['image_file'], 'a') : null;
+        $large = ($_GET['s'] ?? '') === 'l';
+        $path = ($a && $a['image_file']) ? (($large ? Commons::cachedThumb((int) $a['id'], $a['image_file'], 'a', true) : null)
+            ?? Commons::cachedThumb((int) $a['id'], $a['image_file'], 'a')) : null;
         if (!$path) {
             http_response_code(404);
             header('Cache-Control: public, max-age=3600');

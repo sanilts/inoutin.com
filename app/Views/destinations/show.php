@@ -72,12 +72,12 @@ $ico = static fn(string $path) => '<svg viewBox="0 0 24 24" aria-hidden="true">'
 .dfacts .f-new a{border-style:dashed}
 .dfacts .f-new span{color:var(--hibiscus-dark);font-weight:800}
 .dfacts .stars{display:inline-flex}
-.mosaic{position:relative;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;gap:8px;border-radius:24px;overflow:hidden}
-.mosaic.n1{grid-template-columns:1fr;grid-template-rows:420px}
-.mosaic.n2{grid-template-columns:2fr 1fr;grid-template-rows:410px}
+.mosaic{position:relative;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,clamp(170px,17vw,250px));gap:8px;border-radius:24px;overflow:hidden}
+.mosaic.n1{grid-template-columns:1fr;grid-template-rows:clamp(300px,36vw,520px)}
+.mosaic.n2{grid-template-columns:2fr 1fr;grid-template-rows:clamp(300px,34vw,508px)}
 .mosaic.n3{grid-template-columns:2fr 1fr}
 .mosaic .m{position:relative;border:0;padding:0;margin:0;background:var(--hibiscus-soft);cursor:zoom-in;overflow:hidden;font:inherit}
-.mosaic .m img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.mosaic .m img{width:100%;height:100%;object-fit:cover;object-position:center 45%;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .mosaic .m:hover img{transform:scale(1.04)}
 .mosaic .m:first-child{grid-row:1/3}
 .mosaic.n1 .m:first-child,.mosaic.n2 .m:first-child{grid-row:auto}
@@ -153,9 +153,14 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 .lb .thumbs img{width:100%;height:100%;object-fit:cover}
 @media (max-width:1060px){.dgrid{grid-template-columns:minmax(0,1fr)}.side{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.guide{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:700px){
-  .mosaic,.mosaic.n1,.mosaic.n2,.mosaic.n3,.mosaic.n4{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;gap:6px;height:250px}
-  .mosaic .m{flex:none;width:86%;scroll-snap-align:start;border-radius:16px}
-  .mosaic .m:first-child{grid-row:auto}
+  .mosaic,.mosaic.n1,.mosaic.n2,.mosaic.n3,.mosaic.n4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 64px;border-radius:20px;gap:6px;height:auto}
+  .mosaic .m:first-child{grid-column:1/-1;grid-row:1;aspect-ratio:4/3;border-radius:0}
+  .mosaic .m:nth-child(n+6){display:none}
+  .mosaic .m:not(:first-child){grid-column:auto!important;grid-row:2!important}
+  .mosaic .m:not(:first-child) span{display:none}
+  .mosaic.n1{grid-template-rows:auto}
+  .mosaic .all{right:10px;bottom:80px;min-height:40px;padding:0 13px;font-size:13px}
+  .mosaic.n1 .all{bottom:10px}
   .dtop .acts{width:100%}.dtop .acts .btn{order:-1;flex:1 1 100%;justify-content:center}.dtop .acts .ib{flex:1}
   .dfacts{gap:8px}.dfacts a{min-height:42px;padding-right:13px;font-size:13.5px}.dfacts i{width:30px;height:30px}
   .gcard{padding:13px}
@@ -195,7 +200,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
     <div class="mosaic n<?= min(5, count($shown)) ?>" id="mosaic">
       <?php foreach ($shown as $i => $ph): ?>
         <button type="button" class="m" data-i="<?= $i ?>" aria-label="Open photo: <?= e($ph['name']) ?>">
-          <img src="<?= e($ph['src']) ?>" alt="<?= e($ph['name']) ?>" <?= $i ? 'loading="lazy" ' : '' ?>decoding="async" onerror="this.parentNode.remove()">
+          <img <?= $i ? 'src="' . e($ph['src']) . '"' : wide_img($ph['src']) ?> alt="<?= e($ph['name']) ?>" <?= $i ? 'loading="lazy" ' : '' ?>decoding="async" onerror="this.parentNode.remove()">
           <?php if ($ph['href']): ?><span><?= e($ph['name']) ?></span><?php endif; ?>
         </button>
       <?php endforeach; ?>
@@ -333,7 +338,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
   var lb = document.getElementById('lb'), cur = 0, last = null;
   function show(i) {
     cur = (i + P.length) % P.length; var p = P[cur];
-    var im = document.getElementById('lb-i'); im.src = p.src; im.alt = p.name;
+    var im = document.getElementById('lb-i'); im.src = /^\/media\/[ad]\/\d+$/.test(p.src) ? p.src + '?s=l' : p.src; im.alt = p.name;
     document.getElementById('lb-t').textContent = (cur + 1) + ' / ' + P.length + '  ' + p.name;
     var c = document.getElementById('lb-c'); c.textContent = 'Photo: ' + p.author + ', ' + p.license + ', via ';
     var a = document.createElement('a'); a.href = p.page; a.rel = 'noopener'; a.textContent = 'Wikimedia Commons'; c.appendChild(a);

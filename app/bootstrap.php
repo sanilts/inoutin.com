@@ -100,3 +100,15 @@ function asset(string $path): string
     $version = is_file($file) ? substr((string) filemtime($file), -6) : '1';
     return '/' . ltrim($path, '/') . '?v=' . $version;
 }
+
+/**
+ * src and srcset for a photo shown wide (banners, the photo viewer): phones get the normal copy,
+ * wide screens the 1600px one. $src is a /media/d/.. or /media/a/.. address.
+ */
+function wide_img(string $src): string
+{
+    if (!preg_match('~^/media/[ad]/\d+$~', $src)) {
+        return 'src="' . e($src) . '"';
+    }
+    return 'src="' . e($src) . '?s=l" srcset="' . e($src) . ' 720w, ' . e($src) . '?s=l 1600w" sizes="(max-width: 700px) 100vw, 100vw"';
+}

@@ -11,6 +11,8 @@ final class Commons
 {
     private const API = 'https://commons.wikimedia.org/w/api.php';
     public const THUMB_WIDTH = 720;
+    /** wide banners and the photo viewer use a bigger copy (file name ends -l.jpg) */
+    public const LARGE_WIDTH = 1600;
 
     /**
      * @param string[] $files Commons file names (without "File:")
@@ -51,18 +53,27 @@ final class Commons
     }
 
     /** Path of the cached JPEG for a photo ($kind 'd' destination, 'a' attraction), fetching and resizing it on first use */
-    public static function cachedThumb(int $id, string $file, string $kind = 'd'): ?string
+    public static function cachedThumb(int $id, string $file, string $kind = 'd', bool $large = false): ?string
     {
         $dir = STORAGE_PATH . '/media/' . ($kind === 'a' ? 'a' : 'd');
-        $path = "{$dir}/{$id}.jpg";
+        $path = $large ? "{$dir}/{$id}-l.jpg" : "{$dir}/{$id}.jpg";
         if (is_file($path) && filesize($path) > 0) {
             return $path;
         }
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             return null;
         }
-        $url = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode(str_replace(' ', '_', $file)) . '?width=960';
-        [$code, $bytes] = Http::get($url, ['Accept: image/*'], 25);
+        $none = "{$dir}/{$id}-l.none";
+        if ($large && is_file($none) && filemtime($none) > time() - 604800) {
+            return null; // tried within the last week: no big copy
+        }
+        // Wikimedia's standard thumbnail widths: 960 for cards, 1920 for wide banners
+        $url = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode(str_replace(' ', '_', $file)) . '?width=' . ($large ? 1920 : 960);
+        [$code, $bytes] = Http::get($url, ['Accept: image/*'], $large ? 40 : 25);
+        if ($large && ($code !== 200 || strlen($bytes) > 15000000)) {
+            @touch($none);
+            return null; // no big copy (or only a huge original): the normal size will do
+        }
         if ($code !== 200 || $bytes === '') {
             error_log("commons thumb {$kind}{$id} failed: HTTP {$code}");
             return null;
@@ -73,14 +84,14 @@ final class Commons
         }
         $w = imagesx($img);
         $h = imagesy($img);
-        $nw = min(self::THUMB_WIDTH, $w);
+        $nw = min($large ? self::LARGE_WIDTH : self::THUMB_WIDTH, $w);
         $nh = (int) round($h * $nw / max(1, $w));
         $dst = imagecreatetruecolor($nw, $nh);
         imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
         imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $w, $h);
         imageinterlace($dst, true);
         $tmp = $path . '.tmp';
-        imagejpeg($dst, $tmp, 78);
+        imagejpeg($dst, $tmp, $large ? 74 : 78);
         imagedestroy($img);
         imagedestroy($dst);
         rename($tmp, $path);

@@ -9,6 +9,7 @@ declare(strict_types=1);
  * Run as the web user so the files belong to it:
  *   sudo -u www-data php bin/cache-photos.php            all missing photos
  *   sudo -u www-data php bin/cache-photos.php --limit=200
+ *   sudo -u www-data php bin/cache-photos.php --large=500   also the big copies for banners, best known places first
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -19,7 +20,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 use App\Core\DB;
 use App\Services\Commons;
 
-$opt = getopt('', ['limit:', 'pause:']);
+$opt = getopt('', ['limit:', 'pause:', 'large:']);
 $limit = isset($opt['limit']) ? max(1, (int) $opt['limit']) : PHP_INT_MAX;
 $pause = (int) round(1000000 * max(0.2, (float) ($opt['pause'] ?? 0.5)));
 $log = static fn(string $m) => print('[' . gmdate('H:i:s') . "] {$m}" . PHP_EOL);
@@ -48,3 +49,24 @@ foreach (array_slice($todo, 0, $limit) as $i => $r) {
     usleep($pause);
 }
 $log(sprintf('Finished: %d downloaded, %d failed (failed ones are retried on the next run). %.1f minutes.', $ok, $fail, (microtime(true) - $t0) / 60));
+
+// big copies (1600px) for banners: the best known destinations and sights
+$big = isset($opt['large']) ? max(0, (int) $opt['large']) : 0;
+if ($big > 0) {
+    $rows = DB::run(
+        "SELECT * FROM (
+           SELECT 'd' AS kind, id, image_file, sitelinks FROM destinations WHERE image_file IS NOT NULL AND image_license IS NOT NULL
+           UNION ALL
+           SELECT 'a', id, image_file, sitelinks FROM attractions WHERE image_file IS NOT NULL AND image_license IS NOT NULL
+         ) t ORDER BY sitelinks DESC LIMIT " . $big
+    )->fetchAll();
+    $okL = 0;
+    foreach ($rows as $r) {
+        if (is_file(STORAGE_PATH . "/media/{$r['kind']}/{$r['id']}-l.jpg")) {
+            continue;
+        }
+        Commons::cachedThumb((int) $r['id'], $r['image_file'], $r['kind'], true) && $okL++;
+        usleep($pause);
+    }
+    $log("Big copies: {$okL} downloaded for the " . count($rows) . ' best known places.');
+}

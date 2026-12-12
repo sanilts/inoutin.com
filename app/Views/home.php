@@ -51,7 +51,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .banner{position:relative;overflow:hidden;min-height:clamp(560px,calc(100vh - 69px),760px);display:flex;flex-direction:column;justify-content:flex-end;background:#2A2D4A;isolation:isolate}
 .banner .sl{position:absolute;inset:0;z-index:-2;opacity:0;transition:opacity 1.4s ease}
 .banner .sl.on{opacity:1}
-.banner .sl img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+.banner .sl img{width:100%;height:100%;object-fit:cover;object-position:center 45%;transform:scale(1.02)}
 .banner .sl.on img{animation:kb 9s ease-out both}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12)}}
 .banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,36,0) 30%,rgba(14,16,36,.62) 100%),linear-gradient(90deg,rgba(14,16,36,.35),rgba(14,16,36,0) 55%)}
@@ -212,7 +212,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 <main class="home">
     <div class="banner">
       <?php foreach ($slides as $i => $sl): ?>
-        <div class="sl<?= $i === 0 ? ' on' : '' ?>" data-name="<?= e($sl['name']) ?>" data-url="<?= e($sl['url']) ?>"><img src="<?= e($sl['img']) ?>" alt="" width="1240" height="600" decoding="async"<?= $i ? ' loading="lazy"' : ' fetchpriority="high"' ?>></div>
+        <div class="sl<?= $i === 0 ? ' on' : '' ?>" data-name="<?= e($sl['name']) ?>" data-url="<?= e($sl['url']) ?>"><img <?= wide_img($sl['img']) ?> alt="" width="1600" height="900" decoding="async"<?= $i ? ' loading="lazy"' : ' fetchpriority="high"' ?>></div>
       <?php endforeach; ?>
       <?php if (count($slides) > 1): ?>
         <div class="dots" role="group" aria-label="Featured photos"><?php foreach ($slides as $i => $sl): ?><button type="button" aria-label="Show <?= e($sl['name']) ?>"<?= $i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"' ?> data-i="<?= $i ?>"></button><?php endforeach; ?></div>

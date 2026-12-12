@@ -10,20 +10,27 @@ $map = ['c' => [$place['lat'], $place['lon']], 'name' => $place['name'], 'colors
     static fn($i) => ['k' => $i['key'], 'n' => $i['name'], 'lat' => $i['lat'], 'lon' => $i['lon']], array_filter($d['items'], static fn($i) => $i['kind'] === 'place'))), $plan['days'])];
 ?>
 <style>
-body{background:var(--bg-soft)}
+body{background:var(--bg-soft);overflow-x:clip}
 .trip [hidden]{display:none!important}
 .trip{width:min(1180px,100% - 32px);margin:22px auto 0}
-.thero{position:relative;border-radius:28px;overflow:hidden;min-height:300px;background:var(--ink);color:#fff;display:flex;align-items:flex-end}
-.thero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
-.thero img.on{opacity:.82;animation:tkb 10s ease-out both}
+.thero{position:relative;overflow:hidden;margin:-22px calc(50% - 50vw) 0;min-height:clamp(380px,56vh,540px);background:var(--ink);color:#fff;display:flex;align-items:flex-end;isolation:isolate}
+.thero img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 45%;opacity:0;transition:opacity 1.4s ease}
+.thero img.on{opacity:1;animation:tkb 12s ease-out both}
 @keyframes tkb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
 .thero.noimg{background:var(--hibiscus)}
-.thero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,16,36,0) 30%,rgba(14,16,36,.78))}
-.thero .in{position:relative;z-index:1;padding:28px 30px;width:100%}
-.thero .kick{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
-.thero h1{margin:6px 0 12px;font-size:clamp(34px,5vw,56px);letter-spacing:-.035em;line-height:1.02}
+.thero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,36,.05) 25%,rgba(14,16,36,.8)),linear-gradient(90deg,rgba(14,16,36,.45),rgba(14,16,36,0) 60%)}
+.thero .in{width:min(1180px,100% - 32px);margin:0 auto;padding:0 0 34px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}
+.thero .txt{flex:1 1 520px;min-width:0}
+.thero .kick{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);padding:7px 12px;border-radius:99px}
+.thero h1{margin:12px 0 14px;font-size:clamp(36px,5.4vw,64px);letter-spacing:-.04em;line-height:1.02;text-shadow:0 4px 30px rgba(14,16,36,.35)}
 .thero .chips{display:flex;flex-wrap:wrap;gap:8px}
-.thero .chips span{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.thero .chips span{background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:7px 13px;border-radius:99px;font-weight:700;font-size:14px}
+.thero .facts{flex:none;display:grid;grid-template-columns:repeat(3,auto);gap:0;background:rgba(255,255,255,.95);color:var(--ink);border-radius:22px;padding:6px;box-shadow:0 24px 50px -24px rgba(14,16,36,.7)}
+.thero .facts div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:104px;padding:12px 16px;text-align:center}
+.thero .facts div + div{border-left:1px solid var(--line)}
+.thero .facts b{font-size:28px;letter-spacing:-.03em;line-height:1}
+.thero .facts small{margin-top:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.thero .credit{position:absolute;right:12px;top:12px;font-size:11.5px;color:rgba(255,255,255,.85);background:rgba(14,16,36,.35);padding:3px 8px;border-radius:8px}
 .tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
 .tbar button,.tbar a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer}
 .tbar button:hover,.tbar a:hover{border-color:var(--hibiscus);color:var(--hibiscus-dark)}
@@ -122,9 +129,11 @@ body{background:var(--bg-soft)}
   .site-head,.site-foot,footer,.tbar,.daynav,.edit,.addday,.toast,#cc,.extras,.sbox,#ideas,#tours,.ai .load,.mapbox .lg button{display:none!important}
   body,main.trip{background:#fff}
   .trip{width:100%;margin:0}
-  .thero{min-height:0;background:#fff!important;color:var(--ink)}
+  .thero{min-height:0;margin:0;background:#fff!important;color:var(--ink)}
   .thero img,.thero::after{display:none}
-  .thero .in{padding:0 0 10px}
+  .thero .in{width:100%;padding:0 0 10px}
+  .thero .kick{background:none;padding:0}
+  .thero .facts{box-shadow:none;border:1px solid var(--line)}
   .thero .chips span{background:#F4F4F8;color:var(--ink)}
   .tgrid{display:block}
   .side{position:static}
@@ -136,7 +145,8 @@ body{background:var(--bg-soft)}
 }
 @media (max-width:980px){.tgrid{grid-template-columns:1fr}.side{position:static}.mapbox{order:-1}}
 @media (max-width:560px){
-  .thero{min-height:240px;border-radius:22px}.thero .in{padding:20px}
+  .thero{min-height:0;padding-top:170px;margin-top:-22px}.thero .in{padding-bottom:20px}
+  .thero .facts{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.thero .facts div{min-width:0;padding:10px 6px}.thero .facts b{font-size:22px}
   .stop{grid-template-columns:84px minmax(0,1fr);gap:10px}
   .stop .at{grid-column:1/-1;text-align:left;padding:0}
   .stop .nm{font-size:16px}
@@ -150,8 +160,13 @@ body{background:var(--bg-soft)}
 <main class="trip" data-token="<?= e($trip['token']) ?>" data-edit="<?= $canEdit ? '1' : '0' ?>">
   <?php $heroPhotos = $heroPhotos ?? ($place['photo'] ? [['src' => $place['photo'], 'name' => $place['name']]] : []); ?>
   <section class="thero<?= $heroPhotos ? '' : ' noimg' ?>"<?= count($heroPhotos) > 1 ? ' data-fade' : '' ?>>
-    <?php foreach ($heroPhotos as $hi => $hp): ?><img class="<?= $hi === 0 ? 'on' : '' ?>" src="<?= e($hp['src']) ?>" alt="" decoding="async"<?= $hi ? ' loading="lazy"' : '' ?> onerror="this.remove()"><?php endforeach; ?>
+    <?php foreach ($heroPhotos as $hi => $hp): ?><img class="<?= $hi === 0 ? 'on' : '' ?>" <?= wide_img($hp['src']) ?> alt="" decoding="async"<?= $hi ? ' loading="lazy"' : '' ?> onerror="this.remove()"><?php endforeach; ?>
+    <?php
+      $nPlaces = 0; $road = 0;
+      foreach ($plan['days'] as $dd) { $road += (int) ($dd['drive_min'] ?? 0); foreach ($dd['items'] as $ii) { if (($ii['kind'] ?? '') === 'place') $nPlaces++; } }
+    ?>
     <div class="in">
+      <div class="txt">
       <div class="kick">Trip plan<?= $place['country'] ? ' · ' . e($place['country']) : '' ?></div>
       <h1><?= e($plan['title']) ?></h1>
       <div class="chips">
@@ -159,6 +174,12 @@ body{background:var(--bg-soft)}
         <span><?= e($plan['who']) ?></span>
         <span><?= e(ucfirst($plan['pace'])) ?> pace</span>
         <?php foreach ($plan['vibe'] as $v): ?><span><?= e(ucfirst($v)) ?></span><?php endforeach; ?>
+      </div>
+      </div>
+      <div class="facts" aria-label="Trip at a glance">
+        <div><b><?= (int) $plan['days_count'] ?></b><small><?= (int) $plan['days_count'] === 1 ? 'day' : 'days' ?></small></div>
+        <div><b><?= $nPlaces ?></b><small><?= $nPlaces === 1 ? 'place' : 'places' ?></small></div>
+        <div><b><?= $road >= 60 ? e(round($road / 60, $road >= 600 ? 0 : 1) . ' h') : ($road > 0 ? e($road . 'm') : '&ndash;') ?></b><small>on the road</small></div>
       </div>
     </div>
   </section>
