@@ -14,7 +14,9 @@ body{background:var(--bg-soft)}
 .trip [hidden]{display:none!important}
 .trip{width:min(1180px,100% - 32px);margin:22px auto 0}
 .thero{position:relative;border-radius:28px;overflow:hidden;min-height:300px;background:var(--ink);color:#fff;display:flex;align-items:flex-end}
-.thero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
+.thero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.thero img.on{opacity:.82;animation:tkb 10s ease-out both}
+@keyframes tkb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
 .thero.noimg{background:var(--hibiscus)}
 .thero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,16,36,0) 30%,rgba(14,16,36,.78))}
 .thero .in{position:relative;z-index:1;padding:28px 30px;width:100%}
@@ -146,8 +148,9 @@ body{background:var(--bg-soft)}
 </style>
 
 <main class="trip" data-token="<?= e($trip['token']) ?>" data-edit="<?= $canEdit ? '1' : '0' ?>">
-  <section class="thero<?= $place['photo'] ? '' : ' noimg' ?>">
-    <?php if ($place['photo']): ?><img src="<?= e($place['photo']) ?>" alt="" decoding="async"><?php endif; ?>
+  <?php $heroPhotos = $heroPhotos ?? ($place['photo'] ? [['src' => $place['photo'], 'name' => $place['name']]] : []); ?>
+  <section class="thero<?= $heroPhotos ? '' : ' noimg' ?>"<?= count($heroPhotos) > 1 ? ' data-fade' : '' ?>>
+    <?php foreach ($heroPhotos as $hi => $hp): ?><img class="<?= $hi === 0 ? 'on' : '' ?>" src="<?= e($hp['src']) ?>" alt="" decoding="async"<?= $hi ? ' loading="lazy"' : '' ?> onerror="this.remove()"><?php endforeach; ?>
     <div class="in">
       <div class="kick">Trip plan<?= $place['country'] ? ' · ' . e($place['country']) : '' ?></div>
       <h1><?= e($plan['title']) ?></h1>
@@ -303,3 +306,14 @@ body{background:var(--bg-soft)}
 <script type="application/json" id="trip-map"><?= json_encode($map, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 <script>window.TRIP = <?= json_encode(['member' => $member, 'saved' => $saved, 'ai' => $ai], JSON_HEX_TAG) ?>;</script>
 <script src="<?= e(asset('assets/js/trip.js')) ?>" defer></script>
+<script>
+(function () {
+  var h = document.querySelector('.thero[data-fade]');
+  if (!h || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var i = 0;
+  setInterval(function () {
+    var im = h.querySelectorAll('img'); if (im.length < 2) return;
+    im[i % im.length].classList.remove('on'); i = (i + 1) % im.length; im[i].classList.add('on');
+  }, 6000);
+})();
+</script>

@@ -111,6 +111,7 @@ final class TripController
         View::render('trip/show', [
             'trip' => $t,
             'plan' => $plan,
+            'heroPhotos' => self::heroPhotos($plan),
             'canEdit' => $this->canEdit($t),
             'owner' => $t['user_id'] !== null && (int) $t['user_id'] === Auth::id(),
             'member' => Auth::id() !== null,
@@ -120,6 +121,52 @@ final class TripController
             'description' => 'A day-by-day plan for ' . $plan['place']['name'] . ' made with inoutin.',
             'robots' => 'noindex',
         ]);
+    }
+
+    /**
+     * Photos for the trip's banner: the destination's own photo (looked up again, as it may have one by now),
+     * then photos of the places in the plan, then the nearest destination with a photo. Up to four.
+     */
+    private static function heroPhotos(array $plan): array
+    {
+        $out = [];
+        $add = static function (?string $src, string $name) use (&$out): void {
+            if ($src && !isset($out[$src]) && count($out) < 4) {
+                $out[$src] = ['src' => $src, 'name' => $name];
+            }
+        };
+        $p = $plan['place'] ?? [];
+        try {
+            if (!empty($p['id'])) {
+                $d = \App\Repos\Places::byId((int) $p['id']);
+                if ($d && $d['image_file']) {
+                    $add('/media/d/' . (int) $d['id'], (string) $p['name']);
+                }
+            }
+            $add($p['photo'] ?? null, (string) ($p['name'] ?? ''));
+            foreach ($plan['days'] ?? [] as $day) {
+                foreach ($day['items'] ?? [] as $it) {
+                    if (($it['kind'] ?? '') === 'place') {
+                        $add($it['photo'] ?? null, (string) ($it['name'] ?? ''));
+                    }
+                }
+            }
+            foreach ($plan['ideas'] ?? [] as $it) {
+                $add($it['photo'] ?? null, (string) ($it['name'] ?? ''));
+            }
+            if (!$out && isset($p['lat'], $p['lon']) && $p['lat'] !== null) {
+                $lat = (float) $p['lat'];
+                $lon = (float) $p['lon'];
+                $n = DB::run('SELECT id, name FROM destinations WHERE image_file IS NOT NULL AND image_license IS NOT NULL AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
+                              ORDER BY (lat - ?) * (lat - ?) + (lon - ?) * (lon - ?) LIMIT 1', [$lat - 1.5, $lat + 1.5, $lon - 1.5, $lon + 1.5, $lat, $lat, $lon, $lon])->fetch();
+                if ($n) {
+                    $add('/media/d/' . (int) $n['id'], (string) $n['name']);
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('trip hero: ' . $e->getMessage());
+        }
+        return array_values($out);
     }
 
     /** POST /api/trip/{token}/edit {layout: [[ "a12", ... ], ...]} : rebuild with the traveller's own order */
