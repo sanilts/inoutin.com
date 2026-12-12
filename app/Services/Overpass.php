@@ -37,32 +37,57 @@ final class Overpass
             $dLon = $m / (111320 * max(0.2, cos(deg2rad($lat))));
             return sprintf('(%.5F,%.5F,%.5F,%.5F)', $lat - $dLat, $lon - $dLon, $lat + $dLat, $lon + $dLon);
         };
-        $parts = '';
-        foreach ([['', $metres], ['["website"]["opening_hours"]', (int) ($metres * 2.5)], ['["wikidata"]', $metres * 4]] as [$extra, $m]) {
+        // one small query per ring: big cities fail as a single query on busy servers
+        $out = [];
+        foreach ([['', $metres], ['["website"]["opening_hours"]', (int) ($metres * 2.5)], ['["wikidata"]', $metres * 4]] as $n => [$extra, $m]) {
+            $q = '[out:json][timeout:90];(';
             foreach (['restaurant', 'cafe'] as $a) {
-                $parts .= 'nwr["amenity"="' . $a . '"]["name"]' . $extra . $box($m) . ';';
+                $q .= 'nwr["amenity"="' . $a . '"]["name"]' . $extra . $box($m) . ';';
             }
+            $els = self::ask($q . ');out center tags qt;', 'ring ' . ($n + 1));
+            if ($els === null) {
+                return null; // all or nothing, so a half answer never replaces good listings
+            }
+            foreach ($els as $el) {
+                $out[($el['type'] ?? '') . ($el['id'] ?? '')] = $el;
+            }
+            sleep(2);
         }
-        $q = '[out:json][timeout:100];(' . $parts . ');out center tags qt;';
+        return array_values($out);
+    }
+
+    /** Ask each server in turn; the elements of the first complete answer, or null */
+    private static function ask(string $q, string $label): ?array
+    {
         $main = (string) (Settings::get('overpass_url') ?: self::DEFAULT_URL);
         $servers = array_values(array_unique(array_merge([str_starts_with($main, 'https://') ? $main : self::DEFAULT_URL], self::FALLBACK_URLS)));
         foreach ($servers as $i => $url) {
             if ($i > 0) {
                 sleep(8);
             }
-            $host = (string) parse_url($url, PHP_URL_HOST);
             [$code, $body] = Http::get($url, ['Accept: application/json'], 150, true, ['data' => $q]);
             $data = $code === 200 ? json_decode($body, true) : null;
             $remark = is_array($data) ? (string) ($data['remark'] ?? '') : '';
             if (is_array($data) && isset($data['elements']) && !preg_match('/error|timed out|out of memory/i', $remark)) {
                 return $data['elements'];
             }
-            // say why, so a server that keeps failing can be spotted in the log
-            $why = $code !== 200 ? "HTTP {$code}" : ($remark !== '' ? 'incomplete answer: ' . mb_substr($remark, 0, 90)
-                 : 'not data: ' . mb_substr(trim((string) preg_replace('/\s+/', ' ', strip_tags($body))), 0, 90));
-            fwrite(STDERR, "  {$host}: {$why}" . ($i < count($servers) - 1 ? ', trying the next server' : ', will try again next run') . "\n");
+            fwrite(STDERR, '  ' . parse_url($url, PHP_URL_HOST) . " ({$label}): " . self::why($code, $body, $remark)
+                . ($i < count($servers) - 1 ? ', trying the next server' : ', will try again next run') . "\n");
         }
         return null;
+    }
+
+    /** The useful part of a failed answer (Overpass error pages start with a long licence notice) */
+    private static function why(int $code, string $body, string $remark): string
+    {
+        if ($remark !== '') {
+            return 'incomplete answer: ' . mb_substr($remark, 0, 140);
+        }
+        $text = trim((string) preg_replace('/\s+/', ' ', strip_tags($body)));
+        if (preg_match('/(?:runtime error|Error)\s*:\s*(.{0,160})/i', $text, $m)) {
+            return ($code !== 200 ? "HTTP {$code}, " : '') . 'error: ' . trim($m[1]);
+        }
+        return $code !== 200 ? "HTTP {$code}" : 'not data: ' . mb_substr($text, -140);
     }
 
     /** One element as a restaurant row (without ids, distances or slugs), or null if it is not usable */

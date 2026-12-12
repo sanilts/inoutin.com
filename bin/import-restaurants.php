@@ -73,6 +73,7 @@ foreach ($dests as $n => $d) {
     $keep = isset($opt['keep']) ? max(5, min(200, (int) $opt['keep'])) : ($city ? 60 : 30);
     $els = Overpass::eateries((int) $d['id'], (float) $d['lat'], (float) $d['lon'], $city ? 4000 : 2500);
     if ($els === null) {
+        $log("  {$d['name']} (id {$d['id']}): no complete answer, left as it was");
         $failed++;
         continue; // tried again on the next run
     }
