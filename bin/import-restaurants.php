@@ -38,7 +38,9 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
     exit(0);
 }
 
-$where = ["d.category <> 'regions'", 'd.lat IS NOT NULL'];
+// rivers, mountain ranges, parks and regions have no real centre to eat near; towns, beaches, islands and sights do
+const EAT_CATS = "'cities', 'beaches', 'islands', 'sights'";
+$where = ['d.category IN (' . EAT_CATS . ')', 'd.lat IS NOT NULL'];
 $args = [];
 if (isset($opt['dest'])) {
     $where[] = 'd.id = ?';
@@ -180,6 +182,12 @@ foreach ($dests as $n => $d) {
 }
 $log("{$added} restaurants added, {$updated} refreshed, {$pruned} weaker ones replaced, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . '.');
 
+// listed earlier under a river, range, park or region: removed unless reviewed
+$off = DB::run('DELETE r FROM restaurants r JOIN destinations d ON d.id = r.destination_id WHERE d.category NOT IN (' . EAT_CATS . ') AND r.rating_count = 0')->rowCount();
+if ($off) {
+    $log("{$off} restaurants filed under rivers, mountain ranges, parks or regions removed.");
+}
+
 // closed for good: gone from OpenStreetMap for half a year and never reviewed
 $gone = DB::run('DELETE FROM restaurants WHERE seen_at < UTC_TIMESTAMP() - INTERVAL 180 DAY AND rating_count = 0')->rowCount();
 if ($gone) {
@@ -210,5 +218,5 @@ if ($files) {
     }
     $log("Photo credits saved for {$credited} photos.");
 }
-$left = (int) DB::run("SELECT COUNT(*) FROM destinations WHERE category <> 'regions' AND lat IS NOT NULL AND rest_at IS NULL")->fetchColumn();
+$left = (int) DB::run('SELECT COUNT(*) FROM destinations WHERE category IN (' . EAT_CATS . ') AND lat IS NOT NULL AND rest_at IS NULL')->fetchColumn();
 $log(sprintf('Done in %.1f minutes. %d destinations not looked at yet.', (microtime(true) - $t0) / 60, $left));
