@@ -83,6 +83,8 @@ Run as root on a fresh Ubuntu droplet, in order:
 - Public at `/blog` with category and tag pages, an RSS feed (`/blog/feed.xml`), `/sitemaps/blog.xml` and BlogPosting structured data. Posts linked to places also show under "From the blog" on those destination pages.
 - Console editor: formatting toolbar, photos (re-encoded to JPEG, metadata removed, stored in `storage/media/b/`), cover photo with credit, slug, search title and description with a Google preview, places, tags, featured, comments on or off. AI help (draft, improve, headlines, search text) uses the AI provider from Integrations.
 - Statuses: draft, review, scheduled, published. Scheduled times use the `blog_timezone` setting. Changing a published post's address adds a redirect automatically.
+- Cover images with Google Gemini: the "Make cover with Gemini" button in the editor (key and model in Integrations, Cover images). Covers are credited as AI-generated images. `bin/blog-covers.php` makes covers for every published post without one (`--limit=1` to try first, `--slug=` for one post).
+- Ready-written posts: `bin/seed-blog.php` loads `database/seed/blog-2025.json` (12 posts dated across 2025) as published posts; existing slugs are skipped. Place names link to destination pages that exist on the site.
 - Comments need a signed-in member with a confirmed email. Comments with links, contact details, offensive words, all capitals, repeats, or from first-time commenters wait for an editor.
 
 ## Visitor statistics (console, Visitors)

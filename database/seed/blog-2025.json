@@ -1,0 +1,280 @@
+{
+ "note": "Twelve travel posts, one per month of 2025. Load with: php bin/seed-blog.php",
+ "posts": [
+  {
+   "slug": "goa-winter-beach-guide",
+   "date": "2025-01-14 10:30",
+   "category": "destination-guides",
+   "title": "Goa in winter: a first-timer's beach guide",
+   "excerpt": "North or south, busy or quiet: how to pick the right Goa beach for your trip, when to go, and what to do once you have had enough sand.",
+   "seo_title": "Goa in winter: a first-timer's beach guide",
+   "seo_desc": "How to choose between north and south Goa, the best months to visit, which beaches suit you, and easy day trips away from the coast.",
+   "tags": "Goa, beaches, India, winter sun",
+   "places": [
+    [
+     "Goa",
+     "IN"
+    ],
+    [
+     "Panaji",
+     "IN"
+    ]
+   ],
+   "cover_alt": "Palm-lined beach in south Goa with colourful fishing boats on the sand",
+   "cover_prompt": "a wide palm-lined beach in south Goa, India, turquoise sea, colourful wooden fishing boats pulled up on golden sand, a few tiny figures walking at the water's edge",
+   "body": "<p>Winter is when <a data-place=\"Goa|IN\">Goa</a> is at its best. The monsoon has gone, the sea is calm enough to swim, and the days are warm without the sticky heat of April and May. It is also when everyone else wants to be there, so a little planning goes a long way.</p>\n<h2>When to go</h2>\n<p>November to February is the main season: dry, sunny and pleasant in the evenings. December, especially the week from Christmas to New Year, is the busiest and most expensive time, with rooms booked weeks ahead. If you can, aim for late November or the second half of January, when the weather is just as good and the beaches are calmer. March is still fine but warming up quickly.</p>\n<h2>North or south?</h2>\n<p>This is the first decision, and it shapes the whole trip.</p>\n<ul>\n<li><strong>North Goa</strong> (Calangute, Baga, Anjuna, Vagator, Morjim, Arambol) is lively. Expect beach shacks with music, night markets, cafes, and more traffic. Good for groups and anyone who wants plenty going on.</li>\n<li><strong>South Goa</strong> (Colva, Benaulim, Agonda, Palolem, Patnem, Cola) is quieter, with long, clean beaches and a slower pace. Good for couples, families and anyone who wants to read under a palm tree.</li>\n</ul>\n<p>The two are about two hours apart by road, so many people split a week between them: a few busy days in the north, then wind down in the south.</p>\n<h2>Beaches worth knowing</h2>\n<ul>\n<li><strong>Palolem</strong>: a curved bay with gentle water, kayaks for hire and huts right on the sand. Popular, but never frantic.</li>\n<li><strong>Agonda</strong>: long, wide and peaceful. Olive ridley turtles nest here, and parts of the beach are protected, so follow local signs.</li>\n<li><strong>Morjim and Ashwem</strong>: the calmer side of the north, with good cafes and soft sand.</li>\n<li><strong>Vagator</strong>: red cliffs, small coves and great sunset views from the old Chapora Fort above it.</li>\n</ul>\n<h2>Beyond the beach</h2>\n<p>Give yourself at least one day off the sand. <a data-place=\"Panaji|IN\">Panaji</a>, the capital, has the colourful Latin Quarter of Fontainhas, with narrow lanes, old Portuguese houses and small bakeries. Old Goa, a short drive away, has the grand churches that are part of a UNESCO World Heritage Site, including the Basilica of Bom Jesus. Inland, spice farms around Ponda offer guided walks and a home-style lunch.</p>\n<h2>Food to try</h2>\n<p>Goan food mixes Konkan coast cooking with Portuguese influence. Look for fish curry rice, prawn balchao, chicken xacuti, pork vindaloo made the Goan way, and bebinca, a layered coconut dessert. Beach shacks are fine for a cold drink and grilled fish, but the best meals are often in small family restaurants a street or two back from the sea.</p>\n<h2>Getting around</h2>\n<p>Goa has two airports: Dabolim in the middle and Manohar International at Mopa in the north. Pick the one closest to where you are staying, as the drive between them is long. Taxis are easy to book through your hotel or the official app; many visitors hire a scooter, but only do so if you are an experienced rider with a valid licence, and always wear a helmet.</p>\n<h2>Practical tips</h2>\n<ul>\n<li>Swim only where lifeguards are on duty and red flags are not flying. Currents can be strong.</li>\n<li>Carry some cash; smaller shacks and markets do not always take cards.</li>\n<li>Dress modestly when visiting churches and temples.</li>\n<li>Sunsets are the main event, so plan dinner around them.</li>\n</ul>\n<p>Ready to plan? <a href=\"/plan\">Build your Goa trip</a> with real travel times between beaches, so you are not spending your holiday in a taxi.</p>"
+  },
+  {
+   "slug": "jaipur-3-day-itinerary",
+   "date": "2025-02-11 09:15",
+   "category": "itineraries",
+   "title": "Jaipur in 3 days: a relaxed itinerary",
+   "excerpt": "Forts, palaces, bazaars and a sunset over the Pink City, paced so you see the best of Jaipur without rushing.",
+   "seo_title": "Jaipur in 3 days: a relaxed itinerary for first-time visitors",
+   "seo_desc": "A three-day Jaipur plan covering Amber Fort, City Palace, Hawa Mahal, the bazaars and Nahargarh sunset, with timing tips to avoid the crowds.",
+   "tags": "Jaipur, Rajasthan, India, forts",
+   "places": [
+    [
+     "Jaipur",
+     "IN"
+    ]
+   ],
+   "cover_alt": "The pink honeycomb facade of Hawa Mahal in Jaipur under a bright blue sky",
+   "cover_prompt": "the pink sandstone honeycomb facade of Hawa Mahal in Jaipur, India, morning sun, bright blue sky, a few rickshaws on the street below",
+   "body": "<p><a data-place=\"Jaipur|IN\">Jaipur</a> packs a lot into a small area: hilltop forts, royal palaces, an astronomical observatory and some of the best shopping in India. Three days is enough to see the highlights at a comfortable pace, with time left for long lunches and a rooftop sunset.</p>\n<p>February is a lovely month to visit: clear skies, warm afternoons and cool evenings. October to March is the best window overall.</p>\n<h2>Day 1: Amber and the hills</h2>\n<p><strong>Morning.</strong> Start early at Amber Fort (also spelt Amer), about 11 km north of the old city. Arrive near opening time to beat the tour groups and the midday heat. Walk up through the Sun Gate rather than taking an elephant ride; animal welfare groups have long raised concerns about the rides. Inside, do not miss the Sheesh Mahal, a hall covered in tiny mirrors.</p>\n<p><strong>Afternoon.</strong> Stop at Jal Mahal on the way back, a palace that seems to float in Man Sagar Lake. It is viewed from the lakeside promenade rather than visited.</p>\n<p><strong>Evening.</strong> Head up to Nahargarh Fort on the ridge above the city for sunset. The view over Jaipur as the lights come on is the best in town.</p>\n<h2>Day 2: The old city</h2>\n<p><strong>Morning.</strong> The City Palace is still partly home to the former royal family. The courtyards, the four decorated gates of Pritam Niwas Chowk and the textile collection are the highlights. Next door, Jantar Mantar is a UNESCO-listed observatory with giant stone instruments built in the 18th century, including a sundial that tells the time to within a couple of seconds.</p>\n<p><strong>Afternoon.</strong> Walk to Hawa Mahal, the pink honeycomb facade with 953 small windows, built so royal women could watch street life unseen. The best photo is from the cafes opposite. Then lose yourself in the bazaars: Johari Bazaar for jewellery, Bapu Bazaar for textiles and mojari shoes, and Tripolia Bazaar for brassware and bangles.</p>\n<p><strong>Evening.</strong> Try a Rajasthani thali with dal baati churma, gatte ki sabzi and ker sangri.</p>\n<h2>Day 3: Gardens, crafts and a slower pace</h2>\n<p><strong>Morning.</strong> Albert Hall Museum, in a striking Indo-Saracenic building, has a varied collection and is beautifully lit at night if you prefer to see it later. Alternatively, visit a block-printing workshop in Sanganer or Bagru, where artisans still print fabric by hand.</p>\n<p><strong>Afternoon.</strong> Patrika Gate at Jawahar Circle is a burst of colour and a favourite photo stop. Save the late afternoon for Galta Ji, the \"monkey temple\" set in a rocky gorge east of the city.</p>\n<h2>Tips for Jaipur</h2>\n<ul>\n<li>A composite ticket covers several monuments, including Amber Fort, Nahargarh, Hawa Mahal, Jantar Mantar and Albert Hall, and is valid for two days. Check current prices at the ticket counter.</li>\n<li>Agree on a price before getting into an auto-rickshaw, or use a ride-hailing app.</li>\n<li>Bargaining is normal in the bazaars. Smile, take your time and walk away if the price does not feel right.</li>\n<li>Carry a scarf for sun and dust, and comfortable shoes for the ramps at the forts.</li>\n</ul>\n<p>Want to change the order or add a day trip to Ranthambore or Pushkar? <a href=\"/plan\">Plan your Jaipur days</a> with travel times between each stop.</p>"
+  },
+  {
+   "slug": "kyoto-cherry-blossom-season",
+   "date": "2025-03-12 08:45",
+   "category": "destination-guides",
+   "title": "Kyoto in cherry blossom season: how to plan it",
+   "excerpt": "When the blossom usually peaks, where to see it without the biggest crowds, and how to book a trip around a date nobody can promise.",
+   "seo_title": "Kyoto cherry blossom season: when to go and how to plan",
+   "seo_desc": "Plan a Kyoto sakura trip: typical bloom dates, the best viewing spots, how to avoid the crowds and what to book early.",
+   "tags": "Kyoto, Japan, cherry blossom, spring",
+   "places": [
+    [
+     "Kyoto",
+     "JP"
+    ],
+    [
+     "Osaka",
+     "JP"
+    ]
+   ],
+   "cover_alt": "Cherry blossom trees in full bloom along a canal path in Kyoto",
+   "cover_prompt": "cherry blossom trees in full pink bloom arching over a stone canal path in Kyoto, Japan, soft spring sunshine, petals on the water, traditional wooden houses",
+   "body": "<p>Seeing <a data-place=\"Kyoto|JP\">Kyoto</a> under cherry blossom is on a lot of wish lists, and for good reason. Temples, wooden lanes and riverside paths are framed in pale pink for a short, magical window each spring. The catch is that the window is short, it moves from year to year, and everyone wants to be there.</p>\n<h2>When does the blossom peak?</h2>\n<p>In most years Kyoto's blossom opens in late March and reaches full bloom around the end of March or the first days of April. A warm winter can bring it forward by a week; a cold March can push it back. The Japan Meteorological Agency and private forecasters publish bloom forecasts from February onwards, updated as the season approaches.</p>\n<p>Full bloom lasts about a week before the petals fall, but trees at different heights and in different parts of the city bloom at slightly different times, so a trip of four or five nights gives you a good chance of catching it.</p>\n<h2>How to book around an uncertain date</h2>\n<ul>\n<li>Aim for roughly 28 March to 5 April if you must book months ahead.</li>\n<li>Book accommodation early, and choose rooms with free cancellation so you can shift if forecasts change.</li>\n<li>Consider staying in <a data-place=\"Osaka|JP\">Osaka</a>, about 15 minutes away by shinkansen or 30 to 45 minutes by local train. Rooms are often easier to find and cheaper.</li>\n<li>Keep the first and last day flexible for blossom-chasing.</li>\n</ul>\n<h2>Where to see it</h2>\n<ul>\n<li><strong>The Philosopher's Path</strong>: a canal-side walk lined with cherry trees, running about 2 km between Ginkaku-ji and the Nanzen-ji area. Go early in the morning.</li>\n<li><strong>Maruyama Park</strong>: home to a famous weeping cherry and Kyoto's liveliest hanami (blossom picnic) scene. Busy in the evenings, when the tree is lit up.</li>\n<li><strong>Shirakawa in Gion</strong>: a small canal with old teahouses and willow and cherry trees. Beautiful at dusk.</li>\n<li><strong>Arashiyama</strong>: blossom along the Hozu River with mountains behind. Pair it with the bamboo grove at opening time.</li>\n<li><strong>Heian Shrine garden</strong>: weeping cherries reflected in ponds, with fewer people than the big parks.</li>\n<li><strong>Daigo-ji</strong>: a large temple complex in the south-east, a little further out and well worth the trip.</li>\n</ul>\n<h2>Beating the crowds</h2>\n<p>The single best tip is to start early. Most famous spots are calm before 8 am and packed by 10. Weekdays are quieter than weekends. In the middle of the day, head to a smaller temple or a neighbourhood park; Kyoto has hundreds of cherry trees outside the guidebook spots, and some of the loveliest moments happen on an ordinary street.</p>\n<h2>Hanami etiquette</h2>\n<ul>\n<li>Do not shake branches or pick blossoms.</li>\n<li>Take your rubbish with you; public bins are rare.</li>\n<li>Some parks restrict picnics or alcohol in certain areas, so follow the signs.</li>\n<li>Ask before photographing people, including geiko and maiko in Gion. Photography is restricted on some private lanes there.</li>\n</ul>\n<h2>Getting around</h2>\n<p>Kyoto's buses get very crowded in spring. Use the subway and trains where you can, walk between nearby sights, and consider renting a bicycle for flat routes along the river. An IC card such as ICOCA makes paying easy.</p>\n<p>Once your dates are set, <a href=\"/plan\">plan your Kyoto days</a> so the early starts and the long walks fit together.</p>"
+  },
+  {
+   "slug": "sri-lanka-south-coast-beaches",
+   "date": "2025-04-09 11:00",
+   "category": "destination-guides",
+   "title": "Sri Lanka's south coast: Galle, Mirissa and the beaches between",
+   "excerpt": "A colonial fort town, whale-watching boats and a string of golden bays: how to spend a week on Sri Lanka's south coast.",
+   "seo_title": "Sri Lanka south coast guide: Galle, Mirissa and the best beaches",
+   "seo_desc": "Plan a week on Sri Lanka's south coast: Galle Fort, Unawatuna, Mirissa, whale watching, Tangalle, when to go and how to get around.",
+   "tags": "Sri Lanka, Galle, Mirissa, beaches",
+   "places": [
+    [
+     "Galle",
+     "LK"
+    ],
+    [
+     "Mirissa",
+     "LK"
+    ],
+    [
+     "Colombo",
+     "LK"
+    ]
+   ],
+   "cover_alt": "Turquoise bay and palm trees on Sri Lanka's south coast near Mirissa",
+   "cover_prompt": "a turquoise bay fringed with leaning coconut palms on Sri Lanka's south coast near Mirissa, golden sand, gentle surf, bright tropical sunshine",
+   "body": "<p>Sri Lanka's south coast is a run of palm-fringed bays, small fishing towns and one of the best-preserved colonial forts in Asia. It is easy to reach, easy to travel along, and at its best from December to April, when the south-west monsoon is still months away.</p>\n<p>April is a good time to go: the sea is usually calm, the whale-watching season is winding down, and the Sinhala and Tamil New Year in mid-April brings a festive mood (and some closures, so check opening times around those days).</p>\n<h2>Getting there</h2>\n<p>From Bandaranaike International Airport near <a data-place=\"Colombo|LK\">Colombo</a>, the Southern Expressway gets you to Galle in roughly two to two and a half hours by car. The coastal train from Colombo is slower but wonderful, running right along the sea for long stretches. Sit on the right-hand side heading south for ocean views.</p>\n<h2>Galle</h2>\n<p><a data-place=\"Galle|LK\">Galle</a> Fort was built by the Portuguese and greatly expanded by the Dutch in the 17th century, and the whole old town inside its walls is a UNESCO World Heritage Site. Walk the ramparts at sunset, past the lighthouse and Flag Rock, then wander lanes of old houses, churches, boutiques and cafes. Stay inside the fort for at least one night; it is magical when the day-trippers leave.</p>\n<h2>Unawatuna and Jungle Beach</h2>\n<p>Just east of Galle, Unawatuna has a sheltered bay that is good for swimming and snorkelling, with plenty of places to eat along the sand. A short tuk-tuk ride away, Jungle Beach is a small, quieter cove backed by forest.</p>\n<h2>Weligama</h2>\n<p>A long, shallow bay with gentle waves makes Weligama one of the best places in Sri Lanka to learn to surf. Board hire and lessons are everywhere along the beach. Look out for the stilt fishermen on poles in the shallows between Koggala and Weligama; many now pose for tips rather than fish, so agree any payment before taking photos.</p>\n<h2>Mirissa</h2>\n<p><a data-place=\"Mirissa|LK\">Mirissa</a> is the coast's best-known beach town, with a lively strip of restaurants and a laid-back feel. Climb Coconut Tree Hill for the classic view, and walk to Parrot Rock at low tide.</p>\n<p>Mirissa is also the main base for whale watching from roughly November to April, when blue whales, sperm whales and dolphins are often seen offshore. Boats leave very early. Choose an operator that follows responsible whale-watching guidelines: keeping a respectful distance, limiting the number of boats around an animal, and never chasing.</p>\n<h2>Tangalle and beyond</h2>\n<p>Further east, Tangalle has wide, wild beaches and a much slower pace. Some stretches have strong currents, so ask locally before swimming. Rekawa nearby has a community turtle-watching project where nesting turtles can be seen at night with trained guides.</p>\n<h2>A one-week plan</h2>\n<ul>\n<li><strong>Days 1 and 2</strong>: Galle Fort, with an afternoon at Unawatuna.</li>\n<li><strong>Day 3</strong>: Surf lesson in Weligama.</li>\n<li><strong>Days 4 and 5</strong>: Mirissa, with an early whale-watching trip.</li>\n<li><strong>Days 6 and 7</strong>: Tangalle for quiet beaches, or head inland to Ella and the hill country.</li>\n</ul>\n<h2>Tips</h2>\n<ul>\n<li>Tuk-tuks are the easiest way to hop between towns; agree the fare first or use a ride-hailing app where it works.</li>\n<li>Cover shoulders and knees, and remove shoes and hats, when visiting temples. Never pose with your back to a Buddha statue for photos.</li>\n<li>Rice and curry for lunch is the best-value meal on the island, and often the most delicious.</li>\n</ul>\n<p><a href=\"/plan\">Plan your south coast week</a> with real travel times between Galle, Mirissa and Tangalle.</p>"
+  },
+  {
+   "slug": "munnar-kerala-hills-summer",
+   "date": "2025-05-13 10:00",
+   "category": "destination-guides",
+   "title": "Beat the heat: Munnar and Kerala's hill country in summer",
+   "excerpt": "Tea estates, misty viewpoints and cool evenings: why Munnar is one of South India's best escapes from the summer heat.",
+   "seo_title": "Munnar in summer: a guide to Kerala's tea hills",
+   "seo_desc": "Plan a summer break in Munnar: tea estates, Eravikulam National Park, viewpoints, when to go, how long to stay and how to get there.",
+   "tags": "Munnar, Kerala, hill stations, India",
+   "places": [
+    [
+     "Munnar",
+     "IN"
+    ],
+    [
+     "Kerala",
+     "IN"
+    ]
+   ],
+   "cover_alt": "Rolling green tea plantations on the hills around Munnar, Kerala",
+   "cover_prompt": "rolling bright green tea plantations covering the hills around Munnar, Kerala, India, neat rows of tea bushes, silver oak trees, white clouds drifting over the peaks, morning sunshine",
+   "body": "<p>When the plains of South India hit their May peak, the hills offer welcome relief. <a data-place=\"Munnar|IN\">Munnar</a>, high in the Western Ghats of <a data-place=\"Kerala|IN\">Kerala</a> at around 1,500 metres, is one of the best of them: endless tea estates, misty valleys, waterfalls and evenings cool enough for a light jacket.</p>\n<h2>When to go</h2>\n<p>Munnar is pleasant most of the year. April and May are popular because it is so much cooler than the coast. September to March brings clear, crisp days and the greenest landscapes after the rains. The south-west monsoon, from roughly June to August, brings heavy rain and occasional landslides, beautiful but less practical for sightseeing. Indian school holidays in May make weekends busy, so book ahead.</p>\n<h2>What to do</h2>\n<ul>\n<li><strong>Walk through the tea estates.</strong> The hills around town are carpeted with neatly clipped tea bushes. Many estates offer guided walks; the Tata Tea Museum explains how leaf becomes the tea in your cup.</li>\n<li><strong>Eravikulam National Park.</strong> Home to the Nilgiri tahr, an endangered mountain goat that is surprisingly easy to spot here. Visitors are taken up by park bus from the entry point. The park usually closes for a few weeks in early spring during the calving season, so check before you go.</li>\n<li><strong>Anamudi.</strong> The highest peak in South India rises inside Eravikulam. Walking to the summit is not permitted for general visitors, but the views from the park road are wonderful.</li>\n<li><strong>Viewpoints.</strong> Top Station, near the Tamil Nadu border, has sweeping views when the mist allows. Go early, before clouds roll in.</li>\n<li><strong>Mattupetty Dam and Echo Point.</strong> Easy stops on the way to Top Station, with boating on the reservoir.</li>\n<li><strong>Attukad Falls and Lakkam Falls.</strong> Best after the rains, still pretty in early summer.</li>\n<li><strong>Spice gardens.</strong> Cardamom, pepper and cinnamon grow in the hills around Munnar and Thekkady. A short guided walk is a lovely way to learn how they grow.</li>\n</ul>\n<h2>How long to stay</h2>\n<p>Two nights covers the main sights; three lets you slow down, take a long walk through the estates and enjoy a misty morning with a cup of local tea. Munnar pairs well with Thekkady (for Periyar Tiger Reserve) and the backwaters around Alappuzha for a week-long Kerala loop.</p>\n<h2>Getting there</h2>\n<p>The nearest airport is Kochi, about 110 km away; the drive takes roughly four hours on winding ghat roads. Aluva is the nearest major railway station. If you are prone to motion sickness, take something before the climb and ask your driver to stop at viewpoints along the way.</p>\n<h2>Where to stay</h2>\n<p>Stays range from heritage planters' bungalows to homestays and resorts with valley views. Staying a little outside the town centre gets you away from traffic and closer to the estates, but check how far each place is from the sights you want to see.</p>\n<h2>Tips</h2>\n<ul>\n<li>Pack a light jacket and rain gear in any season.</li>\n<li>Start sightseeing early; afternoons often bring cloud and rain.</li>\n<li>Many tea estates are private land and working farms. Stick to marked paths and do not pick leaves.</li>\n<li>Try Kerala breakfast staples like appam with stew or puttu with kadala curry.</li>\n</ul>\n<p><a href=\"/plan\">Plan a Kerala hills trip</a> with realistic drive times on mountain roads.</p>"
+  },
+  {
+   "slug": "amsterdam-weekend-two-days",
+   "date": "2025-06-10 09:30",
+   "category": "itineraries",
+   "title": "A weekend in Amsterdam: two days, done well",
+   "excerpt": "Canals, world-class museums and the best neighbourhoods for wandering: a two-day Amsterdam plan that leaves room to breathe.",
+   "seo_title": "Amsterdam in two days: a weekend itinerary",
+   "seo_desc": "Spend 48 hours in Amsterdam: the canal ring, Rijksmuseum, Van Gogh Museum, Anne Frank House, the Jordaan and tips on booking and getting around.",
+   "tags": "Amsterdam, Netherlands, city break, Europe",
+   "places": [
+    [
+     "Amsterdam",
+     "NL"
+    ]
+   ],
+   "cover_alt": "Tall canal houses and bicycles along a sunny canal in Amsterdam",
+   "cover_prompt": "a sunny canal in central Amsterdam lined with tall narrow brick canal houses, bicycles leaning on a railing, a small boat on the water, summer flowers on the bridge",
+   "body": "<p><a data-place=\"Amsterdam|NL\">Amsterdam</a> rewards slow wandering. Its canal ring is a UNESCO World Heritage Site, its museums are some of the best in Europe, and the city is compact enough to cross on foot in under an hour. Two days is enough for the highlights if you book a few things ahead.</p>\n<p>June is a great month to visit: long, light evenings, terraces full of people, and the city at its most relaxed. It is also busy, which makes advance tickets important.</p>\n<h2>Book before you go</h2>\n<ul>\n<li><strong>Anne Frank House</strong>: tickets are sold online only and are released in advance, usually weeks ahead. They go fast.</li>\n<li><strong>Van Gogh Museum</strong>: timed tickets, booked online.</li>\n<li><strong>Rijksmuseum</strong>: book a time slot to avoid the queue.</li>\n</ul>\n<h2>Day 1: Masterpieces and the canal ring</h2>\n<p><strong>Morning.</strong> Start at the Rijksmuseum on Museumplein. Head straight for the Gallery of Honour to see Rembrandt's The Night Watch and Vermeer's paintings, then explore at your own pace. Plan on at least two to three hours.</p>\n<p><strong>Lunch.</strong> Grab something near Museumplein or in the nearby De Pijp neighbourhood, home to the Albert Cuyp Market. Try a freshly made stroopwafel.</p>\n<p><strong>Afternoon.</strong> The Van Gogh Museum holds the world's largest collection of his work, arranged to follow his life and changing style. Afterwards, stroll through Vondelpark, the city's favourite green space.</p>\n<p><strong>Evening.</strong> Take a canal cruise around sunset. Smaller open boats are more atmospheric than the big glass-topped ones. Then walk the Nine Streets (De 9 Straatjes), a grid of small shops and cafes between the main canals.</p>\n<h2>Day 2: History, the Jordaan and across the water</h2>\n<p><strong>Morning.</strong> Visit the Anne Frank House at your booked time. It is a moving, quiet experience; allow about an hour. Then walk into the Jordaan, a former working-class district of narrow streets, hidden courtyard gardens (hofjes) and cosy brown cafes.</p>\n<p><strong>Lunch.</strong> Try Dutch apple pie, or a broodje haring (raw herring sandwich) from a fish stall if you are feeling brave.</p>\n<p><strong>Afternoon.</strong> Take the free ferry from behind Centraal Station across the IJ to Amsterdam Noord. The A'DAM Lookout has views across the city, and the waterfront has a creative, post-industrial feel quite different from the old centre.</p>\n<p><strong>Evening.</strong> Back in the centre, end with dinner in the Jordaan or along one of the quieter canals. Indonesian rijsttafel, a spread of many small dishes, is an Amsterdam tradition worth trying.</p>\n<h2>Getting around</h2>\n<ul>\n<li>Walk as much as you can. Trams cover the rest; tap in and out with a contactless bank card or a GVB travel pass.</li>\n<li>Cycling is how locals move, but traffic is fast and confident. If you rent a bike, stay in the cycle lanes and follow the rules. On foot, never walk in the red bike lanes.</li>\n<li>From Schiphol Airport, trains to Centraal Station take about 15 to 20 minutes.</li>\n</ul>\n<h2>Good to know</h2>\n<p>Amsterdam has been working to reduce overtourism in the centre, with rules on things like drinking in public in parts of the old town. Be a respectful visitor, especially in residential neighbourhoods.</p>\n<p><a href=\"/plan\">Plan your Amsterdam weekend</a> with walking and tram times between each stop.</p>"
+  },
+  {
+   "slug": "ladakh-road-trip-7-days",
+   "date": "2025-07-15 08:00",
+   "category": "itineraries",
+   "title": "Ladakh road trip: a 7-day plan for first-timers",
+   "excerpt": "High passes, turquoise lakes and monasteries on cliffs: a week in Ladakh, paced for the altitude so you enjoy every day of it.",
+   "seo_title": "Ladakh road trip: a 7-day itinerary for first-time visitors",
+   "seo_desc": "A first-timer's week in Ladakh: acclimatising in Leh, Nubra Valley, Pangong Tso, monasteries, when to go, permits and altitude safety.",
+   "tags": "Ladakh, Leh, road trip, mountains, India",
+   "places": [
+    [
+     "Leh",
+     "IN"
+    ],
+    [
+     "Ladakh",
+     "IN"
+    ]
+   ],
+   "cover_alt": "A winding mountain road beside a turquoise lake in Ladakh",
+   "cover_prompt": "a winding mountain road beside the vivid turquoise water of Pangong lake in Ladakh, India, bare brown and ochre mountains, deep blue sky with small white clouds, an SUV small in the distance",
+   "body": "<p><a data-place=\"Ladakh|IN\">Ladakh</a> is high-altitude desert on a grand scale: bare mountains in every shade of brown and gold, lakes of impossible blue, and whitewashed monasteries clinging to rocky outcrops. Summer is the season, and a road trip is the way to see it. The most important rule is simple: respect the altitude.</p>\n<h2>When to go</h2>\n<p>June to September is the main season, when the high passes are open and the weather is warm in the daytime. July and August are the busiest months. Nights can be cold at any time of year, and the weather on the passes can change quickly.</p>\n<h2>Altitude comes first</h2>\n<p><a data-place=\"Leh|IN\">Leh</a> sits at about 3,500 metres. If you fly in, your body needs time to adjust. Plan at least two full days of rest and gentle walking in Leh before going higher.</p>\n<ul>\n<li>Drink plenty of water, avoid alcohol for the first few days, and take it easy.</li>\n<li>Headache, nausea, dizziness and poor sleep are common early signs of acute mountain sickness. Rest, and do not go higher until they pass.</li>\n<li>Severe headache, confusion, breathlessness at rest or loss of coordination are emergencies. Descend and get medical help immediately.</li>\n<li>Talk to your doctor before the trip, especially if you have heart or lung conditions.</li>\n</ul>\n<h2>The 7-day plan</h2>\n<p><strong>Days 1 and 2: Leh.</strong> Rest on arrival. Then explore slowly: Leh Palace, Shanti Stupa at sunset, and the old town lanes. On day 2, a short drive to Thiksey Monastery, which looks a little like Lhasa's Potala Palace, and Hemis, Ladakh's largest monastery.</p>\n<p><strong>Day 3: Leh to Nubra Valley.</strong> Cross one of the region's high passes on the way to Nubra, a wide valley of sand dunes and villages. Stay in Hunder or Diskit. Visit Diskit Monastery and its giant Maitreya Buddha statue, and walk among the dunes at Hunder in the late afternoon.</p>\n<p><strong>Day 4: Nubra Valley.</strong> A slower day. Visit Turtuk, a village close to the Line of Control with Balti culture, apricot orchards and a very different feel from the rest of Ladakh. It is a long drive, so start early.</p>\n<p><strong>Day 5: Nubra to Pangong Tso.</strong> Take the Shyok river route to Pangong, a long, narrow lake at about 4,250 metres that changes colour through the day. Stay in simple camps or guesthouses on the shore. Nights here are very cold, even in summer.</p>\n<p><strong>Day 6: Pangong to Leh.</strong> Watch the sunrise over the lake, then drive back to Leh via Chang La. Stop at Chemrey Monastery on the way if time allows.</p>\n<p><strong>Day 7: Leh.</strong> A buffer day for delays, shopping in the Leh market or rafting on the Indus. Flights out of Leh leave early in the morning.</p>\n<h2>Permits and paperwork</h2>\n<p>Nubra, Pangong and other areas near the border need permits, and the rules differ for Indian and foreign visitors. They change from time to time, so check the current requirements with the Ladakh administration or your hotel or travel agent before you go. Carry several copies of your ID.</p>\n<h2>Practical tips</h2>\n<ul>\n<li>Hire a local driver who knows the roads; Leh's taxi union rules mean outside vehicles may face restrictions on some routes.</li>\n<li>Mobile coverage is patchy outside Leh, and only some networks work. Download offline maps.</li>\n<li>Carry cash; ATMs are limited outside Leh.</li>\n<li>Pack layers, a warm jacket, sun cream, sunglasses and lip balm. The sun is fierce at altitude.</li>\n<li>Single-use plastic is discouraged in Ladakh. Bring a refillable water bottle; many cafes offer filtered water refills.</li>\n</ul>\n<p><a href=\"/plan\">Plan your Ladakh route</a> and check drive times between valleys before you set off.</p>"
+  },
+  {
+   "slug": "carry-on-only-packing-list",
+   "date": "2025-08-12 12:00",
+   "category": "travel-tips",
+   "title": "Carry-on only: a packing list for a two-week trip",
+   "excerpt": "Travel for two weeks with just a cabin bag: what to pack, what to leave behind, and the small habits that make it easy.",
+   "seo_title": "Carry-on only packing list for two weeks of travel",
+   "seo_desc": "How to pack for two weeks with only a carry-on: a complete list, a simple clothing formula, liquids rules and tips for doing laundry on the road.",
+   "tags": "packing, carry-on, travel tips",
+   "places": [],
+   "cover_alt": "A neatly packed carry-on suitcase with folded clothes and packing cubes",
+   "cover_prompt": "a neatly packed open carry-on suitcase on a bright white bed, colourful packing cubes, rolled clothes, sneakers, a passport and sunglasses, sunny modern hotel room",
+   "body": "<p>Travelling with only a carry-on feels like a superpower. No waiting at baggage belts, no lost luggage, no lugging a heavy case up station stairs. Two weeks out of one small bag is very doable once you accept one idea: you will do laundry along the way.</p>\n<h2>Check your airline first</h2>\n<p>Cabin bag size and weight limits vary a lot between airlines and fare types. Some budget fares include only a small under-seat item. Check the exact allowance for every flight on your trip, including connections, and choose a bag that fits the strictest one.</p>\n<h2>The clothing formula</h2>\n<p>Pack for about a week and wash once. A simple formula for a two-week trip in mild weather:</p>\n<ul>\n<li>3 to 4 tops that all go with each bottom</li>\n<li>2 bottoms (for example, one pair of trousers and one pair of shorts or a skirt)</li>\n<li>1 layer for warmth, such as a light fleece or merino jumper</li>\n<li>1 light waterproof jacket</li>\n<li>5 to 6 sets of underwear and socks</li>\n<li>Something to sleep in</li>\n<li>Swimwear if you need it</li>\n<li>2 pairs of shoes: wear the bulkier pair on the plane</li>\n</ul>\n<p>Choose a colour palette (navy, grey and white, say) so everything mixes. Quick-drying fabrics like merino wool and synthetic blends make washing in a sink easy.</p>\n<h2>Toiletries and liquids</h2>\n<p>Many airports limit liquids in cabin bags to containers of up to 100 ml in a single clear resealable bag of about a litre, though some airports with newer scanners have relaxed this. Check the rules for every airport on your route rather than assuming.</p>\n<ul>\n<li>Use solid toiletries where possible: shampoo bars, solid deodorant, toothpaste tablets.</li>\n<li>Decant favourites into small refillable bottles.</li>\n<li>Buy sunscreen and other bulky items at your destination.</li>\n</ul>\n<h2>Tech and documents</h2>\n<ul>\n<li>Phone, charger and one multi-port charger if you can</li>\n<li>A universal travel adaptor</li>\n<li>A power bank (in your cabin bag, never in checked luggage, and within airline limits)</li>\n<li>Earphones</li>\n<li>Passport, visas, travel insurance details and bank cards, plus digital copies stored securely</li>\n</ul>\n<h2>Small extras worth their space</h2>\n<ul>\n<li>Packing cubes to keep things organised and compressed</li>\n<li>A foldable tote or daypack for day trips</li>\n<li>A refillable water bottle</li>\n<li>A small first-aid kit with any medicines you take, in original packaging</li>\n<li>A travel laundry kit: a few detergent sheets and a stretchy clothesline</li>\n</ul>\n<h2>Leave it at home</h2>\n<p>\"Just in case\" outfits, a full-size towel (most stays provide one), more than one book (use an e-reader), and anything you can easily buy at your destination.</p>\n<h2>Doing laundry on the road</h2>\n<p>Wash a few items in the sink every few days, or use a laundry service once mid-trip; many guesthouses and hotels offer one at a reasonable price. Roll washed clothes tightly in a towel to squeeze out water and they will dry overnight.</p>\n<p>Packed and ready? <a href=\"/plan\">Plan your trip</a> and keep your days as light as your bag.</p>"
+  },
+  {
+   "slug": "singapore-hawker-centres-guide",
+   "date": "2025-09-16 13:00",
+   "category": "food-and-drink",
+   "title": "Singapore hawker centres: what to eat and where",
+   "excerpt": "Chicken rice, laksa, satay and more: a friendly guide to eating your way around Singapore's hawker centres, from ordering to etiquette.",
+   "seo_title": "Singapore hawker centres: what to eat and where to go",
+   "seo_desc": "A first-timer's guide to Singapore hawker food: the dishes to try, the best-known hawker centres, how ordering works and the etiquette locals follow.",
+   "tags": "Singapore, street food, hawker centres, food",
+   "places": [
+    [
+     "Singapore",
+     "SG"
+    ]
+   ],
+   "cover_alt": "Plates of chicken rice, laksa and satay on a table at a Singapore hawker centre",
+   "cover_prompt": "a table at a busy, brightly lit Singapore hawker centre with plates of Hainanese chicken rice, a bowl of laksa, satay sticks and iced drinks, colourful stall signs blurred in the background",
+   "body": "<p>If there is one thing to do in <a data-place=\"Singapore|SG\">Singapore</a>, it is to eat at a hawker centre. These open-air food courts, with dozens of small stalls under one roof, are where Singaporeans of every background eat every day. In 2020, Singapore's hawker culture was added to UNESCO's list of the Intangible Cultural Heritage of Humanity. The food is excellent, the prices are low, and a few stalls even hold Michelin recognition.</p>\n<h2>How it works</h2>\n<ul>\n<li><strong>Find a seat first.</strong> At busy times, locals \"chope\" (reserve) a table by leaving a packet of tissues on it. If you see one, that seat is taken.</li>\n<li><strong>Order at the stall.</strong> Each stall sells one or two specialities. Tell them your table number if they offer to bring it over; otherwise wait and carry it back yourself.</li>\n<li><strong>Pay as you order.</strong> Many stalls now accept QR or card payments, but carry some small notes and coins just in case.</li>\n<li><strong>Drinks are sold separately</strong> at their own stalls. Try kopi (local coffee) or teh tarik (pulled milk tea).</li>\n<li><strong>Return your tray.</strong> Clearing your own tray and crockery to the return points is expected, and enforced at many centres.</li>\n</ul>\n<h2>Dishes to try</h2>\n<ul>\n<li><strong>Hainanese chicken rice</strong>: poached chicken with fragrant rice cooked in chicken stock, served with chilli sauce, ginger and dark soy. Singapore's unofficial national dish.</li>\n<li><strong>Laksa</strong>: noodles in a rich, spicy coconut curry broth with prawns, fishcake and cockles.</li>\n<li><strong>Char kway teow</strong>: flat rice noodles stir-fried over very high heat with dark soy, egg, prawns and Chinese sausage.</li>\n<li><strong>Satay</strong>: grilled skewers of chicken, mutton or beef with peanut sauce, best eaten in the evening.</li>\n<li><strong>Hokkien prawn mee</strong>: noodles braised in an intense prawn stock, with a squeeze of lime and sambal.</li>\n<li><strong>Roti prata</strong>: flaky flatbread with curry for dipping, a classic breakfast or late-night snack.</li>\n<li><strong>Nasi lemak</strong>: coconut rice with fried chicken or fish, crispy anchovies, peanuts, egg and sambal.</li>\n<li><strong>Kaya toast</strong>: toast with coconut jam and butter, eaten with soft-boiled eggs and kopi.</li>\n<li><strong>Chendol</strong>: shaved ice with coconut milk, palm sugar syrup and green jelly, perfect in the heat.</li>\n</ul>\n<h2>Hawker centres worth visiting</h2>\n<ul>\n<li><strong>Maxwell Food Centre</strong>, Chinatown: central and famous for chicken rice. Expect queues at the best-known stalls.</li>\n<li><strong>Lau Pa Sat</strong>, Downtown: a Victorian cast-iron market building. In the evening, one street outside closes to traffic for satay stalls.</li>\n<li><strong>Chinatown Complex Food Centre</strong>: one of the largest, with hundreds of stalls on the upper floor.</li>\n<li><strong>Tiong Bahru Market</strong>: a neighbourhood favourite in a pretty, old-style estate. Great for breakfast.</li>\n<li><strong>Old Airport Road Food Centre</strong>: a local institution east of the centre, loved by Singaporeans for its variety.</li>\n<li><strong>Newton Food Centre</strong>: lively in the evenings, known for seafood. Confirm prices before ordering, especially for dishes sold by weight.</li>\n</ul>\n<h2>Tips</h2>\n<ul>\n<li>Follow the longest local queue; it is usually a good sign.</li>\n<li>Many stalls close one day a week and some sell out early, so have a backup choice.</li>\n<li>Go with friends and share several dishes so you can taste more.</li>\n<li>Look for the hygiene grade displayed at each stall.</li>\n</ul>\n<p><a href=\"/plan\">Plan your Singapore days</a> around breakfast, lunch and dinner at the hawker centres.</p>"
+  },
+  {
+   "slug": "hong-kong-3-days-itinerary",
+   "date": "2025-10-14 09:00",
+   "category": "itineraries",
+   "title": "Hong Kong in 3 days: harbour, peaks and dim sum",
+   "excerpt": "Skyline views from the Peak, the Star Ferry across the harbour, a giant Buddha on Lantau and plenty of dim sum: three days in Hong Kong.",
+   "seo_title": "Hong Kong in 3 days: a first-timer's itinerary",
+   "seo_desc": "Three days in Hong Kong: Victoria Peak, the Star Ferry, Central and Sheung Wan, Kowloon markets, Lantau's Big Buddha and the best time to visit.",
+   "tags": "Hong Kong, city break, dim sum, Asia",
+   "places": [
+    [
+     "Hong Kong",
+     "HK"
+    ],
+    [
+     "Victoria Peak",
+     "HK"
+    ],
+    [
+     "Kowloon",
+     "HK"
+    ],
+    [
+     "Lantau Island",
+     "HK"
+    ],
+    [
+     "Tsim Sha Tsui",
+     "HK"
+    ]
+   ],
+   "cover_alt": "The Hong Kong skyline and Victoria Harbour seen from the Peak on a clear day",
+   "cover_prompt": "the Hong Kong skyline and Victoria Harbour seen from Victoria Peak on a clear sunny day, gleaming skyscrapers, green hills, ferries crossing blue water",
+   "body": "<p><a data-place=\"Hong Kong|HK\">Hong Kong</a> is a city of dramatic contrasts: a forest of skyscrapers squeezed between green mountains and a busy harbour, old temples next to glass towers, and some of the best food in Asia. Autumn is the ideal time to visit, with clearer skies and lower humidity from October to December.</p>\n<h2>Day 1: Hong Kong Island</h2>\n<p><strong>Morning.</strong> Ride the historic Peak Tram up to <a data-place=\"Victoria Peak|HK\">Victoria Peak</a> early, before the queues build. The views over the harbour are best on a clear morning. Walk the shaded Lugard Road loop for the classic panorama without the crowds of the viewing terraces.</p>\n<p><strong>Lunch.</strong> Head down to Central for dim sum. Har gow (shrimp dumplings), siu mai, char siu bao (barbecue pork buns) and egg tarts are a good start.</p>\n<p><strong>Afternoon.</strong> Ride the Central-Mid-Levels Escalator, the world's longest outdoor covered escalator system, up through the hillside neighbourhoods. Wander SoHo and then west into Sheung Wan, with its dried seafood shops, antique stalls on Hollywood Road and the incense-filled Man Mo Temple.</p>\n<p><strong>Evening.</strong> Take a double-decker tram (the \"ding ding\") east towards Causeway Bay for shopping and dinner.</p>\n<h2>Day 2: Kowloon</h2>\n<p><strong>Morning.</strong> Cross the harbour on the Star Ferry, a short and inexpensive ride that has been running for well over a century. Walk the waterfront promenade in <a data-place=\"Tsim Sha Tsui|HK\">Tsim Sha Tsui</a>, along the Avenue of Stars, for views back to the island.</p>\n<p><strong>Afternoon.</strong> Explore <a data-place=\"Kowloon|HK\">Kowloon</a>'s markets in Mong Kok: the Ladies' Market for bargains, the Goldfish Market, and the Flower Market and Bird Garden nearby. Then visit Chi Lin Nunnery and the Nan Lian Garden, a calm wooden temple complex and classical Tang-style garden.</p>\n<p><strong>Evening.</strong> Watch the city light up from the Tsim Sha Tsui waterfront, then head to Temple Street Night Market for street food, fortune tellers and stalls.</p>\n<h2>Day 3: Lantau Island</h2>\n<p><strong>Morning.</strong> Take the MTR to Tung Chung, then the Ngong Ping 360 cable car up to the Tian Tan Buddha (the Big Buddha) on <a data-place=\"Lantau Island|HK\">Lantau Island</a>. The ride offers sweeping views over the sea and mountains. Climb the steps to the Buddha and visit the Po Lin Monastery next door. Check the cable car's operating status before you go, as it closes for maintenance from time to time, and a bus from Tung Chung is the fallback.</p>\n<p><strong>Afternoon.</strong> Continue by bus to Tai O, a fishing village with stilt houses over the water. Take a short boat trip; with luck, you may spot Chinese white dolphins (often called pink dolphins) offshore, though sightings have become rarer.</p>\n<p><strong>Evening.</strong> Return to the city for a farewell dinner. Try roast goose, wonton noodle soup or a classic cha chaan teng (Hong Kong-style cafe) with milk tea and pineapple buns.</p>\n<h2>Getting around</h2>\n<ul>\n<li>An Octopus card covers the MTR, buses, trams, ferries and many shops. Contactless bank cards also work on much of the network.</li>\n<li>The Airport Express reaches Central in about 25 minutes.</li>\n<li>Hong Kong is very walkable, but hilly; wear comfortable shoes.</li>\n</ul>\n<h2>Tips</h2>\n<ul>\n<li>Typhoon season runs roughly from May to November. If a typhoon signal is raised, follow official advice; many services pause.</li>\n<li>Dim sum is traditionally a breakfast and lunch meal; the best places get busy by mid-morning.</li>\n<li>Tipping is not expected at most local eateries, where a service charge may already be included at restaurants.</li>\n</ul>\n<p><a href=\"/plan\">Plan your Hong Kong trip</a> with MTR and ferry times between each stop.</p>"
+  },
+  {
+   "slug": "hampi-weekend-from-bengaluru",
+   "date": "2025-11-11 10:00",
+   "category": "itineraries",
+   "title": "Hampi from Bengaluru: a weekend among the boulders",
+   "excerpt": "Temples, giant boulders and a river at sunset: how to see the ruins of Vijayanagara in a long weekend from Bengaluru.",
+   "seo_title": "Hampi weekend trip from Bengaluru: a 2-day itinerary",
+   "seo_desc": "Plan a Hampi weekend from Bengaluru: how to get there, a two-day plan for Virupaksha, Vittala Temple, the Royal Enclosure, sunset points and tips.",
+   "tags": "Hampi, Karnataka, weekend trip, heritage, India",
+   "places": [
+    [
+     "Hampi",
+     "IN"
+    ],
+    [
+     "Bengaluru",
+     "IN"
+    ]
+   ],
+   "cover_alt": "Ancient stone temples among giant golden boulders at Hampi, Karnataka",
+   "cover_prompt": "ancient carved stone temples among giant golden granite boulders at Hampi, Karnataka, India, banana plantations and the Tungabhadra river below, warm late afternoon sun, clear sky",
+   "body": "<p><a data-place=\"Hampi|IN\">Hampi</a> is unlike anywhere else in India. The ruins of Vijayanagara, once the capital of one of the largest and richest empires in the subcontinent, are scattered across a surreal landscape of giant granite boulders, banana plantations and the Tungabhadra river. It is a UNESCO World Heritage Site, and an easy long weekend from <a data-place=\"Bengaluru|IN\">Bengaluru</a>.</p>\n<h2>When to go</h2>\n<p>October to February is the best time, with pleasant days and cool nights. From March the heat builds quickly, and the rocks radiate it back. November is ideal: the landscape is still green after the monsoon and the skies are clear.</p>\n<h2>Getting there</h2>\n<p>Hampi is roughly 340 km from Bengaluru. The most popular option is an overnight train or sleeper bus to Hosapete (Hospet), the nearest town, about 13 km from Hampi. You arrive early in the morning, ready to explore, and an auto-rickshaw takes you on to Hampi. By car, the drive takes around six to seven hours.</p>\n<h2>Day 1: The Sacred Centre and the river</h2>\n<p><strong>Morning.</strong> Start at Virupaksha Temple, which is still a working temple and the heart of Hampi Bazaar. Its tall gopuram (gateway tower) dominates the village. Then walk along the river to the Vittala Temple, passing small shrines and ruins along the way, or take a battery car from the Vittala parking area.</p>\n<p><strong>Vittala Temple</strong> is Hampi's masterpiece, famous for its stone chariot and the \"musical pillars\" of its main hall. The pillars are now protected and cannot be tapped, but the carving is extraordinary up close.</p>\n<p><strong>Afternoon.</strong> Rest through the hottest hours, then take a coracle ride on the Tungabhadra. These round woven boats spin gently past the boulders and riverside temples.</p>\n<p><strong>Sunset.</strong> Climb Hemakuta Hill, right above Hampi Bazaar, for sunset over a sea of temples and rocks. It is an easy walk and a perfect first evening.</p>\n<h2>Day 2: The Royal Centre</h2>\n<p><strong>Sunrise.</strong> For the keen, Matanga Hill offers the best sunrise view in Hampi. The climb is steep and rocky; go with others or a local guide, and carry a torch.</p>\n<p><strong>Morning.</strong> Explore the Royal Centre, a few kilometres south of the bazaar. Highlights include:</p>\n<ul>\n<li>The <strong>Lotus Mahal</strong>, an elegant pavilion mixing Hindu and Islamic styles</li>\n<li>The <strong>Elephant Stables</strong>, a long row of domed chambers</li>\n<li>The <strong>Mahanavami Dibba</strong>, a great stone platform with carved friezes</li>\n<li>The <strong>Stepped Tank</strong>, a beautifully geometric water tank</li>\n<li><strong>Hazara Rama Temple</strong>, its walls covered with carvings of the Ramayana</li>\n</ul>\n<p><strong>Afternoon.</strong> See the giant Lakshmi Narasimha monolith and the Badavilinga shrine nearby, then catch your train or bus home from Hosapete.</p>\n<h2>Getting around Hampi</h2>\n<p>The sites are spread over a wide area. Hire an auto-rickshaw with a driver for the day, rent a bicycle for the flatter routes, or combine both. Local guides, licensed by the authorities, bring the history to life and are well worth it for the Royal Centre.</p>\n<h2>Tips</h2>\n<ul>\n<li>A single ticket, bought on site or online, covers Vittala Temple, the Lotus Mahal and the Elephant Stables on the same day.</li>\n<li>Carry water, a hat and sun cream; there is little shade between sites.</li>\n<li>Dress modestly and remove footwear at temples.</li>\n<li>Do not climb on or touch fragile carvings and monuments.</li>\n</ul>\n<p><a href=\"/plan\">Plan your Hampi weekend</a> with realistic travel times between the temples.</p>"
+  },
+  {
+   "slug": "kerala-backwaters-houseboat-guide",
+   "date": "2025-12-09 11:30",
+   "category": "destination-guides",
+   "title": "Kerala backwaters: how to choose a houseboat",
+   "excerpt": "Day cruise or overnight, Alappuzha or Kumarakom, and what to ask before you book: a practical guide to Kerala's backwaters.",
+   "seo_title": "Kerala backwaters houseboat guide: how to choose and book",
+   "seo_desc": "Choose the right Kerala houseboat: day cruise or overnight, Alappuzha or Kumarakom, what to check before booking, what a day on board looks like and tips.",
+   "tags": "Kerala, backwaters, houseboat, Alappuzha, India",
+   "places": [
+    [
+     "Alappuzha",
+     "IN"
+    ],
+    [
+     "Kumarakom",
+     "IN"
+    ],
+    [
+     "Kerala",
+     "IN"
+    ]
+   ],
+   "cover_alt": "A traditional Kerala houseboat gliding along a palm-lined backwater canal",
+   "cover_prompt": "a traditional Kerala kettuvallam houseboat with a curved woven roof gliding along a calm palm-lined backwater canal, emerald green reflections, bright blue sky, small canoe nearby",
+   "body": "<p>Drifting through the backwaters of <a data-place=\"Kerala|IN\">Kerala</a> on a houseboat is one of India's great travel experiences. Hundreds of kilometres of canals, rivers and lagoons wind past villages, paddy fields and coconut palms, and life on the water goes on at a gentle pace around you. December, with dry weather and cooler days, is one of the best months to go.</p>\n<h2>Where to start</h2>\n<ul>\n<li><strong><a data-place=\"Alappuzha|IN\">Alappuzha</a></strong> (Alleppey) is the houseboat capital, with the largest choice of boats. The main routes can get busy in peak season, with many boats on the same stretches.</li>\n<li><strong><a data-place=\"Kumarakom|IN\">Kumarakom</a></strong>, on the shores of Vembanad Lake, is quieter and more upmarket, with a bird sanctuary nearby.</li>\n<li><strong>Kollam</strong> to Alappuzha is a longer route, often done as a full-day public or tourist boat journey rather than a private houseboat.</li>\n</ul>\n<h2>Day cruise or overnight?</h2>\n<p>A <strong>day cruise</strong> of a few hours gives you a taste of the backwaters, lunch on board and time to see a lot without committing a night. An <strong>overnight stay</strong>, typically from around midday to the following morning, is the classic experience: lazy afternoon cruising, a home-cooked dinner, a quiet evening moored by a village, and a misty morning on the water.</p>\n<p>Houseboats stop cruising in the early evening and moor for the night, partly so local fishing can go on undisturbed. So most of your actual cruising happens in the afternoon and the next morning.</p>\n<h2>Choosing a boat</h2>\n<p>Kerala houseboats (kettuvallam) are converted rice barges, now ranging from simple one-bedroom boats to luxury vessels with several en-suite cabins and an upper deck. Before booking, ask:</p>\n<ul>\n<li>Is the boat licensed and approved by Kerala Tourism, and does it carry life jackets for everyone on board?</li>\n<li>Is the bedroom air-conditioned, and at what times? On many boats, AC runs only at night.</li>\n<li>Is the boat shared or private? A private boat is just for your group, with its own crew.</li>\n<li>What is included? Usually meals and soft drinks; check about extras such as a village walk or canoe trip.</li>\n<li>Which route will you take, and where will you moor for the night?</li>\n<li>Recent photos and reviews: boats vary a lot in upkeep.</li>\n</ul>\n<p>Book through a reputable operator or your hotel rather than accepting offers from touts at the jetty.</p>\n<h2>What a day on board looks like</h2>\n<p>You board around noon to a welcome drink, then set off along the canals as lunch is served: rice, fish curry, vegetable dishes and pickles, cooked on board by the crew. The afternoon is for watching the world go by: kids waving from the banks, women washing clothes, ducks herded along the canals and toddy tappers climbing palms. Tea and banana fritters arrive in the afternoon, and after mooring there is often time for a short walk in the village before dinner.</p>\n<h2>Beyond the big boats</h2>\n<p>To reach the narrow canals the large houseboats cannot enter, take a small shikara or a traditional canoe trip for a couple of hours. They are quieter, slower and closer to village life, and many visitors find them the highlight.</p>\n<h2>Tips</h2>\n<ul>\n<li>Use mosquito repellent in the evening.</li>\n<li>Bring a book, binoculars and a hat.</li>\n<li>Let the crew know about any food preferences when you book; Kerala cooking is happy to adapt.</li>\n<li>Be mindful of waste: take rubbish ashore and choose operators that dispose of it properly.</li>\n</ul>\n<p><a href=\"/plan\">Plan a Kerala trip</a> that combines the backwaters with the hills of Munnar and the beaches of the coast.</p>"
+  }
+ ]
+}
