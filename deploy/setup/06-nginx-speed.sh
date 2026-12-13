@@ -22,7 +22,7 @@ if 'immutable' not in s and old.search(s):
     new = ('location ~* \\.(?:css|js|woff2?)$ {\n' + ind*2 + 'expires 365d;\n' + ind*2 + 'add_header Cache-Control "public, immutable";\n'
            + ind*2 + 'add_header X-Content-Type-Options "nosniff" always;\n' + ind*2 + 'access_log off;\n' + ind*2 + 'try_files $uri =404;\n' + ind + '}\n\n'
            + ind + 'location ~* \\.(?:svg|png|jpe?g|webp|gif|ico)$ {\n' + ind*2 + 'expires 30d;\n' + ind*2 + 'add_header Cache-Control "public";\n'
-           + ind*2 + 'add_header X-Content-Type-Options "nosniff" always;\n' + ind*2 + 'access_log off;\n' + ind*2 + 'try_files $uri =404;\n' + ind + '}')
+           + ind*2 + 'add_header X-Content-Type-Options "nosniff" always;\n' + ind*2 + 'access_log off;\n' + ind*2 + 'try_files $uri /index.php?$query_string;\n' + ind + '}')
     s = old.sub(lambda m: new, s, count=1)
 # HTTP/2 on the SSL listeners
 if (major, minor) >= (1, 25):
