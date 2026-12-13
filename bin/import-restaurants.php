@@ -98,12 +98,26 @@ $grid = null;
 $gridCc = null;
 $countryOk = [];
 
+// a country is marked done as soon as its last destination is through, so an interrupted run resumes where it stopped
+$markCountry = static function (?int $cid) use (&$countryOk): void {
+    if ($cid !== null && !empty($countryOk[$cid])) {
+        DB::run('UPDATE countries SET rest_at = UTC_TIMESTAMP() WHERE id = ?', [$cid]);
+        unset($countryOk[$cid]);
+    }
+};
+$errors = 0;
+$gridCid = null;
+
 foreach ($dests as $n => $d) {
+  try {
     $city = $d['category'] === 'cities';
     $keep = isset($opt['keep']) ? max(5, min(200, (int) $opt['keep'])) : ($city ? 60 : 30);
     if ($extract) {
         if ($gridCc !== $d['iso2']) {
+            $markCountry($gridCid);
             $gridCc = $d['iso2'];
+            $gridCid = (int) $d['country_id'];
+            $grid = null; // free the last country's restaurants before loading the next
             $t = microtime(true);
             $log("{$d['iso2']}: getting the country's restaurants...");
             $all = \App\Services\OsmExtract::country((string) $d['iso2'], $log);
@@ -203,7 +217,7 @@ foreach ($dests as $n => $d) {
             continue; // not among the best here, or not enough known about it to be worth a page
         }
         $slug = slugify($r['name']);
-        foreach ([$slug, $slug . '-' . $d['slug'], $slug . '-' . $r['osm_type'] . $r['osm_id']] as $try) {
+        foreach ([$slug, substr($slug . '-' . $d['slug'], 0, 180), substr($slug, 0, 150) . '-' . $r['osm_type'] . $r['osm_id']] as $try) {
             if (!DB::run('SELECT 1 FROM restaurants WHERE country_id = ? AND slug = ?', [$d['country_id'], $try])->fetchColumn()) {
                 break;
             }
@@ -225,14 +239,19 @@ foreach ($dests as $n => $d) {
     if (!getenv('IMPORT_FIXTURES')) {
         $extract ? usleep($qids ? 300000 : 0) : sleep(4); // be polite to the public servers
     }
-}
-$log("{$added} restaurants added, {$updated} refreshed, {$pruned} weaker ones replaced, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . '.');
-
-foreach ($countryOk as $cid => $ok) {
-    if ($ok) {
-        DB::run('UPDATE countries SET rest_at = UTC_TIMESTAMP() WHERE id = ?', [$cid]);
+  } catch (\Throwable $e) {
+    // one bad record or a dropped database connection must not stop the whole run
+    $errors++;
+    $log("  {$d['name']} (id {$d['id']}): skipped after an error: " . mb_substr($e->getMessage(), 0, 200));
+    if ($errors > 50) {
+        $log('Too many errors; stopping. Destinations not reached are picked up next run.');
+        break;
     }
+  }
 }
+$markCountry($gridCid);
+$log("{$added} restaurants added, {$updated} refreshed, {$pruned} weaker ones replaced, {$moved} filed under a closer destination" . ($failed ? ", {$failed} destinations to retry next time" : '') . ($errors ? ", {$errors} skipped after errors" : '') . '.');
+
 
 // listed earlier under a river, range, park or region: removed unless reviewed
 $off = DB::run('DELETE r FROM restaurants r JOIN destinations d ON d.id = r.destination_id WHERE d.category NOT IN (' . EAT_CATS . ') AND r.rating_count = 0')->rowCount();
