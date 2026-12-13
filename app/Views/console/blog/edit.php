@@ -43,7 +43,10 @@ $ro = !$mayEdit; ?>
 .ed-side .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .cover{border:2px dashed #D9DAE3;border-radius:14px;min-height:150px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;overflow:hidden;position:relative;background:#FAFAFD}
 .cover img{width:100%;height:180px;object-fit:cover;display:block}
+.gem{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.gem textarea{min-height:64px}
 .cover.busy::after{content:'Uploading...';position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.85);font-weight:700;color:var(--ink)}
+.cover.making::after{content:'Gemini is making the picture...'}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips span{display:inline-flex;align-items:center;gap:6px;background:#EEF0F6;border-radius:99px;padding:4px 6px 4px 11px;font-size:13px;font-weight:700}
 .chips button{border:0;background:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;font-weight:800;line-height:1}
@@ -152,6 +155,18 @@ $ro = !$mayEdit; ?>
         <label for="cover_credit">Photo credit</label>
         <input type="text" id="cover_credit" name="cover_credit" value="<?= e((string) $post['cover_credit']) ?>" maxlength="200" placeholder="Your own photo, or the author and licence">
         <?php if ($post['cover_file'] && !$ro): ?><p class="hint"><a href="#" id="coverremove">Remove the cover photo</a></p><?php endif; ?>
+        <?php if (!$ro): ?>
+          <div class="gem">
+            <?php if ($imgReady): ?>
+              <label for="gemdesc">Or make one with Gemini <span class="muted" style="font-weight:600">(optional description)</span></label>
+              <textarea id="gemdesc" maxlength="600" placeholder="Left empty, the title and summary are used. For example: palm-lined beach at Palolem, Goa, turquoise water, colourful wooden boats"></textarea>
+              <button type="button" class="btn ghost small" id="gembtn">Make cover with Gemini</button>
+              <p class="hint" id="gemstate" aria-live="polite">Bright, realistic photo style, 16:9. Takes about 20 seconds. Credited as an AI-generated image.</p>
+            <?php elseif (\App\Core\Gate::can('settings')): ?>
+              <p class="hint">To make covers with Gemini, add a key in <a href="<?= cb() ?>/settings#images">Integrations, Cover images</a>.</p>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
       </div>
 
       <div class="card">

@@ -145,6 +145,28 @@
         markDirty();
       }, function () { cover.classList.remove('busy'); });
     });
+    var gb = $('gembtn');
+    if (gb) gb.addEventListener('click', function () {
+      var fd = new FormData();
+      fd.append('_csrf', csrf); fd.append('describe', $('gemdesc').value);
+      fd.append('title', ($('title') || {}).value || ''); fd.append('excerpt', ($('excerpt') || {}).value || '');
+      gb.disabled = true; cover.classList.add('busy', 'making');
+      var st = $('gemstate'), was = st.textContent; st.textContent = 'Working on it, about 20 seconds...';
+      var finish = function () { gb.disabled = false; cover.classList.remove('busy', 'making'); };
+      fetch(base + '/blog/ai-image', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          finish();
+          if (!j.ok) { st.textContent = j.error || 'Gemini could not make a picture.'; return; }
+          $('cover_file').value = j.file;
+          cover.innerHTML = '<img src="' + j.url + '" alt="">';
+          $('cover_credit').value = j.credit;
+          if (!$('cover_alt').value) $('cover_alt').value = (($('gemdesc').value || ($('title') || {}).value || '').slice(0, 190));
+          st.textContent = 'Done. Not right? Change the description and press the button again. Save the post to keep it.';
+          markDirty();
+        })
+        .catch(function () { finish(); st.textContent = was + ' (The request failed. Check your connection.)'; });
+    });
     var rm = $('coverremove');
     if (rm) rm.addEventListener('click', function (e) { e.preventDefault(); $('cover_file').value = ''; cover.innerHTML = '<span>Click to choose a photo</span>'; markDirty(); });
   }

@@ -11,6 +11,7 @@ foreach (Settings::GROUPS as $g => [, , $fs]) {
     $set = count(array_filter($secrets, static fn($k) => Settings::isSet($k)));
     $tabState[$g] = $set === count($secrets) ? 'on' : ($set ? 'part' : 'off');
 }
+$tabState['images'] = \App\Services\BlogImage::ready() ? 'on' : 'off'; // the AI key counts when the AI provider is Gemini
 $stateText = ['on' => 'Connected', 'part' => 'Partly set up', 'off' => 'Not set up'];
 ?>
 <style>

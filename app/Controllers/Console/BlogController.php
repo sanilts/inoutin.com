@@ -105,6 +105,7 @@ final class BlogController
             'canPublish' => Gate::can('blog.publish'),
             'mayEdit' => self::mayEdit($post),
             'aiReady' => Settings::isSet('ai_api_key'),
+            'imgReady' => \App\Services\BlogImage::ready(),
         ]);
     }
 
@@ -270,32 +271,42 @@ final class BlogController
             $o = (int) (@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
             $img = match ($o) { 3 => imagerotate($img, 180, 0), 6 => imagerotate($img, -90, 0), 8 => imagerotate($img, 90, 0), default => $img };
         }
-        $w = imagesx($img);
-        $h = imagesy($img);
-        if ($w > 2000) {
-            $nh = (int) round($h * 2000 / $w);
-            $small = imagecreatetruecolor(2000, $nh);
-            imagecopyresampled($small, $img, 0, 0, 0, 0, 2000, $nh, $w, $h);
-            imagedestroy($img);
-            $img = $small;
-            [$w, $h] = [2000, $nh];
-        } elseif (!imageistruecolor($img)) {
-            imagepalettetotruecolor($img);
-        }
-        $dir = STORAGE_PATH . '/media/b';
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0775, true);
-        }
-        $name = bin2hex(random_bytes(10));
-        imageinterlace($img, true);
-        $ok = imagejpeg($img, "{$dir}/{$name}.jpg", 82);
-        imagedestroy($img);
-        if (!$ok) {
+        $saved = \App\Services\BlogImage::save($img, (int) $me['id']);
+        if (!$saved) {
             View::json(['ok' => false, 'error' => 'The photo could not be saved on the server.'], 500);
             return;
         }
-        DB::run('INSERT INTO blog_images (file, width, height, uploaded_by) VALUES (?, ?, ?, ?)', [$name, $w, $h, $me['id']]);
-        View::json(['ok' => true, 'file' => $name, 'url' => "/media/b/{$name}.jpg", 'width' => $w, 'height' => $h]);
+        View::json(['ok' => true, 'url' => "/media/b/{$saved['file']}.jpg"] + $saved);
+    }
+
+    /** POST blog/ai-image : a cover image made by Google Gemini from a description (JSON) */
+    public function aiImage(): void
+    {
+        $me = Gate::require('blog.write');
+        if (!Session::checkCsrf()) {
+            View::json(['ok' => false, 'error' => 'The page had expired. Reload it and try again.'], 400);
+            return;
+        }
+        if (\App\Services\Throttle::tooMany('blog-ai-image', (string) $me['id'], 30, 60)) {
+            View::json(['ok' => false, 'error' => 'That is 30 images in the last hour. Try again later.'], 429);
+            return;
+        }
+        \App\Services\Throttle::hit('blog-ai-image', (string) $me['id']);
+        $desc = trim(mb_substr((string) ($_POST['describe'] ?? ''), 0, 600));
+        if ($desc === '') {
+            $desc = trim(mb_substr((string) ($_POST['title'] ?? '') . '. ' . (string) ($_POST['excerpt'] ?? ''), 0, 600), ' .');
+        }
+        if ($desc === '') {
+            View::json(['ok' => false, 'error' => 'Write a title first, or describe the picture you want.'], 400);
+            return;
+        }
+        $r = \App\Services\BlogImage::generate(\App\Services\BlogImage::prompt($desc), (int) $me['id']);
+        if (!$r['ok']) {
+            View::json($r, 502);
+            return;
+        }
+        \App\Services\Activity::log('Made a cover image with Gemini', 'blog');
+        View::json(['ok' => true, 'url' => "/media/b/{$r['file']}.jpg", 'file' => $r['file'], 'width' => $r['width'], 'height' => $r['height'], 'credit' => \App\Services\BlogImage::AI_CREDIT]);
     }
 
     /** GET blog/places?q= : destinations to link a post to (JSON) */

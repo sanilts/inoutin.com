@@ -32,6 +32,7 @@ $router->get($P . '/blog/{id}/edit', [BlogController::class, 'edit']);
 $router->post($P . '/blog/save', [BlogController::class, 'save']);
 $router->post($P . '/blog/{id}/delete', [BlogController::class, 'delete']);
 $router->post($P . '/blog/upload', [BlogController::class, 'upload']);
+$router->post($P . '/blog/ai-image', [BlogController::class, 'aiImage']);
 $router->post($P . '/blog/ai', [BlogController::class, 'ai']);
 $router->get($P . '/blog/places', [BlogController::class, 'places']);
 $router->get($P . '/blog/terms', [BlogController::class, 'terms']);

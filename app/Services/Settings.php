@@ -33,6 +33,10 @@ final class Settings
             'ai_api_key'  => ['API key', 'secret', 'Stored encrypted. Leave blank to keep the saved one.', ''],
             'ai_model'    => ['Model', 'text', 'For example claude-haiku-5-5 or claude-sonnet-5-5 (Anthropic), or the model name from your OpenAI or Gemini console.', 'claude-haiku-5-5'],
         ]],
+        'images' => ['Cover images', 'Makes blog cover photos with Google Gemini (Nano Banana) from the post editor. Get a key at aistudio.google.com, API keys. Each image costs a few cents and carries Google\'s invisible SynthID watermark; posts credit it as an AI-generated image.', [
+            'gemini_image_key'   => ['Gemini API key', 'secret', 'Leave empty to use the AI key above when the AI provider is Google Gemini. Stored encrypted.', ''],
+            'gemini_image_model' => ['Image model', 'select:gemini-3.1-flash-image=Nano Banana 2 (Gemini 3.1 Flash Image), good and quick|gemini-nano-banana-3=Nano Banana 3, newest|gemini-3-pro-image=Nano Banana Pro, best detail, costs more|gemini-3.1-flash-lite-image=Nano Banana 2 Lite, cheapest|gemini-2.5-flash-image=Gemini 2.5 Flash Image, older', '', 'gemini-3.1-flash-image'],
+        ]],
         'maps' => ['Maps and traffic', 'Travel times that account for traffic by time of day and day of week.', [
             'google_routes_key' => ['Google Routes API key', 'secret', 'From Google Cloud console: enable the Routes API, create a key restricted to the Routes API and this server\'s IP addresses. Stored encrypted.', ''],
             'routes_daily_cap'  => ['Daily limit for route lookups', 'number', 'Each place checked for one plan is one lookup; repeat trips come from the cache free. 1000 a day stays within the India free allowance (35,000 a month). Above the limit the planner shows estimates instead.', '1000'],
