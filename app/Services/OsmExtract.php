@@ -12,8 +12,9 @@ namespace App\Services;
 final class OsmExtract
 {
     public const INDEX_URL = 'https://download.geofabrik.de/index-v1-nogeom.json';
-    /** Country files bigger than this are taken region by region (the United States, for example) */
-    private const MAX_BYTES = 6_000_000_000;
+    /** Country files bigger than this are taken region by region when Geofabrik has regions (Germany by state, for example):
+     *  smaller files download more reliably and osmium needs far less memory for them */
+    private const MAX_BYTES = 1_000_000_000;
     private const KEEP_DAYS = 25;
     /** Only the tags Overpass::row() reads are kept in memory */
     private const TAGS = '/^(name|name:en|amenity|cuisine|addr:(housenumber|street|suburb|city|postcode)|phone|contact:phone|website|contact:website|opening_hours|reservation|outdoor_seating|wheelchair|wikidata|brand|brand:wikidata|wikimedia_commons|disused:amenity|diet:\w+)$/';
@@ -25,38 +26,46 @@ final class OsmExtract
     }
 
     /**
-     * All named restaurants and cafes in a country, as Overpass-style elements (type, id, lat, lon, tags).
+     * All named restaurants and cafes in a country, straight into a compact grid for near():
+     * each place is kept as a short JSON string (a few hundred bytes), so even big countries fit in a small server's memory.
+     * Regions already filtered in the last KEEP_DAYS are reused, so an interrupted country resumes where it stopped.
      * @param callable(string):void $log
-     * @return ?array null when the country's file could not be had
+     * @return ?array [grid, count], or null when part of the country could not be had (then nothing is changed)
      */
-    public static function country(string $iso2, callable $log): ?array
+    public static function countryGrid(string $iso2, callable $log): ?array
     {
         $urls = self::sources(strtoupper($iso2), $log);
         if (!$urls) {
             $log("  no OpenStreetMap download found for {$iso2}");
             return null;
         }
-        $out = [];
+        $files = [];
         foreach ($urls as $slug => $url) {
             $file = self::filtered($slug, $url, $log);
             if ($file === null) {
-                return null; // all or nothing for a country
+                $ok = false; // keep going: the regions that did work are saved for the next run
+                continue;
             }
+            $files[] = $file;
+        }
+        if (isset($ok)) {
+            return null; // all or nothing for a country
+        }
+        $grid = [];
+        $seen = [];
+        foreach ($files as $file) {
             foreach (self::read($file) as $k => $el) {
-                $out[$k] = $el;
+                if (isset($seen[$k])) {
+                    continue; // on the border of two regions
+                }
+                $seen[$k] = true;
+                $t = $el['tags'];
+                $flags = (isset($t['website'], $t['opening_hours']) ? 1 : 0) | (isset($t['wikidata']) ? 2 : 0);
+                $grid[(int) floor($el['lat'] / self::CELL) . ':' . (int) floor($el['lon'] / self::CELL)][] =
+                    [$el['lat'], $el['lon'], $flags, json_encode($el, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
             }
         }
-        return array_values($out);
-    }
-
-    /** Elements in buckets of CELL degrees, for near() */
-    public static function grid(array $els): array
-    {
-        $g = [];
-        foreach ($els as $el) {
-            $g[(int) floor($el['lat'] / self::CELL) . ':' . (int) floor($el['lon'] / self::CELL)][] = $el;
-        }
-        return $g;
+        return [$grid, count($seen)];
     }
 
     /**
@@ -71,16 +80,15 @@ final class OsmExtract
         $out = [];
         for ($a = (int) floor(($lat - $maxLat) / self::CELL); $a <= (int) floor(($lat + $maxLat) / self::CELL); $a++) {
             for ($b = (int) floor(($lon - $maxLon) / self::CELL); $b <= (int) floor(($lon + $maxLon) / self::CELL); $b++) {
-                foreach ($grid["{$a}:{$b}"] ?? [] as $el) {
-                    $dLat = abs($el['lat'] - $lat);
-                    $dLon = abs($el['lon'] - $lon);
-                    $t = $el['tags'];
+                foreach ($grid["{$a}:{$b}"] ?? [] as [$eLat, $eLon, $flags, $json]) {
+                    $dLat = abs($eLat - $lat);
+                    $dLon = abs($eLon - $lon);
                     foreach ($rings as [[$rLat, $rLon], $need]) {
                         if ($dLat > $rLat || $dLon > $rLon) {
                             continue;
                         }
-                        if ($need === null || ($need === 'doc' && isset($t['website'], $t['opening_hours'])) || ($need === 'wiki' && isset($t['wikidata']))) {
-                            $out[] = $el;
+                        if ($need === null || ($need === 'doc' && ($flags & 1)) || ($need === 'wiki' && ($flags & 2))) {
+                            $out[] = json_decode($json, true);
                             break;
                         }
                     }
@@ -251,10 +259,10 @@ final class OsmExtract
         return max(0, $n);
     }
 
-    /** Run a command (arguments escaped); true when it succeeded */
+    /** Run a command (arguments escaped) gently: one worker thread and low priority, so a small server keeps serving pages */
     private static function run(array $cmd): bool
     {
-        exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>&1', $out, $code);
+        exec('OSMIUM_POOL_THREADS=1 nice -n 10 ' . implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>&1', $out, $code);
         if ($code !== 0) {
             fwrite(STDERR, '  ' . implode(' ', array_slice($out, -3)) . "\n");
         }

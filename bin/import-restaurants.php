@@ -120,13 +120,13 @@ foreach ($dests as $n => $d) {
             $grid = null; // free the last country's restaurants before loading the next
             $t = microtime(true);
             $log("{$d['iso2']}: getting the country's restaurants...");
-            $all = \App\Services\OsmExtract::country((string) $d['iso2'], $log);
-            $grid = $all === null ? null : \App\Services\OsmExtract::grid($all);
-            $countryOk[$d['country_id']] = $all !== null;
-            if ($all !== null) {
-                $log(sprintf('%s: %d restaurants and cafes in OpenStreetMap (%.0f s)', $d['iso2'], count($all), microtime(true) - $t));
+            $got = \App\Services\OsmExtract::countryGrid((string) $d['iso2'], $log);
+            $grid = $got[0] ?? null;
+            $countryOk[$d['country_id']] = $got !== null;
+            if ($got !== null) {
+                $log(sprintf('%s: %d restaurants and cafes in OpenStreetMap (%.0f s, %d MB memory)', $d['iso2'], $got[1], microtime(true) - $t, memory_get_peak_usage(true) / 1048576));
             }
-            unset($all);
+            unset($got);
         }
         $els = $grid === null ? null : \App\Services\OsmExtract::near($grid, (float) $d['lat'], (float) $d['lon'], $city ? 4000 : 2500);
     } else {
