@@ -38,4 +38,11 @@ foreach (glob(STORAGE_PATH . '/media/v/*.jpg') ?: [] as $f) {
 }
 DB::run('DELETE FROM route_cache WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 30 DAY');
 DB::run('DELETE FROM route_usage WHERE day < UTC_DATE() - INTERVAL 90 DAY');
+// visit statistics 25 months, console activity 1 year, declined blog comments 180 days
+DB::run('DELETE FROM stats_views WHERE day < UTC_DATE() - INTERVAL 25 MONTH');
+DB::run('DELETE FROM stats_events WHERE day < UTC_DATE() - INTERVAL 25 MONTH');
+DB::run('DELETE FROM stats_visits WHERE day < UTC_DATE() - INTERVAL 25 MONTH');
+DB::run('DELETE FROM console_log WHERE created_at < UTC_TIMESTAMP() - INTERVAL 1 YEAR');
+DB::run("DELETE FROM post_comments WHERE status = 'declined' AND decided_at < UTC_TIMESTAMP() - INTERVAL 180 DAY");
+DB::run('DELETE FROM gsc_rows WHERE day < UTC_DATE() - INTERVAL 17 MONTH');
 echo gmdate('c') . " housekeeping: {$r} old declined reviews, {$t} email links, {$a} sign-in records, {$p} old plans, {$trips} unkept trips deleted\n";

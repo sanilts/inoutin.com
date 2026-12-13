@@ -18,7 +18,11 @@ $canonical   = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'inoutin.com') . strtok($_
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website">
+<meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
+<?php if (!empty($feed)): ?><link rel="alternate" type="application/rss+xml" title="inoutin blog" href="/blog/feed.xml">
+<?php endif; ?>
+<?php if (!is_console()): foreach (['google-site-verification' => 'google_site_verification', 'msvalidate.01' => 'bing_site_verification'] as $vName => $vKey): $vVal = trim((string) \App\Services\Settings::get($vKey)); if ($vVal !== '' && preg_match('/^[A-Za-z0-9_.-]{6,120}$/', $vVal)): ?><meta name="<?= $vName ?>" content="<?= e($vVal) ?>">
+<?php endif; endforeach; endif; ?>
 <meta property="og:site_name" content="inoutin">
 <meta property="og:title" content="<?= e($title) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
@@ -74,6 +78,25 @@ input,select,textarea{min-width:0}
   els.forEach(function (el) { io.observe(el); });
 })();
 </script>
-<?php require APP_PATH . '/Views/partials/partner-script.php'; ?>
+<?php if (!is_console() && !preg_match('#^/admin(/|$)#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH))) { require APP_PATH . '/Views/partials/partner-script.php'; } ?>
+<?php if (!is_console() && !\App\Services\Stats::skip()): ?>
+<script>
+/* inoutin visitor count: no cookies, no IP stored (see /privacy) */
+(function () { try {
+  var d = document, n = navigator, v = 0, vis = 0, last = Date.now(), hidden = d.visibilityState === 'hidden';
+  function send(o, cb) {
+    var b = JSON.stringify(o);
+    if (!cb && n.sendBeacon) { n.sendBeacon('/s', new Blob([b], { type: 'application/json' })); return; }
+    fetch('/s', { method: 'POST', body: b, headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(cb || function () {}).catch(function () {});
+  }
+  function tick() { if (!hidden) vis += Date.now() - last; last = Date.now(); }
+  function end() { tick(); if (v) send({ e: 'end', v: v, s: Math.round(vis / 1000) }); }
+  d.addEventListener('visibilitychange', function () { var was = hidden; tick(); hidden = d.visibilityState === 'hidden'; if (hidden && !was) end(); });
+  window.addEventListener('pagehide', end);
+  send({ e: 'v', p: location.pathname + location.search, r: d.referrer, w: screen.width, l: n.language, x: <?= (int) http_response_code() ?> }, function (j) { v = (j && j.v) || 0; });
+} catch (e) {} })();
+</script>
+<?php endif; ?>
 </body>
 </html>

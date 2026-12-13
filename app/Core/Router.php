@@ -43,6 +43,9 @@ final class Router
             }
         }
 
+        if ($method === 'GET' && \App\Repos\Redirects::follow($path)) {
+            return; // this address moved
+        }
         http_response_code(404);
         View::render('errors/404', ['title' => 'Page not found']);
     }

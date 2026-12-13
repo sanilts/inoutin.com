@@ -1,14 +1,12 @@
-<?php require APP_PATH . '/Views/partials/site-header.php';
+<?php $heading = 'Integrations'; require APP_PATH . '/Views/console/_top.php';
 use App\Services\Settings;
 $csrf = \App\Core\Session::csrfField();
 $me = \App\Core\Auth::user(); ?>
-<main class="wrap">
-  <?php require APP_PATH . '/Views/admin/_nav.php'; ?>
+<div class="cwrap">
   <div class="formwrap wide" style="margin-top:0">
-    <h1>Integrations</h1>
-    <p class="lead">Saved here, not in files on the server. Passwords and API keys are stored encrypted and are never shown again after saving.</p>
+        <p class="lead">Saved here, not in files on the server. Passwords and API keys are stored encrypted and are never shown again after saving.</p>
     <?php foreach (Settings::GROUPS as $group => [$gTitle, $gIntro, $fields]): ?>
-      <form class="box" id="<?= e($group) ?>" method="post" action="/admin/settings/<?= e($group) ?>" autocomplete="off"><?= $csrf ?>
+      <form class="box" id="<?= e($group) ?>" method="post" action="<?= cb() ?>/settings/<?= e($group) ?>" autocomplete="off"><?= $csrf ?>
         <h2><?= e($gTitle) ?></h2>
         <p class="note" style="margin:-6px 0 16px"><?= e($gIntro) ?></p>
         <?php foreach ($fields as $key => $fd): [$label, $type, $help] = $fd; $only = $fd[4] ?? ''; $val = (string) Settings::get($key); ?>
@@ -41,34 +39,39 @@ $me = \App\Core\Auth::user(); ?>
           pick.addEventListener('change', show); show();
         })();
         </script>
-        <form class="box" method="post" action="/admin/settings/test-mail" style="margin-top:-10px"><?= $csrf ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-mail" style="margin-top:-10px"><?= $csrf ?>
           <div class="field"><label for="to">Send a test email to</label><input type="email" id="to" name="to" value="<?= e($me['email'] ?? '') ?>"></div>
           <button class="btn ghost small" type="submit">Send test email</button>
         </form>
       <?php elseif ($group === 'maps'): ?>
-        <form class="box" method="post" action="/admin/settings/test-routes" style="margin-top:-10px"><?= $csrf ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-routes" style="margin-top:-10px"><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Asks Google for the drive from MG Road to Electronic City, Bengaluru, leaving now (one request, within the free monthly allowance).</p>
           <button class="btn ghost small" type="submit">Test traffic key</button>
         </form>
       <?php elseif ($group === 'viator'): ?>
-        <form class="box" method="post" action="/admin/settings/test-viator" style="margin-top:-10px"><?= $csrf ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-viator" style="margin-top:-10px"><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Asks Viator for three tours in Las Vegas with the saved key. After the first good test, run <code>php bin/viator-sync.php</code> on the server once to match Viator's destinations to ours (cron then refreshes it weekly).</p>
           <button class="btn ghost small" type="submit">Test Viator key</button>
         </form>
       <?php elseif ($group === 'ipzentra'): ?>
-        <form class="box" method="post" action="/admin/settings/test-ipzentra" style="margin-top:-10px"><?= $csrf ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-ipzentra" style="margin-top:-10px"><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Looks up 8.8.8.8 with the saved key (one lookup).</p>
           <button class="btn ghost small" type="submit">Test IPzentra key</button>
         </form>
+      <?php elseif ($group === 'searchconsole'): ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-search-console" style="margin-top:-10px"><?= $csrf ?>
+          <p class="note" style="margin:0 0 12px">Checks the key with Google and that it can see the property.</p>
+          <button class="btn ghost small" type="submit">Test Search Console</button>
+        </form>
       <?php elseif ($group === 'ai'): ?>
-        <form class="box" method="post" action="/admin/settings/test-ai" style="margin-top:-10px"><?= $csrf ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-ai" style="margin-top:-10px"><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Sends one tiny request with the saved settings (costs a fraction of a cent).</p>
           <button class="btn ghost small" type="submit">Test AI connection</button>
         </form>
       <?php endif; ?>
     <?php endforeach; ?>
   </div>
-</main>
+</div>
 <script>
 // saved keys show their first four characters; focusing the box clears it so a new key can be typed
 document.querySelectorAll('input.secret[data-mask]').forEach(function (i) {
@@ -78,4 +81,4 @@ document.querySelectorAll('input.secret[data-mask]').forEach(function (i) {
   i.addEventListener('blur', function () { if (i.value === '') { i.type = 'text'; i.value = mask; } });
 });
 </script>
-<?php require APP_PATH . '/Views/partials/site-footer.php'; ?>
+<?php require APP_PATH . '/Views/console/_bottom.php'; ?>

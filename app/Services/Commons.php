@@ -114,6 +114,12 @@ final class Commons
         if ($size === 's') {
             $path = self::derived($path, substr($path, 0, -4) . '-s.jpg', 360) ?? $path;
         }
+        self::serveFile($path);
+    }
+
+    /** Send a JPEG from our storage, as WebP when the browser accepts it, with long caching */
+    public static function serveFile(string $path): void
+    {
         $type = 'image/jpeg';
         if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'image/webp') && function_exists('imagewebp')) {
             $webp = self::derived($path, substr($path, 0, -4) . '.webp', null);
@@ -136,7 +142,7 @@ final class Commons
     }
 
     /** A smaller JPEG ($width) or a WebP copy ($width null, ending .webp) of a cached photo, made once */
-    private static function derived(string $src, string $dest, ?int $width): ?string
+    public static function derived(string $src, string $dest, ?int $width): ?string
     {
         if (is_file($dest) && filesize($dest) > 0 && filemtime($dest) >= filemtime($src)) {
             return $dest;

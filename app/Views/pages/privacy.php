@@ -18,6 +18,8 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <tr><td>A note in your session of the plans you made in this visit</td><td>When you build a trip</td><td>So only you can change them. It is kept with the <code>inoutin_sid</code> cookie and ends when the session does</td></tr>
 <tr><td>Clicks on partner links (which partner, which page, when). No name, IP address or cookie is stored with it</td><td>When you click "See prices on" a partner</td><td>To count which partners and places are useful, and to check commissions</td></tr>
 <tr><td>Your likely country, currency and time zone, worked out from your internet (IP) address</td><td>On your first page view, if this feature is switched on</td><td>To show prices in your currency, distances in km or miles, and places in your country first. Your IP address is sent to our IP lookup provider, IPzentra, which returns only the country, currency and time zone. We keep that result for up to 30 days against a coded (one-way hashed) form of your network, never your IP address itself, so the same network is not looked up again. You can set your own country and currency at the bottom of any page</td></tr>
+<tr><td>Blog comments you write, with your chosen name and the date</td><td>When you comment on a blog post</td><td>To publish your comment. Comments that our automatic checks flag (for example links or contact details) are read by an editor first</td></tr>
+<tr><td>Visit statistics: the pages viewed, how long, the site or campaign link you came from, your likely country, device type, browser, operating system, screen size and language</td><td>Every page view, unless you are a signed-in member of the inoutin team</td><td>To understand which pages and sources are useful and improve the site. No cookie is used and no IP address is stored. To count visitors, we make a one-way code from your network address and browser together with a random value that we replace every midnight (UTC) and never keep, so you can be recognised for one day at most and the code can never be turned back into your address</td></tr>
 <tr><td>Technical data: IP address, browser type, pages requested</td><td>Every visit (server logs)</td><td>To keep the site secure and working, and to stop abuse such as password guessing</td></tr>
 </table>
 <p>We do not ask for sensitive data and we do not buy data about you from others.</p>
@@ -27,11 +29,12 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <li><strong>Running your account and publishing your reviews:</strong> to provide the service you asked for (contract), and your consent when you sign up.</li>
 <li><strong>Security, fraud and fake-review prevention:</strong> our legitimate interest, and our legal duties to keep reviews honest.</li>
 <li><strong>Country and currency from your IP address:</strong> our legitimate interest in showing you prices and places that make sense where you are. It is never used to identify you, and you can override it at any time.</li>
+<li><strong>Visit statistics and blog comments:</strong> our legitimate interest in running and improving the site and its community. Statistics are anonymous: no cookies, no stored IP address and no tracking across days or across other websites.</li>
 <li><strong>Location in the planner:</strong> your consent, given by tapping to share it. You can refuse and type a place instead.</li>
 </ul>
 
 <h2 id="cookies">Cookies</h2>
-<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in, fill in a form or build a trip. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. If you choose a country and currency at the bottom of a page, we save your choice in a second cookie, <code>inoutin_locale</code>, for one year, because you asked us to remember it. We do not use analytics cookies.</p>
+<p>We set one cookie, <code>inoutin_sid</code>, only when you sign in, fill in a form or build a trip. It is strictly necessary to keep you signed in and to protect forms, so it does not need consent. If you choose a country and currency at the bottom of a page, we save your choice in a second cookie, <code>inoutin_locale</code>, for one year, because you asked us to remember it. We do not use analytics cookies: our visit statistics work without any cookie or similar identifier on your device.</p>
 <p><strong>Partner script, only if you accept.</strong> Our affiliate network, Travelpayouts, offers a script that can credit bookings to us when you follow our links to travel companies, switch ordinary links to affiliate links, and show travel offers. It may set cookies or similar identifiers. We load it only after you press "Accept" in the cookie box, and your choice is kept in your browser's storage, not on our servers. You can change it any time with "Cookie settings" at the bottom of every page. If you reject it, everything on inoutin still works.</p>
 <p>When you click a partner link you leave inoutin, and that partner's website may set its own cookies under its own privacy policy. Tours come from Viator: their photos are delivered from our own server, so your browser does not contact Viator until you choose to open a tour.</p>
 
@@ -48,6 +51,8 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <li>Trip plans you do not keep: 30 days. Kept trips: until you remove them or delete your account.</li>
 <li>Sign-in attempt records: 1 day. Unused email links: deleted after they expire.</li>
 <li>Server logs: up to 30 days.</li>
+<li>Visit statistics: up to 25 months, then deleted. They hold no IP address, name or cookie.</li>
+<li>Blog comments: until you delete your account, or until an editor removes them. Declined comments: 180 days.</li>
 </ul>
 
 <h2>Your rights</h2>

@@ -54,6 +54,7 @@ final class GoController
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);
+            \App\Services\Stats::event('partner', $p['slug']);
         }
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
@@ -73,6 +74,7 @@ final class GoController
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), 'restaurant', $rid);
+            \App\Services\Stats::event('partner', $p['slug']);
         }
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
@@ -99,6 +101,7 @@ final class GoController
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);
+            \App\Services\Stats::event('partner', $p['slug']);
         }
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');

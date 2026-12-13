@@ -73,6 +73,7 @@ final class AuthController
         Throttle::hit('signup', Throttle::ip());
         $id = Users::create($old['email'], $old['name'], $pass);
         Users::sendVerification(Users::byId($id));
+        \App\Services\Stats::event('signup');
         Auth::login($id);
         Session::flash('Welcome to inoutin. We have sent a link to ' . Users::normal($old['email']) . ' to confirm your email.');
         redirect($next);
@@ -265,6 +266,7 @@ final class AuthController
                                        LEFT JOIN destinations dd ON r.subject_type = \'destination\' AND dd.id = r.subject_id WHERE r.user_id = ?', [$u['id']])->fetchAll(),
             'helpful_votes' => DB::run('SELECT review_id, created_at FROM review_votes WHERE user_id = ?', [$u['id']])->fetchAll(),
             'reports_made'  => DB::run('SELECT review_id, reason, note, created_at FROM review_reports WHERE user_id = ?', [$u['id']])->fetchAll(),
+            'blog_comments' => DB::run('SELECT c.body, c.status, c.created_at, p.title AS post FROM post_comments c JOIN posts p ON p.id = c.post_id WHERE c.user_id = ?', [$u['id']])->fetchAll(),
             'trips'         => array_map(static fn($t) => ['link' => '/trip/' . $t['token'], 'title' => $t['title'], 'kept_at' => $t['saved_at'], 'plan' => json_decode((string) $t['plan'], true)],
                                    DB::run('SELECT token, title, saved_at, plan FROM trips WHERE user_id = ?', [$u['id']])->fetchAll()),
         ];

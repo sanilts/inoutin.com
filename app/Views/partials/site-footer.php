@@ -154,6 +154,7 @@ $footLine = 'M0 50' . $footWave(0, 540) . ' C546 50 550 48 562 49.5 C567 53 573 
           <li><a href="/plan">Plan a trip</a></li>
           <li><a href="/plan/nearby">Day out near me</a></li>
           <li><a href="/search">Search places</a></li>
+          <li><a href="/blog">Travel blog</a></li>
           <?php if ($footMe): ?><li><a href="/account">My trips and reviews</a></li>
           <?php else: ?><li><a href="/signup">Create a free account</a></li><li><a href="/signin">Sign in</a></li><?php endif; ?>
         </ul>

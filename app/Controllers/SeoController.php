@@ -33,6 +33,7 @@ final class SeoController
         for ($i = 1; $i <= max(1, (int) ceil($things / self::PER_FILE)); $i++) {
             $files[] = "/sitemaps/things-{$i}.xml";
         }
+        $files[] = '/sitemaps/blog.xml';
         $food = (int) DB::run('SELECT COUNT(*) FROM restaurants')->fetchColumn();
         for ($i = 1; $i <= (int) ceil($food / self::PER_FILE); $i++) {
             $files[] = "/sitemaps/restaurants-{$i}.xml";
@@ -71,6 +72,17 @@ final class SeoController
             $off = ((int) $m[1] - 1) * self::PER_FILE;
             foreach (DB::run('SELECT a.slug, c.slug AS cs FROM attractions a JOIN countries c ON c.id = a.country_id ORDER BY a.id LIMIT ' . self::PER_FILE . ' OFFSET ' . $off)->fetchAll() as $a) {
                 $urls[] = "/things-to-do/{$a['cs']}/{$a['slug']}";
+            }
+        }
+        if ($name === 'blog') {
+            $urls[] = '/blog';
+            foreach (DB::run('SELECT p.slug FROM posts p WHERE ' . \App\Repos\Posts::LIVE . ' ORDER BY p.publish_at DESC')->fetchAll(\PDO::FETCH_COLUMN) as $slug) {
+                $urls[] = '/blog/' . $slug;
+            }
+            foreach (\App\Repos\Posts::terms('category') as $c) {
+                if ((int) $c['live_posts'] > 0) {
+                    $urls[] = '/blog/category/' . $c['slug'];
+                }
             }
         }
         if (preg_match('/^restaurants-(\d{1,3})$/', $name, $m) && (int) $m[1] >= 1) {

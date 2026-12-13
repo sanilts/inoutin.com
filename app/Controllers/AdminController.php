@@ -14,18 +14,13 @@ use App\Services\Mailer;
 use App\Services\Routes;
 use App\Services\Settings;
 
-/** /admin : review moderation, integrations (SMTP, AI, maps) and company details. Admins only. */
+/** Console (console.inoutin.com, or /admin): overview, review moderation, integrations, partners, members and roles */
 final class AdminController
 {
+    /** Integrations, partners and members: admins only */
     private function admin(): array
     {
-        $u = Auth::requireUser();
-        if (!Auth::isAdmin()) {
-            http_response_code(404);
-            View::render('errors/404', ['title' => 'Page not found']);
-            exit;
-        }
-        return $u;
+        return \App\Core\Gate::require('admin');
     }
 
     private function page(string $view, array $data): void
@@ -43,7 +38,24 @@ final class AdminController
 
     public function dashboard(): void
     {
-        $this->admin();
+        $me = \App\Core\Gate::require('console');
+        $G = \App\Core\Gate::class;
+        $mine = $G::can('blog.all') ? null : (int) $me['id'];
+        $posts = \App\Repos\Posts::statusCounts($mine);
+        $recentPosts = \App\Repos\Posts::console(null, $mine)[0];
+        $visits = null;
+        if ($G::can('reports')) {
+            $visits = DB::run("SELECT
+                  (SELECT COUNT(DISTINCT visitor) FROM stats_visits WHERE day = UTC_DATE()) AS today,
+                  (SELECT COUNT(*) FROM stats_views WHERE day = UTC_DATE()) AS views_today,
+                  (SELECT COUNT(*) FROM stats_visits WHERE day > UTC_DATE() - INTERVAL 7 DAY) AS visits7,
+                  (SELECT COUNT(DISTINCT visitor) FROM stats_visits WHERE last_at > UTC_TIMESTAMP() - INTERVAL 5 MINUTE) AS live,
+                  (SELECT COUNT(*) FROM stats_events WHERE name = 'partner' AND day > UTC_DATE() - INTERVAL 7 DAY) AS partner7")->fetch();
+        }
+        if (!$G::can('admin')) {
+            $this->page('admin/dashboard', ['title' => 'Console | inoutin', 'stats' => null, 'setup' => [], 'posts' => $posts, 'recentPosts' => $recentPosts, 'visits' => $visits, 'activity' => []]);
+            return;
+        }
         $stats = DB::run("SELECT (SELECT COUNT(*) FROM users) AS members, (SELECT COUNT(*) FROM users WHERE created_at > UTC_TIMESTAMP() - INTERVAL 7 DAY) AS new_members,
                                  (SELECT COUNT(*) FROM reviews WHERE status = 'published') AS reviews, (SELECT COUNT(*) FROM attractions) AS things,
                                  (SELECT COUNT(*) FROM destinations) AS destinations")->fetch();
@@ -53,21 +65,24 @@ final class AdminController
         foreach (['ai_api_key' => 'AI', 'google_routes_key' => 'Maps and traffic', 'legal_operator' => 'Company and legal'] as $k => $label) {
             $setup[$label] = Settings::isSet($k);
         }
-        $this->page('admin/dashboard', ['title' => 'Admin | inoutin', 'stats' => $stats, 'setup' => $setup]);
+        $setup['Google Search Console'] = Settings::isSet('gsc_service_account');
+        $setup['Console address (console.inoutin.com)'] = (string) env('CONSOLE_URL', '') !== '';
+        $this->page('admin/dashboard', ['title' => 'Console | inoutin', 'stats' => $stats, 'setup' => $setup, 'posts' => $posts, 'recentPosts' => $recentPosts,
+            'visits' => $visits, 'activity' => \App\Services\Activity::recent(8)]);
     }
 
     /* ---------------------------------------------------------------- reviews */
     public function reviews(): void
     {
-        $this->admin();
+        \App\Core\Gate::require('reviews');
         $tab = in_array($_GET['tab'] ?? '', ['pending', 'reported', 'recent'], true) ? $_GET['tab'] : 'pending';
         $this->page('admin/reviews', ['title' => 'Reviews | Admin', 'tab' => $tab, 'rows' => Reviews::queue($tab)]);
     }
 
     public function decide(string $id): void
     {
-        $u = $this->admin();
-        $this->post('/admin/reviews');
+        $u = \App\Core\Gate::require('reviews');
+        $this->post(cb() . '/reviews');
         $r = ctype_digit($id) ? Reviews::find((int) $id) : null;
         $action = (string) ($_POST['action'] ?? '');
         if ($r && in_array($action, ['publish', 'reject', 'remove', 'keep'], true)) {
@@ -75,15 +90,17 @@ final class AdminController
                 DB::run('UPDATE review_reports SET resolved_at = UTC_TIMESTAMP() WHERE review_id = ? AND resolved_at IS NULL', [$r['id']]);
                 DB::run('UPDATE reviews SET report_count = 0 WHERE id = ?', [$r['id']]);
                 Session::flash('Reports cleared. The review stays published.');
+                \App\Services\Activity::log('review.keep', 'review #' . $r['id']);
             } else {
                 if ($action === 'reject' && $r['status'] === 'published') {
                     $action = 'remove';
                 }
                 Reviews::decide($r, $action, (string) ($_POST['reason'] ?? ''), (string) ($_POST['note'] ?? ''), (int) $u['id']);
                 Session::flash($action === 'publish' ? 'Published.' : 'Done. The author has been emailed the reason.');
+                \App\Services\Activity::log('review.' . $action, 'review #' . $r['id'], (string) ($_POST['reason'] ?? ''));
             }
         }
-        redirect('/admin/reviews?tab=' . rawurlencode((string) ($_POST['tab'] ?? 'pending')));
+        redirect(cb() . '/reviews?tab=' . rawurlencode((string) ($_POST['tab'] ?? 'pending')));
     }
 
     /* ---------------------------------------------------------------- integrations */
@@ -96,9 +113,9 @@ final class AdminController
     public function saveSettings(string $group): void
     {
         $this->admin();
-        $this->post('/admin/settings');
+        $this->post(cb() . '/settings');
         if (!isset(Settings::GROUPS[$group])) {
-            redirect('/admin/settings');
+            redirect(cb() . '/settings');
         }
         foreach (Settings::GROUPS[$group][2] as $key => [$label, $type]) {
             $val = trim((string) ($_POST[$key] ?? ''));
@@ -130,13 +147,14 @@ final class AdminController
             Settings::set($key, mb_substr($val, 0, 1000));
         }
         Session::flash(Settings::GROUPS[$group][0] . ' saved.');
-        redirect('/admin/settings#' . $group);
+        \App\Services\Activity::log('settings.save', Settings::GROUPS[$group][0]);
+        redirect(cb() . '/settings#' . $group);
     }
 
     public function testMail(): void
     {
         $u = $this->admin();
-        $this->post('/admin/settings#mail');
+        $this->post(cb() . '/settings#mail');
         $to = trim((string) ($_POST['to'] ?? '')) ?: $u['email'];
         if (!Mailer::configured()) {
             Session::flash('No sending service is fully set up yet, so the test was written to storage/logs/mail.log instead of being sent.', 'error');
@@ -146,47 +164,56 @@ final class AdminController
         } else {
             Session::flash('Sending failed: ' . (Mailer::$lastError ?? 'unknown error'), 'error');
         }
-        redirect('/admin/settings#mail');
+        redirect(cb() . '/settings#mail');
     }
 
     public function testAi(): void
     {
         $this->admin();
-        $this->post('/admin/settings#ai');
+        $this->post(cb() . '/settings#ai');
         $r = AI::complete('You are a test. Answer in five words or fewer.', 'Say hello to the inoutin team.', 40);
         Session::flash($r['ok'] ? 'AI is connected. It replied: ' . mb_substr(trim((string) $r['text']), 0, 120) : 'AI test failed: ' . $r['error'], $r['ok'] ? 'ok' : 'error');
-        redirect('/admin/settings#ai');
+        redirect(cb() . '/settings#ai');
     }
 
     public function testRoutes(): void
     {
         $this->admin();
-        $this->post('/admin/settings#maps');
+        $this->post(cb() . '/settings#maps');
         // MG Road to Electronic City, Bengaluru, leaving now
         $r = Routes::drive(12.9756, 77.6066, 12.8452, 77.6602);
         Session::flash($r['ok']
             ? "Google Routes is connected. MG Road to Electronic City, Bengaluru, leaving now: {$r['minutes']} min with traffic"
               . ($r['minutes_no_traffic'] !== null ? " ({$r['minutes_no_traffic']} min with empty roads)" : '') . ", {$r['km']} km."
             : 'Google Routes test failed: ' . $r['error'], $r['ok'] ? 'ok' : 'error');
-        redirect('/admin/settings#maps');
+        redirect(cb() . '/settings#maps');
     }
 
     public function testViator(): void
     {
         $this->admin();
-        $this->post('/admin/settings#viator');
+        $this->post(cb() . '/settings#viator');
         $r = \App\Services\Viator::test();
         Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
-        redirect('/admin/settings#viator');
+        redirect(cb() . '/settings#viator');
     }
 
     public function testIpzentra(): void
     {
         $this->admin();
-        $this->post('/admin/settings#ipzentra');
+        $this->post(cb() . '/settings#ipzentra');
         $r = \App\Services\IPzentra::test();
         Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
-        redirect('/admin/settings#ipzentra');
+        redirect(cb() . '/settings#ipzentra');
+    }
+
+    public function testSearchConsole(): void
+    {
+        $this->admin();
+        $this->post(cb() . '/settings#searchconsole');
+        $r = \App\Services\SearchConsole::test();
+        Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
+        redirect(cb() . '/settings#searchconsole');
     }
 
     /* ---------------------------------------------------------------- affiliate partners */
@@ -199,10 +226,10 @@ final class AdminController
     public function savePartner(string $slug): void
     {
         $this->admin();
-        $this->post('/admin/partners');
+        $this->post(cb() . '/partners');
         $p = Partners::bySlug($slug);
         if (!$p) {
-            redirect('/admin/partners');
+            redirect(cb() . '/partners');
         }
         $tpl = trim((string) ($_POST['link_template'] ?? ''));
         $wrap = trim((string) ($_POST['wrap_template'] ?? ''));
@@ -216,7 +243,7 @@ final class AdminController
         }
         if ($errors) {
             Session::flash($p['name'] . ' not saved: ' . implode('; ', $errors) . '.', 'error');
-            redirect('/admin/partners#p-' . $slug);
+            redirect(cb() . '/partners#p-' . $slug);
         }
         DB::run('UPDATE partners SET name = ?, enabled = ?, via = ?, affiliate_id = ?, link_template = ?, wrap_template = ?, sort = ? WHERE id = ?', [
             mb_substr($name !== '' ? $name : $p['name'], 0, 80), empty($_POST['enabled']) ? 0 : 1,
@@ -226,24 +253,25 @@ final class AdminController
             max(0, min(999, (int) ($_POST['sort'] ?? $p['sort']))), $p['id'],
         ]);
         $fresh = Partners::bySlug($slug);
+        \App\Services\Activity::log('partner.save', $fresh['name'], $fresh['enabled'] ? 'on' : 'off');
         if ($fresh['kind'] === 'tours') {
             Session::flash($fresh['name'] . ($fresh['enabled'] ? ' tours are switched on.' : ' tours are hidden.'), 'ok');
-            redirect('/admin/partners#p-' . $slug);
+            redirect(cb() . '/partners#p-' . $slug);
         }
         Session::flash($fresh['enabled'] && !Partners::ready($fresh)
             ? $fresh['name'] . (($fresh['via'] ?? null) === 'travelpayouts' ? ' saved, but it stays hidden until it has a link pattern and the Travelpayouts API token is saved.' : ' saved, but it stays hidden until it has a link and your affiliate ID.')
             : $fresh['name'] . ' saved.', $fresh['enabled'] && !Partners::ready($fresh) ? 'error' : 'ok');
-        redirect('/admin/partners#p-' . $slug);
+        redirect(cb() . '/partners#p-' . $slug);
     }
 
     /** POST /admin/partners/{slug}/test : ask Travelpayouts to make a tracked link for a sample address */
     public function testPartner(string $slug): void
     {
         $this->admin();
-        $this->post('/admin/partners');
+        $this->post(cb() . '/partners');
         $p = Partners::bySlug($slug);
         if (!$p) {
-            redirect('/admin/partners');
+            redirect(cb() . '/partners');
         }
         $tpl = trim((string) ($_POST['link_template'] ?? $p['link_template']));
         $sample = Partners::url(['link_template' => $tpl, 'via' => 'travelpayouts', 'affiliate_id' => '', 'wrap_template' => ''] + $p, [
@@ -258,22 +286,23 @@ final class AdminController
             $r = \App\Services\Travelpayouts::test((string) ($sample ?? $tpl));
             Session::flash($p['name'] . ': ' . $r['message'], $r['ok'] ? 'ok' : 'error');
         }
-        redirect('/admin/partners#p-' . $slug);
+        redirect(cb() . '/partners#p-' . $slug);
     }
 
     public function addPartner(): void
     {
         $this->admin();
-        $this->post('/admin/partners');
+        $this->post(cb() . '/partners');
         $name = trim((string) ($_POST['name'] ?? ''));
         $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
         if ($slug === '' || Partners::bySlug($slug)) {
             Session::flash('Give the partner a new, unique name.', 'error');
-            redirect('/admin/partners');
+            redirect(cb() . '/partners');
         }
         DB::run('INSERT INTO partners (slug, name, kind, sort) VALUES (?, ?, ?, 200)', [substr($slug, 0, 40), mb_substr($name, 0, 80), 'hotels']);
         Session::flash($name . ' added. Fill in its link below.');
-        redirect('/admin/partners#p-' . substr($slug, 0, 40));
+        \App\Services\Activity::log('partner.add', $name);
+        redirect(cb() . '/partners#p-' . substr($slug, 0, 40));
     }
 
     /* ---------------------------------------------------------------- members */
@@ -285,6 +314,27 @@ final class AdminController
                                 (SELECT COUNT(*) FROM reviews r WHERE r.user_id = u.id) AS reviews
                          FROM users u" . ($q !== '' ? ' WHERE u.email LIKE ? OR u.display_name LIKE ?' : '') . ' ORDER BY u.created_at DESC LIMIT 200',
             $q !== '' ? ["%{$q}%", "%{$q}%"] : [])->fetchAll();
-        $this->page('admin/members', ['title' => 'Members | Admin', 'rows' => $rows, 'q' => $q]);
+        $this->page('admin/members', ['title' => 'Members | Console', 'rows' => $rows, 'q' => $q]);
+    }
+
+    /** POST members/{id}/role : make someone a writer, editor or admin (or back to member) */
+    public function setRole(string $id): void
+    {
+        $me = $this->admin();
+        $this->post(cb() . '/members');
+        $role = (string) ($_POST['role'] ?? '');
+        $u = ctype_digit($id) ? DB::run('SELECT id, email, display_name, role FROM users WHERE id = ?', [(int) $id])->fetch() : null;
+        if (!$u || !isset(\App\Core\Gate::ROLES[$role])) {
+            Session::flash('That member or role was not found.', 'error');
+        } elseif ((int) $u['id'] === (int) $me['id'] && $role !== 'admin') {
+            Session::flash('You cannot take away your own admin role. Ask another admin.', 'error');
+        } elseif ($u['role'] === 'admin' && $role !== 'admin' && (int) DB::run("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn() <= 1) {
+            Session::flash('There must always be at least one admin.', 'error');
+        } else {
+            DB::run('UPDATE users SET role = ? WHERE id = ?', [$role, $u['id']]);
+            \App\Services\Activity::log('role.change', $u['email'], ($u['role'] ?? '') . ' to ' . $role);
+            Session::flash("{$u['display_name']} is now " . strtolower(\App\Core\Gate::ROLES[$role]) . '.');
+        }
+        redirect(cb() . '/members' . (($q = (string) ($_POST['q'] ?? '')) !== '' ? '?q=' . rawurlencode($q) : ''));
     }
 }

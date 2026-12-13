@@ -1,0 +1,466 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Console;
+
+use App\Core\Auth;
+use App\Core\DB;
+use App\Core\Gate;
+use App\Core\Session;
+use App\Core\View;
+use App\Repos\Posts;
+use App\Repos\Redirects;
+use App\Services\Activity;
+use App\Services\AI;
+use App\Services\HtmlClean;
+use App\Services\Settings;
+
+/**
+ * Blog in the console. Writers draft their own posts and send them for review; editors and admins publish,
+ * schedule, edit any post and look after categories, tags and comments.
+ */
+final class BlogController
+{
+    private function page(string $view, array $data): void
+    {
+        View::render($view, $data + ['robots' => 'noindex, nofollow', 'flash' => Session::takeFlash()]);
+    }
+
+    private function csrf(string $back): void
+    {
+        if (!Session::checkCsrf()) {
+            Session::flash('That form had expired. Please try again; nothing was lost if you copy your text first.', 'error');
+            redirect($back);
+        }
+    }
+
+    /** May the signed-in person change this post? Writers: only their own, and only before it is published. */
+    private static function mayEdit(array $post): bool
+    {
+        if (Gate::can('blog.all')) {
+            return true;
+        }
+        return (int) $post['author_id'] === (int) Auth::id() && in_array($post['status'], ['draft', 'review'], true);
+    }
+
+    /** Times in the console are in this zone (Integrations, Blog); stored in UTC */
+    public static function zone(): \DateTimeZone
+    {
+        try {
+            return new \DateTimeZone((string) (Settings::get('blog_timezone') ?: 'Asia/Kolkata'));
+        } catch (\Throwable $e) {
+            return new \DateTimeZone('Asia/Kolkata');
+        }
+    }
+
+    /* ---------------------------------------------------------------- list */
+    public function posts(): void
+    {
+        $me = Gate::require('blog.write');
+        $mine = Gate::can('blog.all') ? null : (int) $me['id'];
+        $status = isset(Posts::STATUSES[$_GET['status'] ?? '']) ? (string) $_GET['status'] : null;
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        [$rows, $total] = Posts::console($status, $mine, $q, $page);
+        $this->page('console/blog/posts', ['title' => 'Posts | Console', 'rows' => $rows, 'total' => $total, 'status' => $status, 'q' => $q, 'page' => $page,
+            'counts' => Posts::statusCounts($mine), 'mine' => $mine !== null]);
+    }
+
+    /* ---------------------------------------------------------------- editor */
+    public function create(): void
+    {
+        $me = Gate::require('blog.write');
+        $post = ['id' => 0, 'slug' => '', 'title' => '', 'excerpt' => '', 'body' => '', 'cover_file' => null, 'cover_alt' => '', 'cover_credit' => '',
+                 'status' => 'draft', 'publish_at' => null, 'author_id' => $me['id'], 'author' => $me['display_name'], 'category_id' => null,
+                 'seo_title' => '', 'seo_desc' => '', 'featured' => 0, 'comments_open' => 1, 'first_published_at' => null];
+        $this->editor($post, [], []);
+    }
+
+    public function edit(string $id): void
+    {
+        Gate::require('blog.write');
+        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
+        if (!$post || (!Gate::can('blog.all') && (int) $post['author_id'] !== (int) Auth::id())) {
+            Session::flash('That post was not found.', 'error');
+            redirect(cb() . '/blog');
+        }
+        $this->editor($post, Posts::tags((int) $post['id']), Posts::places((int) $post['id']));
+    }
+
+    private function editor(array $post, array $tags, array $places): void
+    {
+        $local = null;
+        if ($post['publish_at']) {
+            $local = (new \DateTime((string) $post['publish_at'], new \DateTimeZone('UTC')))->setTimezone(self::zone())->format('Y-m-d\TH:i');
+        }
+        $this->page('console/blog/edit', [
+            'title' => ($post['id'] ? 'Edit: ' . $post['title'] : 'Write a post') . ' | Console',
+            'post' => $post,
+            'tags' => implode(', ', array_column($tags, 'name')),
+            'places' => $places,
+            'categories' => Posts::terms('category'),
+            'allTags' => array_column(Posts::terms('tag'), 'name'),
+            'localAt' => $local,
+            'zone' => self::zone()->getName(),
+            'canPublish' => Gate::can('blog.publish'),
+            'mayEdit' => self::mayEdit($post),
+            'aiReady' => Settings::isSet('ai_api_key'),
+        ]);
+    }
+
+    /** POST blog/save : every button of the editor ends here; $_POST['do'] says which */
+    public function save(): void
+    {
+        $me = Gate::require('blog.write');
+        $id = (int) ($_POST['id'] ?? 0);
+        $back = $id ? cb() . '/blog/' . $id . '/edit' : cb() . '/blog/new';
+        $this->csrf($back);
+        $old = $id ? Posts::find($id) : null;
+        if ($id && (!$old || !self::mayEdit($old))) {
+            Session::flash('You cannot change this post. Published posts are edited by an editor.', 'error');
+            redirect(cb() . '/blog');
+        }
+        $do = (string) ($_POST['do'] ?? 'draft');
+        $publish = Gate::can('blog.publish');
+        $title = mb_substr(trim((string) ($_POST['title'] ?? '')), 0, 200);
+        if ($title === '') {
+            $title = 'Untitled post';
+        }
+        $body = HtmlClean::post((string) ($_POST['body'] ?? ''));
+        $text = HtmlClean::text($body);
+        $excerpt = mb_substr(trim((string) ($_POST['excerpt'] ?? '')), 0, 320);
+        if ($excerpt === '' && $text !== '') {
+            $excerpt = mb_strimwidth(preg_replace('/\s+/u', ' ', $text), 0, 220, '…');
+        }
+        $slugIn = slugify(str_replace(["'", '’'], '', (string) ($_POST['slug'] ?? '') ?: $title));
+        $slug = Posts::uniqueSlug($slugIn, $id);
+        $cat = ctype_digit((string) ($_POST['category_id'] ?? '')) ? (int) $_POST['category_id'] : null;
+        if ($cat && !DB::run("SELECT 1 FROM blog_terms WHERE id = ? AND type = 'category'", [$cat])->fetchColumn()) {
+            $cat = null;
+        }
+        $cover = preg_match('/^[a-z0-9]{8,40}$/', (string) ($_POST['cover_file'] ?? '')) ? (string) $_POST['cover_file'] : null;
+
+        // when, in the console's time zone
+        $at = null;
+        $atIn = trim((string) ($_POST['publish_at'] ?? ''));
+        if ($atIn !== '') {
+            try {
+                $at = (new \DateTime($atIn, self::zone()))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+            } catch (\Throwable $e) {
+                $at = null;
+            }
+        }
+        $status = $old['status'] ?? 'draft';
+        $note = 'Saved.';
+        switch ($do) {
+            case 'review':
+                $status = 'review';
+                $note = 'Sent for review. An editor will publish it.';
+                break;
+            case 'publish':
+                if (!$publish) {
+                    $status = 'review';
+                    $note = 'Sent for review. An editor will publish it.';
+                    break;
+                }
+                $nowUtc = gmdate('Y-m-d H:i:s');
+                if ($at !== null && $at > $nowUtc) {
+                    $status = 'scheduled';
+                    $note = 'Scheduled. It goes live on ' . (new \DateTime($at, new \DateTimeZone('UTC')))->setTimezone(self::zone())->format('j M Y, H:i') . ' (' . self::zone()->getName() . ').';
+                } else {
+                    $status = 'published';
+                    $at = $at ?? $nowUtc;
+                    $note = 'Published.';
+                }
+                break;
+            case 'unpublish':
+                if ($publish) {
+                    $status = 'draft';
+                    $note = 'Taken off the site. It is a draft again.';
+                }
+                break;
+            default: // save: keep the status; a writer's sent post stays sent
+                if (!$publish && $status === 'published') {
+                    $status = 'review';
+                }
+        }
+        if (in_array($status, ['published', 'scheduled'], true) && $at === null) {
+            $at = gmdate('Y-m-d H:i:s');
+        }
+        $vals = [
+            'slug' => $slug, 'title' => $title, 'excerpt' => $excerpt, 'body' => $body, 'cover_file' => $cover,
+            'cover_alt' => mb_substr(trim((string) ($_POST['cover_alt'] ?? '')), 0, 200) ?: null,
+            'cover_credit' => mb_substr(trim((string) ($_POST['cover_credit'] ?? '')), 0, 200) ?: null,
+            'status' => $status, 'publish_at' => $at, 'category_id' => $cat,
+            'seo_title' => mb_substr(trim((string) ($_POST['seo_title'] ?? '')), 0, 70) ?: null,
+            'seo_desc' => mb_substr(trim((string) ($_POST['seo_desc'] ?? '')), 0, 170) ?: null,
+            'reading_min' => Posts::readingMinutes($text),
+            'featured' => $publish ? (int) !empty($_POST['featured']) : (int) ($old['featured'] ?? 0),
+            'comments_open' => (int) !empty($_POST['comments_open']),
+        ];
+        if ($status === 'published' && empty($old['first_published_at'])) {
+            $vals['first_published_at'] = gmdate('Y-m-d H:i:s');
+        }
+        if ($id) {
+            DB::run('UPDATE posts SET ' . implode(', ', array_map(static fn($k) => "{$k} = ?", array_keys($vals))) . ' WHERE id = ?', [...array_values($vals), $id]);
+        } else {
+            $vals['author_id'] = (int) $me['id'];
+            DB::run('INSERT INTO posts (' . implode(', ', array_keys($vals)) . ') VALUES (' . implode(', ', array_fill(0, count($vals), '?')) . ')', array_values($vals));
+            $id = (int) DB::pdo()->lastInsertId();
+        }
+        if ($publish && ctype_digit((string) ($_POST['author_id'] ?? '')) && (int) $_POST['author_id'] !== (int) ($old['author_id'] ?? 0)) {
+            DB::run("UPDATE posts SET author_id = ? WHERE id = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND role IN ('writer','editor','admin'))", [(int) $_POST['author_id'], $id, (int) $_POST['author_id']]);
+        }
+        Posts::setTags($id, (string) ($_POST['tags'] ?? ''));
+        Posts::setPlaces($id, array_map('intval', (array) ($_POST['places'] ?? [])));
+        // a published post that changed address keeps its old address working
+        if ($old && $old['slug'] !== $slug && !empty($old['first_published_at'])) {
+            Redirects::add('/blog/' . $old['slug'], '/blog/' . $slug, true, (int) $me['id']);
+        }
+        Activity::log('post.' . $do, $title, Posts::STATUSES[$status] ?? $status);
+        Session::flash($note);
+        redirect(cb() . '/blog/' . $id . '/edit');
+    }
+
+    public function delete(string $id): void
+    {
+        Gate::require('blog.write');
+        $this->csrf(cb() . '/blog');
+        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
+        if (!$post || !(Gate::can('blog.publish') || ((int) $post['author_id'] === (int) Auth::id() && $post['status'] === 'draft'))) {
+            Session::flash('You cannot delete that post.', 'error');
+            redirect(cb() . '/blog');
+        }
+        DB::run('DELETE FROM posts WHERE id = ?', [$post['id']]);
+        Activity::log('post.delete', $post['title']);
+        Session::flash('"' . $post['title'] . '" deleted.');
+        redirect(cb() . '/blog');
+    }
+
+    /* ---------------------------------------------------------------- photos */
+    /** POST blog/upload : a photo for a post (JSON). Re-encoded as JPEG, which also strips camera data such as GPS. */
+    public function upload(): void
+    {
+        $me = Gate::require('blog.write');
+        if (!Session::checkCsrf()) {
+            View::json(['ok' => false, 'error' => 'The page had expired. Reload it and try again.'], 400);
+            return;
+        }
+        $f = $_FILES['photo'] ?? null;
+        if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+            View::json(['ok' => false, 'error' => 'No photo arrived. Photos up to 15 MB work.'], 400);
+            return;
+        }
+        if ($f['size'] > 15 * 1048576) {
+            View::json(['ok' => false, 'error' => 'That photo is over 15 MB.'], 400);
+            return;
+        }
+        $info = @getimagesize($f['tmp_name']);
+        $types = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp', IMAGETYPE_GIF => 'imagecreatefromgif'];
+        if (!$info || !isset($types[$info[2]]) || $info[0] < 200 || $info[1] < 150 || $info[0] * $info[1] > 50_000_000) {
+            View::json(['ok' => false, 'error' => 'Please use a JPEG, PNG or WebP photo at least 200 pixels wide.'], 400);
+            return;
+        }
+        $img = @$types[$info[2]]($f['tmp_name']);
+        if (!$img) {
+            View::json(['ok' => false, 'error' => 'That photo could not be read.'], 400);
+            return;
+        }
+        if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) { // turn phone photos the right way up
+            $o = (int) (@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
+            $img = match ($o) { 3 => imagerotate($img, 180, 0), 6 => imagerotate($img, -90, 0), 8 => imagerotate($img, 90, 0), default => $img };
+        }
+        $w = imagesx($img);
+        $h = imagesy($img);
+        if ($w > 2000) {
+            $nh = (int) round($h * 2000 / $w);
+            $small = imagecreatetruecolor(2000, $nh);
+            imagecopyresampled($small, $img, 0, 0, 0, 0, 2000, $nh, $w, $h);
+            imagedestroy($img);
+            $img = $small;
+            [$w, $h] = [2000, $nh];
+        } elseif (!imageistruecolor($img)) {
+            imagepalettetotruecolor($img);
+        }
+        $dir = STORAGE_PATH . '/media/b';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $name = bin2hex(random_bytes(10));
+        imageinterlace($img, true);
+        $ok = imagejpeg($img, "{$dir}/{$name}.jpg", 82);
+        imagedestroy($img);
+        if (!$ok) {
+            View::json(['ok' => false, 'error' => 'The photo could not be saved on the server.'], 500);
+            return;
+        }
+        DB::run('INSERT INTO blog_images (file, width, height, uploaded_by) VALUES (?, ?, ?, ?)', [$name, $w, $h, $me['id']]);
+        View::json(['ok' => true, 'file' => $name, 'url' => "/media/b/{$name}.jpg", 'width' => $w, 'height' => $h]);
+    }
+
+    /** GET blog/places?q= : destinations to link a post to (JSON) */
+    public function places(): void
+    {
+        Gate::require('blog.write');
+        $q = trim((string) ($_GET['q'] ?? ''));
+        if (mb_strlen($q) < 2) {
+            View::json([]);
+            return;
+        }
+        $rows = DB::run('SELECT d.id, d.name, c.name AS country FROM destinations d JOIN countries c ON c.id = d.country_id
+                         WHERE d.name LIKE ? ORDER BY d.name = ? DESC, d.sitelinks DESC LIMIT 12', [addcslashes($q, '%_\\') . '%', $q])->fetchAll();
+        View::json(array_map(static fn($r) => ['id' => (int) $r['id'], 'label' => $r['name'] . ', ' . $r['country']], $rows));
+    }
+
+    /* ---------------------------------------------------------------- AI help */
+    /** POST blog/ai : draft, improve, headlines or search details, from the AI provider set up in Integrations (JSON) */
+    public function ai(): void
+    {
+        Gate::require('blog.write');
+        if (!Session::checkCsrf()) {
+            View::json(['ok' => false, 'error' => 'The page had expired. Reload it and try again.'], 400);
+            return;
+        }
+        $do = (string) ($_POST['do'] ?? '');
+        $title = mb_substr(trim((string) ($_POST['title'] ?? '')), 0, 200);
+        $brief = mb_substr(trim((string) ($_POST['brief'] ?? '')), 0, 2000);
+        $body = mb_substr(HtmlClean::post((string) ($_POST['body'] ?? '')), 0, 40000);
+        $places = mb_substr(trim((string) ($_POST['places'] ?? '')), 0, 400);
+        $system = 'You write for inoutin.com, a friendly travel site that helps people plan day outings and holidays. '
+            . 'Write in clear, warm, plain English for travellers from many countries. Short paragraphs. Never use em dashes; use commas or full stops instead. '
+            . 'Do not invent facts you cannot be sure of, such as prices, opening hours, phone numbers or exact distances: write them as [check: what to confirm] so an editor can verify them. '
+            . 'Do not mention that you are an AI.';
+        $html = 'Reply with HTML only, using just <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em> and <blockquote>. No <h1>, no title, no markdown, no code fences.';
+        switch ($do) {
+            case 'draft':
+                if ($title === '' && $brief === '') {
+                    View::json(['ok' => false, 'error' => 'Give the post a title or write a few words about it first.']);
+                    return;
+                }
+                $prompt = "Write a blog post of about 900 words.\nTitle: {$title}\n" . ($places !== '' ? "Places it is about: {$places}\n" : '')
+                    . ($brief !== '' ? "Notes from the editor:\n{$brief}\n" : '') . "Use 4 to 6 sections with <h2> headings, practical tips travellers can act on, and a short closing paragraph.\n{$html}";
+                $max = 2600;
+                break;
+            case 'improve':
+                if (HtmlClean::text($body) === '') {
+                    View::json(['ok' => false, 'error' => 'There is no text to improve yet.']);
+                    return;
+                }
+                $prompt = "Improve this blog post: clearer, friendlier, better flow, fix grammar and spelling. Keep its meaning, facts, headings, links and length about the same.\n{$html} Keep any <a> links and <figure> or <img> elements exactly as they are.\n\nPost:\n{$body}";
+                $max = 3500;
+                break;
+            case 'headlines':
+                $prompt = "Suggest 6 headlines for this travel blog post. Each under 65 characters, specific and inviting, no clickbait, no em dashes. Reply with one headline per line and nothing else.\n"
+                    . "Current title: {$title}\n" . ($brief !== '' ? "Notes: {$brief}\n" : '') . 'Post: ' . mb_substr(HtmlClean::text($body), 0, 3000);
+                $max = 400;
+                break;
+            case 'seo':
+                $prompt = "For this travel blog post, reply with JSON only, no other text, with these keys:\n"
+                    . '"seo_title" (under 60 characters, for search results), "seo_desc" (140 to 155 characters, inviting, for search results), '
+                    . '"excerpt" (one or two sentences for the blog list, under 200 characters), "slug" (a short web address, lowercase words joined by hyphens), '
+                    . '"tags" (an array of 3 to 6 short tags).' . "\nTitle: {$title}\nPost: " . mb_substr(HtmlClean::text($body), 0, 5000);
+                $max = 600;
+                break;
+            default:
+                View::json(['ok' => false, 'error' => 'Unknown request.'], 400);
+                return;
+        }
+        $r = AI::complete($system, $prompt, $max);
+        if (!$r['ok']) {
+            View::json(['ok' => false, 'error' => $r['error'] ?? 'The AI provider did not answer.']);
+            return;
+        }
+        $text = trim((string) preg_replace('/^```(?:html|json)?\s*|\s*```$/m', '', (string) $r['text']));
+        Activity::log('post.ai', $title ?: 'untitled', $do);
+        if ($do === 'seo') {
+            $j = json_decode((string) (preg_match('/\{.*\}/s', $text, $m) ? $m[0] : $text), true);
+            if (!is_array($j)) {
+                View::json(['ok' => false, 'error' => 'The answer could not be read. Try again.']);
+                return;
+            }
+            $dash = static fn($v) => trim((string) preg_replace('/\s*—\s*/u', ', ', (string) $v));
+            View::json(['ok' => true, 'seo_title' => mb_substr($dash($j['seo_title'] ?? ''), 0, 70), 'seo_desc' => mb_substr($dash($j['seo_desc'] ?? ''), 0, 170),
+                'excerpt' => mb_substr($dash($j['excerpt'] ?? ''), 0, 320), 'slug' => slugify((string) ($j['slug'] ?? '')),
+                'tags' => implode(', ', array_slice(array_map(static fn($t) => mb_substr(trim((string) $t), 0, 40), (array) ($j['tags'] ?? [])), 0, 6))]);
+            return;
+        }
+        if ($do === 'headlines') {
+            $lines = array_values(array_filter(array_map(static fn($l) => trim((string) preg_replace(['/^\s*(\d+[.)]|[-*•])\s*/u', '/\s*—\s*/u'], ['', ', '], $l), " \"'"), explode("\n", $text))));
+            View::json(['ok' => true, 'headlines' => array_slice($lines, 0, 8)]);
+            return;
+        }
+        View::json(['ok' => true, 'html' => HtmlClean::post($text)]);
+    }
+
+    /* ---------------------------------------------------------------- categories and tags */
+    public function terms(): void
+    {
+        Gate::require('blog.terms');
+        $this->page('console/blog/terms', ['title' => 'Categories and tags | Console', 'categories' => Posts::terms('category'), 'tags' => Posts::terms('tag')]);
+    }
+
+    public function saveTerm(): void
+    {
+        Gate::require('blog.terms');
+        $this->csrf(cb() . '/blog/terms');
+        $id = (int) ($_POST['id'] ?? 0);
+        $type = ($_POST['type'] ?? '') === 'tag' ? 'tag' : 'category';
+        if (!empty($_POST['delete']) && $id) {
+            $t = DB::run('SELECT name FROM blog_terms WHERE id = ?', [$id])->fetchColumn();
+            DB::run('DELETE FROM blog_terms WHERE id = ?', [$id]);
+            Activity::log('term.delete', (string) $t);
+            Session::flash('"' . $t . '" deleted. Its posts keep their other categories and tags.');
+            redirect(cb() . '/blog/terms');
+        }
+        $name = mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 80);
+        if ($name === '') {
+            Session::flash('Give it a name.', 'error');
+            redirect(cb() . '/blog/terms');
+        }
+        $slug = slugify((string) ($_POST['slug'] ?? '') ?: $name);
+        $desc = mb_substr(trim((string) ($_POST['description'] ?? '')), 0, 300) ?: null;
+        $sort = (int) ($_POST['sort'] ?? 0);
+        $clash = DB::run('SELECT id FROM blog_terms WHERE type = ? AND slug = ? AND id <> ?', [$type, $slug, $id])->fetchColumn();
+        if ($clash) {
+            Session::flash('There is already one with that address.', 'error');
+            redirect(cb() . '/blog/terms');
+        }
+        if ($id) {
+            $old = DB::run('SELECT slug FROM blog_terms WHERE id = ?', [$id])->fetchColumn();
+            DB::run('UPDATE blog_terms SET name = ?, slug = ?, description = ?, sort = ? WHERE id = ?', [$name, $slug, $desc, $sort, $id]);
+            if ($old && $old !== $slug) {
+                Redirects::add("/blog/{$type}/{$old}", "/blog/{$type}/{$slug}", true, Auth::id());
+            }
+        } else {
+            DB::run('INSERT INTO blog_terms (type, name, slug, description, sort) VALUES (?, ?, ?, ?, ?)', [$type, $name, $slug, $desc, $sort]);
+        }
+        Activity::log('term.save', $name, $type);
+        Session::flash('"' . $name . '" saved.');
+        redirect(cb() . '/blog/terms');
+    }
+
+    /* ---------------------------------------------------------------- comments */
+    public function comments(): void
+    {
+        Gate::require('comments');
+        $tab = ($_GET['tab'] ?? '') === 'recent' ? 'recent' : 'pending';
+        $this->page('console/blog/comments', ['title' => 'Comments | Console', 'tab' => $tab, 'rows' => Posts::commentQueue($tab), 'pending' => Posts::pendingComments()]);
+    }
+
+    public function decideComment(string $id): void
+    {
+        Gate::require('comments');
+        $this->csrf(cb() . '/blog/comments');
+        $do = (string) ($_POST['do'] ?? '');
+        if (ctype_digit($id) && in_array($do, ['publish', 'decline', 'delete'], true)) {
+            if ($do === 'delete') {
+                DB::run('DELETE FROM post_comments WHERE id = ?', [(int) $id]);
+            } else {
+                DB::run('UPDATE post_comments SET status = ?, decided_at = UTC_TIMESTAMP() WHERE id = ?', [$do === 'publish' ? 'published' : 'declined', (int) $id]);
+            }
+            Activity::log('comment.' . $do, 'comment #' . (int) $id);
+            Session::flash(['publish' => 'Comment published.', 'decline' => 'Comment declined; it stays hidden.', 'delete' => 'Comment deleted.'][$do]);
+        }
+        redirect(cb() . '/blog/comments' . (($_POST['tab'] ?? '') === 'recent' ? '?tab=recent' : ''));
+    }
+}

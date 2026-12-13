@@ -60,19 +60,47 @@ Run as root on a fresh Ubuntu droplet, in order:
 4. `deploy/setup/03-app.sh`: database, user, `.env`, first migration
 5. `deploy/setup/04-nginx-ssl.sh`: nginx site and Let's Encrypt SSL
 6. `deploy/setup/05-deploy-command.sh`: installs `inoutin-deploy`
+7. `deploy/setup/06-nginx-speed.sh`: compression and browser caching
+8. `deploy/setup/07-console.sh`: console.inoutin.com (DNS check, nginx, SSL, `CONSOLE_URL`, Search Console cron). Needs a DNS A record `console` pointing at the droplet first.
 
 ## Brand
 
 - Hibiscus `#F0306E` (primary), Ink `#0E1024`, White
 - Logo: continuous-line round-trip pin, files in `public/assets/img/`
 
-## Members, reviews and admin
+## Members, reviews and the console
 
 - Members sign up at `/signup` (18+, accept terms), confirm their email, then can review any thing to do. One review per place; authors can edit or delete. Automatic checks (links, contact details, offensive words, capitals, copied text, bursts) hold a review for a person; star ratings never affect checks.
-- Admin area `/admin`: review queue (held and reported), integrations (email by SMTP or the API of Postmark, SendGrid, Mailgun, Amazon SES, Brevo, Resend, Mailjet or SparkPost; AI provider, Google Routes key, company and legal details), members. Secrets are encrypted with libsodium using `storage/app.key` (or `APP_KEY` in `.env`).
-- Make an admin after signing up on the site: `php bin/make-admin.php you@example.com`
-- Daily clean-up (declined reviews after 180 days, expired links, old sign-in records): `bin/housekeeping.php`, run by cron.
+- The console lives at `console.inoutin.com` (set `CONSOLE_URL` in `.env`; `/admin` then forwards there with a 301). Without `CONSOLE_URL` the same pages are served under `/admin`. Console pages send `X-Robots-Tag: noindex` and load no partner scripts.
+- Roles (`App\Core\Gate`): member, writer (writes own posts, sends them for review), editor (publishes, schedules, all posts, categories and tags, comments, reviews, reports), admin (everything: settings, partners, members and roles, site health, redirects, activity). Change a role under Members and roles; the last admin cannot be removed.
+- Make the first admin after signing up on the site: `php bin/make-admin.php you@example.com`
+- Integrations: email by SMTP or the API of Postmark, SendGrid, Mailgun, Amazon SES, Brevo, Resend, Mailjet or SparkPost; AI provider, Google Routes key, Google Search Console, company and legal details. Secrets are encrypted with libsodium using `storage/app.key` (or `APP_KEY` in `.env`).
+- Daily clean-up (declined reviews and comments after 180 days, expired links, old sign-in records, visitor statistics after 25 months, Search Console rows after 17 months, activity log after a year): `bin/housekeeping.php`, run by cron.
 - Policy pages: `/privacy`, `/terms`, `/review-guidelines`. Bump `Users::TERMS_VERSION` when they change materially.
+
+## Blog
+
+- Public at `/blog` with category and tag pages, an RSS feed (`/blog/feed.xml`), `/sitemaps/blog.xml` and BlogPosting structured data. Posts linked to places also show under "From the blog" on those destination pages.
+- Console editor: formatting toolbar, photos (re-encoded to JPEG, metadata removed, stored in `storage/media/b/`), cover photo with credit, slug, search title and description with a Google preview, places, tags, featured, comments on or off. AI help (draft, improve, headlines, search text) uses the AI provider from Integrations.
+- Statuses: draft, review, scheduled, published. Scheduled times use the `blog_timezone` setting. Changing a published post's address adds a redirect automatically.
+- Comments need a signed-in member with a confirmed email. Comments with links, contact details, offensive words, all capitals, repeats, or from first-time commenters wait for an editor.
+
+## Visitor statistics (console, Visitors)
+
+- First-party and cookieless: a small beacon posts to `/s`. A visitor is a hash of IP, browser and a salt that changes every day, so no one can be followed across days and nothing is stored on the device. Bots, the console and signed-in team members are not counted.
+- Reports: visitors, visits, page views, bounce, time on site, partner clicks, conversion; where visits come from (channel, source, campaign, AI assistants), pages, entry and exit pages, 404s, countries, devices, browsers, languages, searches on the site; comparison with the period before; filters; live view; CSV export.
+- Partner clicks report: clicks on affiliate links by partner, page and destination.
+
+## Google Search Console
+
+- Verify the property with the code in Integrations (or DNS). Create a Google Cloud service account, enable the Search Console API, add the service account's email as a user on the property, paste its JSON key in Integrations and press Test.
+- `bin/search-console.php` imports searches, pages, countries and devices nightly (last 5 days); first run `--days=480` for 16 months of history. The report shows top searches, pages, positions and "quick wins" (searches on page 2).
+
+## Site tools (console)
+
+- Site health: disk, memory, load, database size, table counts, import runs, error log tail, revision.
+- Redirects: 301s for moved addresses (chains collapse automatically), with hit counts.
+- Activity log: who changed what in the console.
 
 ## Hotels: affiliate partners
 

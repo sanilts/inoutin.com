@@ -74,6 +74,7 @@ final class ReviewController
             return;
         }
         $status = Reviews::save((int) $u['id'], $s['type'], $s['id'], $v, $mine);
+        \App\Services\Stats::event('review', $s['type'] . ': ' . $s['name'], $s['url']);
         Session::flash($status === 'published'
             ? 'Thanks, your review is live.'
             : 'Thanks. Your review is waiting for a person to read it, which usually takes a day or two. We will email you if it cannot be published.');

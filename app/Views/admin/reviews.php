@@ -1,11 +1,10 @@
-<?php require APP_PATH . '/Views/partials/site-header.php';
+<?php $heading = 'Reviews'; require APP_PATH . '/Views/console/_top.php';
 use App\Repos\Reviews;
 $csrf = \App\Core\Session::csrfField();
 $tabs = ['pending' => 'Waiting for a check (' . (int) ($counts['pending'] ?? 0) . ')', 'reported' => 'Reported (' . (int) ($counts['reported'] ?? 0) . ')', 'recent' => 'Last 14 days']; ?>
-<main class="wrap">
-  <?php require APP_PATH . '/Views/admin/_nav.php'; ?>
+<div class="cwrap">
   <nav class="filters" aria-label="Queues">
-    <?php foreach ($tabs as $k => $label): ?><a href="/admin/reviews?tab=<?= e($k) ?>"<?= $tab === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?></a><?php endforeach; ?>
+    <?php foreach ($tabs as $k => $label): ?><a href="<?= cb() ?>/reviews?tab=<?= e($k) ?>"<?= $tab === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?></a><?php endforeach; ?>
   </nav>
   <p class="note">Judge every review by the <a href="/review-guidelines">review guidelines</a> only. Never reject a review because it is negative. Rejecting or removing emails the author the reason you choose.</p>
   <?php if (!$rows): ?><div class="box"><p style="margin:0">Nothing here.</p></div><?php endif; ?>
@@ -19,7 +18,7 @@ $tabs = ['pending' => 'Waiting for a check (' . (int) ($counts['pending'] ?? 0) 
       <?php if ($r['status_reason']): ?><p class="note" style="margin:0 0 6px"><strong>Reason given:</strong> <?= e($r['status_reason']) ?></p><?php endif; ?>
       <div style="margin:8px 0"><?php $value = (int) $r['rating']; require APP_PATH . '/Views/partials/stars.php'; ?> <strong><?= e($r['title']) ?></strong></div>
       <p style="white-space:pre-line;margin:0 0 14px"><?= e($r['body']) ?></p>
-      <form method="post" action="/admin/reviews/<?= (int) $r['id'] ?>" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><?= $csrf ?>
+      <form method="post" action="<?= cb() ?>/reviews/<?= (int) $r['id'] ?>" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><?= $csrf ?>
         <input type="hidden" name="tab" value="<?= e($tab) ?>">
         <?php if ($r['status'] !== 'published'): ?><button class="btn primary small" name="action" value="publish">Publish</button><?php endif; ?>
         <?php if ($r['status'] === 'published' && (int) $r['report_count'] > 0): ?><button class="btn ghost small" name="action" value="keep">Keep it up, clear reports</button><?php endif; ?>
@@ -33,5 +32,5 @@ $tabs = ['pending' => 'Waiting for a check (' . (int) ($counts['pending'] ?? 0) 
       </form>
     </div>
   <?php endforeach; ?>
-</main>
-<?php require APP_PATH . '/Views/partials/site-footer.php'; ?>
+</div>
+<?php require APP_PATH . '/Views/console/_bottom.php'; ?>

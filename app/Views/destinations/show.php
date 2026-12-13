@@ -284,6 +284,20 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
         </section>
       <?php endif; ?>
 
+      <?php if (!empty($blogPosts)): ?>
+        <section class="near" aria-labelledby="blog-h">
+          <div class="sechead"><h2 id="blog-h">From the blog</h2><a href="/blog">More travel stories</a></div>
+          <div class="cards">
+            <?php foreach ($blogPosts as $bp): ?>
+              <a class="card" href="/blog/<?= e($bp['slug']) ?>">
+                <div class="ph"><?php if ($bp['cover_file']): ?><img src="/media/b/<?= e($bp['cover_file']) ?>.jpg?s=m" alt="<?= e((string) $bp['cover_alt']) ?>" loading="lazy" decoding="async" width="360" height="270"><?php endif; ?></div>
+                <div class="body"><h3><?= e($bp['title']) ?></h3><p><?= (int) $bp['reading_min'] ?> min read<?= $bp['category'] ? ' · ' . e($bp['category']) : '' ?></p></div>
+              </a>
+            <?php endforeach; ?>
+          </div>
+        </section>
+      <?php endif; ?>
+
       <?php $rvSubject = ['name' => $d['name'], 'url' => $base, 'avg' => $avg, 'count' => $nRev]; require APP_PATH . '/Views/partials/reviews.php'; ?>
 
       <?php $toursName = $d['name']; $toursParam = 'd'; $toursId = (int) $d['id']; require APP_PATH . '/Views/partials/tours.php'; ?>

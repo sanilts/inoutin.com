@@ -84,22 +84,17 @@ $router->get('/review-guidelines', [PageController::class, 'guidelines']);
 $router->get('/credits', [PageController::class, 'credits']);
 $router->post('/locale', [App\Controllers\LocaleController::class, 'save']);
 
-// admin
-$router->get('/admin', [AdminController::class, 'dashboard']);
-$router->get('/admin/reviews', [AdminController::class, 'reviews']);
-$router->post('/admin/reviews/{id}', [AdminController::class, 'decide']);
-$router->get('/admin/settings', [AdminController::class, 'settings']);
-$router->post('/admin/settings/test-mail', [AdminController::class, 'testMail']);
-$router->post('/admin/settings/test-ai', [AdminController::class, 'testAi']);
-$router->post('/admin/settings/test-routes', [AdminController::class, 'testRoutes']);
-$router->post('/admin/settings/test-viator', [AdminController::class, 'testViator']);
-$router->post('/admin/settings/test-ipzentra', [AdminController::class, 'testIpzentra']);
-$router->post('/admin/settings/{group}', [AdminController::class, 'saveSettings']);
-$router->get('/admin/members', [AdminController::class, 'members']);
-$router->get('/admin/partners', [AdminController::class, 'partners']);
-$router->post('/admin/partners/add', [AdminController::class, 'addPartner']);
-$router->post('/admin/partners/{slug}', [AdminController::class, 'savePartner']);
-$router->post('/admin/partners/{slug}/test', [AdminController::class, 'testPartner']);
+// blog
+$router->get('/blog', [App\Controllers\BlogController::class, 'index']);
+$router->get('/blog/feed.xml', [App\Controllers\BlogController::class, 'feed']);
+$router->get('/blog/category/{slug}', [App\Controllers\BlogController::class, 'category']);
+$router->get('/blog/tag/{slug}', [App\Controllers\BlogController::class, 'tag']);
+$router->get('/blog/{slug}', [App\Controllers\BlogController::class, 'show']);
+$router->post('/blog/{slug}/comment', [App\Controllers\BlogController::class, 'comment']);
+$router->get('/media/b/{file}', [App\Controllers\BlogController::class, 'media']);
+
+// cookieless visitor counting
+$router->post('/s', [App\Controllers\StatsController::class, 'hit']);
 
 // affiliate click-outs
 $router->get('/go/{partner}', [App\Controllers\GoController::class, 'go']);

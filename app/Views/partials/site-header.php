@@ -154,11 +154,12 @@ $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     <nav class="main" aria-label="Main">
       <a href="/destinations" class="mmbtn" id="mm-open" aria-expanded="false" aria-controls="mm"<?= preg_match('~^/(destinations|things-to-do)~', $uri) ? ' aria-current="page"' : '' ?>>Destinations<?= $chev ?></a>
       <a href="/plan/nearby"<?= $here('/plan/nearby') ?>>Day out near me</a>
+      <a href="/blog"<?= str_starts_with($uri, '/blog') ? ' aria-current="page"' : '' ?>>Blog</a>
     </nav>
     <nav aria-label="Account">
       <a href="/search" class="sicon" aria-label="Search"<?= $here('/search') ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
       <?php if ($me): ?>
-        <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin" class="hide-md"<?= $here('/admin') ?>>Admin</a><?php endif; ?>
+        <?php if (in_array($me['role'] ?? '', ['writer', 'editor', 'admin'], true)): ?><a href="<?= e(console_home()) ?>" class="hide-md">Console</a><?php endif; ?>
         <a href="/account" class="me hide-md" title="Your account"<?= $here('/account') ?>><span class="av"><?= e(mb_strtoupper(mb_substr($me['display_name'], 0, 1))) ?></span><span><?= e(mb_substr($me['display_name'], 0, 14)) ?></span></a>
       <?php else: ?>
         <a href="/signin?next=<?= e(rawurlencode($uri)) ?>" class="hide-md">Sign in</a>
@@ -194,12 +195,13 @@ $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       <div class="links">
         <a href="/destinations">All destinations<span aria-hidden="true">&rsaquo;</span></a>
         <a href="/plan/nearby">Day out near me<span aria-hidden="true">&rsaquo;</span></a>
+        <a href="/blog">Travel blog<span aria-hidden="true">&rsaquo;</span></a>
         <a href="/search">Search<span aria-hidden="true">&rsaquo;</span></a>
         <?php $hl = \App\Services\Locale::current(); ?>
         <a href="#" data-locale-open><?= e((\App\Services\Locale::countryName($hl['country']) ?? $hl['country'] ?? 'Anywhere') . ' · ' . $hl['currency']) ?><span aria-hidden="true"><?= \App\Services\Locale::flag($hl['country']) ?></span></a>
         <?php if ($me): ?>
           <a href="/account">My account and trips<span aria-hidden="true">&rsaquo;</span></a>
-          <?php if (($me['role'] ?? '') === 'admin'): ?><a href="/admin">Admin<span aria-hidden="true">&rsaquo;</span></a><?php endif; ?>
+          <?php if (in_array($me['role'] ?? '', ['writer', 'editor', 'admin'], true)): ?><a href="<?= e(console_home()) ?>">Console<span aria-hidden="true">&rsaquo;</span></a><?php endif; ?>
         <?php else: ?>
           <a href="/signin?next=<?= e(rawurlencode($uri)) ?>">Sign in<span aria-hidden="true">&rsaquo;</span></a>
         <?php endif; ?>

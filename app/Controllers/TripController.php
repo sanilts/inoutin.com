@@ -88,6 +88,7 @@ final class TripController
         ]);
         $this->remember($token);
         $this->writeFacts($token, $plan);
+        \App\Services\Stats::event('trip', (string) ($plan['place']['name'] ?? ''), '/plan');
         View::json(['token' => $token, 'url' => '/trip/' . $token]);
     }
 

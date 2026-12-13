@@ -58,6 +58,16 @@ final class Settings
         ]],
         'search' => ['Search engines', 'While this is off, every page asks Google and others not to list it (noindex), and there is no sitemap. Switch it on once the legal pages are checked and you are happy for the site to appear in search results; then submit the sitemap in Google Search Console and Bing Webmaster Tools.', [
             'seo_index' => ['Let search engines list the site', 'select:off=Off (pages are not listed)|on=On (pages are listed, sitemap published)', 'Sitemap address once on: /sitemap.xml', 'off'],
+            'google_site_verification' => ['Google site verification code', 'text', 'From Google Search Console, "HTML tag" method: paste only the content="..." value. It is added to every page.', ''],
+            'bing_site_verification' => ['Bing site verification code', 'text', 'From Bing Webmaster Tools, "Meta tag" method: paste only the content value.', ''],
+        ]],
+        'searchconsole' => ['Google Search Console data', 'Brings the searches people used to find inoutin into the console (Reports, Google search). In Google Cloud: create a project, enable the "Google Search Console API", create a service account and a JSON key. Then in Search Console, Settings, Users and permissions, add the service account\'s email as a user (Restricted is enough). Imported daily by bin/search-console.php.', [
+            'gsc_property' => ['Search Console property', 'text', 'A domain property is written sc-domain:inoutin.com; a URL property is written exactly as in Search Console, such as https://inoutin.com/', 'sc-domain:inoutin.com'],
+            'gsc_service_account' => ['Service account key (JSON)', 'secret', 'Paste the whole contents of the downloaded JSON key file. Stored encrypted.', ''],
+        ]],
+        'blog' => ['Blog', 'Settings for the blog at /blog.', [
+            'blog_timezone' => ['Time zone for scheduling posts', 'select:Asia/Kolkata=India (IST)|Europe/London=United Kingdom|UTC=UTC|Asia/Dubai=Gulf (GST)|Asia/Singapore=Singapore|America/New_York=US Eastern|America/Los_Angeles=US Pacific|Australia/Sydney=Sydney', 'Dates and times in the post editor are in this zone.', 'Asia/Kolkata'],
+            'blog_comments' => ['Reader comments', 'select:on=On (members can comment; checked like reviews)|off=Off everywhere', '', 'on'],
         ]],
         'company' => ['Company and legal', 'Shown in the privacy notice, terms and review guidelines. Have a lawyer check those pages before launch.', [
             'legal_operator'   => ['Company that runs inoutin', 'text', 'The registered name, for example a Pvt Ltd.', ''],

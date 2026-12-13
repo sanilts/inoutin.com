@@ -65,6 +65,44 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/* ---------- console (console.inoutin.com, or /admin until that is set up) ---------- */
+/** True when this request came in on the console host */
+function is_console(): bool
+{
+    $host = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+    return str_starts_with($host, 'console.');
+}
+
+/** A console page address: /blog on console.inoutin.com, /admin/blog while the console lives on the main site */
+function cu(string $path = '/'): string
+{
+    $base = is_console() ? '' : '/admin';
+    if ($path === '' || $path === '/') {
+        return $base === '' ? '/' : $base;
+    }
+    return $base . $path;
+}
+
+/** The start of every console address: '' on console.inoutin.com, '/admin' on the main site */
+function cb(): string
+{
+    return is_console() ? '' : '/admin';
+}
+
+/** The public site's address for a path, for links from the console (APP_URL in .env) */
+function site_url(string $path = '/'): string
+{
+    $base = rtrim((string) env('APP_URL', ''), '/');
+    return ($base !== '' && is_console()) ? $base . $path : $path;
+}
+
+/** Where people reach the console: CONSOLE_URL in .env once console.inoutin.com is live, otherwise /admin */
+function console_home(): string
+{
+    $c = rtrim((string) env('CONSOLE_URL', ''), '/');
+    return $c !== '' ? $c . '/' : '/admin';
+}
+
 /** Redirect and stop. Only same-site paths are allowed. */
 function redirect(string $path, int $code = 303): never
 {

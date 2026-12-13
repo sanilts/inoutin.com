@@ -13,6 +13,9 @@ final class SearchController
     {
         $q = trim(preg_replace('/\s+/', ' ', mb_substr((string) ($_GET['q'] ?? ''), 0, 80)));
         $countries = $places = $things = [];
+        if (mb_strlen($q) >= 2 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+            \App\Services\Stats::event('search', mb_strtolower($q), '/search');
+        }
         if (mb_strlen($q) >= 2) {
             $like = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
             $starts = $like . '%';
