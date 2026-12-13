@@ -7,6 +7,7 @@ declare(strict_types=1);
  *   php bin/seed-blog.php                                   database/seed/blog-2025.json, author = first admin
  *   php bin/seed-blog.php --file=database/seed/x.json --author=you@example.com
  *   php bin/seed-blog.php --dry                             show what would happen, change nothing
+ *   php bin/seed-blog.php --reset-dates                     posts from the file show no "Updated" date again
  *
  * Safe to re-run: a post whose address (slug) already exists is skipped, never overwritten.
  * Place names in the text written as <a data-place="Goa|IN">Goa</a> become links to that destination page
@@ -23,7 +24,7 @@ use App\Core\DB;
 use App\Repos\Posts;
 use App\Services\HtmlClean;
 
-$opt = getopt('', ['file:', 'author:', 'dry']);
+$opt = getopt('', ['file:', 'author:', 'dry', 'reset-dates']);
 $file = $opt['file'] ?? dirname(__DIR__) . '/database/seed/blog-2025.json';
 if (!str_starts_with($file, '/')) {
     $file = dirname(__DIR__) . '/' . $file;
@@ -33,6 +34,15 @@ $data = json_decode((string) @file_get_contents($file), true);
 if (!is_array($data['posts'] ?? null)) {
     fwrite(STDERR, "Could not read posts from {$file}\n");
     exit(1);
+}
+
+if (isset($opt['reset-dates'])) {
+    $n = 0;
+    foreach ($data['posts'] as $p) {
+        $n += DB::run('UPDATE posts SET updated_at = first_published_at WHERE slug = ? AND first_published_at IS NOT NULL AND updated_at <> first_published_at', [(string) $p['slug']])->rowCount();
+    }
+    echo "Reset the date on {$n} posts.\n";
+    exit(0);
 }
 
 $author = isset($opt['author'])

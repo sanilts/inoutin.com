@@ -68,7 +68,7 @@ foreach ($posts as $i => $p) {
         continue;
     }
     $alt = $p['cover_alt'] !== '' ? $p['cover_alt'] : ($alts[$p['slug']] ?? mb_substr($p['title'], 0, 190));
-    DB::run('UPDATE posts SET cover_file = ?, cover_credit = ?, cover_alt = ? WHERE id = ?', [$r['file'], BlogImage::AI_CREDIT, $alt, $p['id']]);
+    DB::run('UPDATE posts SET cover_file = ?, cover_credit = ?, cover_alt = ?, updated_at = updated_at WHERE id = ?', [$r['file'], BlogImage::AI_CREDIT, $alt, $p['id']]); // a new cover is not a text update, so the post keeps its date
     echo "done ({$r['width']}x{$r['height']})\n";
     $ok++;
     sleep(2); // stay well inside Gemini's rate limits
