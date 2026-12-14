@@ -122,8 +122,7 @@ $updated = $p['first_published_at'] && strtotime((string) $p['updated_at']) - st
     <?php if ($p['category']): ?><a class="bcat" href="/blog/category/<?= e($p['category_slug']) ?>"><?= e($p['category']) ?></a><?php endif; ?>
     <h1><?= e($p['title']) ?></h1>
     <?php if ($p['excerpt']): ?><p class="lead"><?= e($p['excerpt']) ?></p><?php endif; ?>
-    <?php $by = (string) ($p['author'] ?: 'inoutin'); ?>
-    <p class="meta"><span class="av" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($by, 0, 1))) ?></span><span>By <b><?= e($by) ?></b></span><span aria-hidden="true">·</span><time datetime="<?= e(gmdate('Y-m-d', strtotime((string) $p['publish_at']))) ?>"><?= e(date('j F Y', strtotime((string) $p['publish_at']))) ?></time><?php if ($updated): ?><span aria-hidden="true">·</span><span>Updated <?= e(date('j F Y', strtotime((string) $p['updated_at']))) ?></span><?php endif; ?><span aria-hidden="true">·</span><span><?= (int) $p['reading_min'] ?> min read</span></p>
+    <p class="meta"><time datetime="<?= e(gmdate('Y-m-d', strtotime((string) $p['publish_at']))) ?>"><?= e(date('j F Y', strtotime((string) $p['publish_at']))) ?></time><?php if ($updated): ?><span aria-hidden="true">·</span><span>Updated <?= e(date('j F Y', strtotime((string) $p['updated_at']))) ?></span><?php endif; ?><span aria-hidden="true">·</span><span><?= (int) $p['reading_min'] ?> min read</span></p>
   </header>
   <?php if ($p['cover_file']): ?>
     <figure class="post-cover"><img src="/media/b/<?= e($p['cover_file']) ?>.jpg" alt="<?= e((string) $p['cover_alt']) ?>" width="1600" height="686" fetchpriority="high" decoding="async"></figure>

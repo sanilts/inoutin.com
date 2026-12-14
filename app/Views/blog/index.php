@@ -53,7 +53,7 @@ $link = static fn(int $n) => $base . ($n > 1 ? '?page=' . $n : ''); ?>
         <?php if ($lead['category']): ?><span class="bcat"><?= e($lead['category']) ?></span><?php endif; ?>
         <h2><?= e($lead['title']) ?></h2>
         <?php if ($lead['excerpt']): ?><p><?= e($lead['excerpt']) ?></p><?php endif; ?>
-        <span class="bmeta"><?= e($lead['author'] ?? 'inoutin') ?> · <?= e($date($lead)) ?> · <?= (int) $lead['reading_min'] ?> min read</span>
+        <span class="bmeta"><?= e($date($lead)) ?> · <?= (int) $lead['reading_min'] ?> min read</span>
       </div>
     </a>
   <?php endif; ?>

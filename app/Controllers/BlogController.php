@@ -218,7 +218,7 @@ final class BlogController
             'mainEntityOfPage' => $base . '/blog/' . $p['slug'],
             'datePublished' => gmdate('c', strtotime(($p['first_published_at'] ?: $p['publish_at']) . ' UTC')),
             'dateModified' => gmdate('c', strtotime($p['updated_at'] . ' UTC')),
-            'author' => ['@type' => 'Person', 'name' => $p['author'] ?: 'inoutin'],
+            'author' => ['@type' => 'Organization', 'name' => 'inoutin', 'url' => $base . '/'],
             'publisher' => ['@type' => 'Organization', 'name' => 'inoutin', 'logo' => ['@type' => 'ImageObject', 'url' => $base . '/assets/img/logo.svg']],
             'description' => $p['seo_desc'] ?: $p['excerpt'],
         ];
