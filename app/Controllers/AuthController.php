@@ -251,7 +251,10 @@ final class AuthController
     {
         $u = Auth::requireUser();
         $this->page('auth/account', ['title' => 'Your account | inoutin', 'user' => $u, 'reviews' => Reviews::byUser((int) $u['id']), 'errors' => [],
-            'trips' => DB::run('SELECT token, title, saved_at, updated_at FROM trips WHERE user_id = ? AND saved_at IS NOT NULL ORDER BY updated_at DESC LIMIT 100', [$u['id']])->fetchAll()]);
+            'trips' => DB::run("SELECT t.token, t.title, t.saved_at, t.updated_at, t.params, d.id AS dest_id, d.name AS dest_name, c.name AS country,
+                                       (d.image_file IS NOT NULL AND d.image_file <> '' AND d.image_license IS NOT NULL AND d.image_license <> '') AS has_photo
+                                  FROM trips t LEFT JOIN destinations d ON d.id = t.destination_id LEFT JOIN countries c ON c.id = d.country_id
+                                 WHERE t.user_id = ? AND t.saved_at IS NOT NULL ORDER BY t.updated_at DESC LIMIT 100", [$u['id']])->fetchAll()]);
     }
 
     public function updateName(): void
@@ -267,7 +270,7 @@ final class AuthController
             DB::run('UPDATE users SET display_name = ? WHERE id = ?', [$name, $u['id']]);
             Session::flash('Your name has been updated.');
         }
-        redirect('/account');
+        redirect('/account#settings');
     }
 
     public function updatePassword(): void
@@ -287,7 +290,7 @@ final class AuthController
             Auth::login((int) $u['id']);
             Session::flash('Your password has been changed.');
         }
-        redirect('/account');
+        redirect('/account#settings');
     }
 
     /** Everything we hold about the member, as a JSON download (right of access and portability) */
@@ -324,7 +327,7 @@ final class AuthController
         $row = Users::byId((int) $u['id']);
         if (!password_verify((string) ($_POST['password'] ?? ''), $row['password_hash'])) {
             Session::flash('Your password was not right, so your account was not deleted.', 'error');
-            redirect('/account');
+            redirect('/account#data');
         }
         $subjects = DB::run('SELECT DISTINCT subject_type, subject_id FROM reviews WHERE user_id = ?', [$u['id']])->fetchAll();
         $voted = DB::run('SELECT review_id FROM review_votes WHERE user_id = ?', [$u['id']])->fetchAll(\PDO::FETCH_COLUMN);
