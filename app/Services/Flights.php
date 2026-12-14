@@ -186,11 +186,39 @@ final class Flights
     /** Where a live search goes: our White Label if set up, else Aviasales (tracked through Travelpayouts by /go/aviasales) */
     public static function liveUrl(string $code): string
     {
-        $wl = trim((string) Settings::get('fl_wl_url', ''));
-        if ($wl !== '' && str_starts_with($wl, 'https://') && filter_var($wl, FILTER_VALIDATE_URL)) {
-            return rtrim($wl, '/') . '/?flightSearch=' . rawurlencode($code);
+        $wl = self::whiteLabel();
+        if ($wl !== null && self::whiteLabelUp($wl)) {
+            return $wl . '/?flightSearch=' . rawurlencode($code);
         }
         return 'https://www.aviasales.com/search/' . rawurlencode($code);
+    }
+
+    /** The White Label address from settings, or null when none is set */
+    public static function whiteLabel(): ?string
+    {
+        $wl = rtrim(trim((string) Settings::get('fl_wl_url', '')), '/');
+        return $wl !== '' && str_starts_with($wl, 'https://') && filter_var($wl, FILTER_VALIDATE_URL) ? $wl : null;
+    }
+
+    /**
+     * Whether the White Label site answers. Checked at most every 30 minutes and remembered, so a White Label
+     * that is not set up yet (or goes down) sends people to Aviasales instead of a dead page.
+     */
+    public static function whiteLabelUp(string $wl, bool $fresh = false): bool
+    {
+        $file = STORAGE_PATH . '/cache/fl-wl-' . sha1($wl) . '.json';
+        if (!$fresh && is_file($file) && filemtime($file) > time() - 1800) {
+            return (bool) json_decode((string) file_get_contents($file), true);
+        }
+        $ch = curl_init($wl . '/');
+        curl_setopt_array($ch, [CURLOPT_NOBODY => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS => 3, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 4, CURLOPT_USERAGENT => 'inoutin-check']);
+        curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        $up = $code >= 200 && $code < 400;
+        @file_put_contents($file, json_encode($up));
+        return $up;
     }
 
     public static function airline(string $code): string
@@ -221,7 +249,15 @@ final class Flights
             return ['ok' => false, 'message' => 'Aviasales Data API said: ' . $r['error'] . '. Check that you joined the Aviasales program in Travelpayouts.'];
         }
         $p = $r['data'][0]['price'] ?? null;
-        return ['ok' => true, 'message' => 'Flight prices work.' . ($p !== null ? ' Cheapest Delhi to Mumbai fare found recently: INR ' . number_format((float) $p) . '.' : ' No Delhi to Mumbai fares this month, but the API answered.')];
+        $msg = 'Flight prices work.' . ($p !== null ? ' Cheapest Delhi to Mumbai fare found recently: INR ' . number_format((float) $p) . '.' : ' No Delhi to Mumbai fares this month, but the API answered.');
+        $wl = self::whiteLabel();
+        if ($wl !== null) {
+            $host = (string) parse_url($wl, PHP_URL_HOST);
+            $msg .= self::whiteLabelUp($wl, true)
+                ? " Live searches open your White Label at {$host}."
+                : " Your White Label at {$host} does not answer yet, so live searches open Aviasales until it does. Finish the White Label in Travelpayouts and point {$host} at it in DNS, then test again.";
+        }
+        return ['ok' => true, 'message' => $msg];
     }
 
     /* ---------------------------------------------------------------- internals */

@@ -140,7 +140,8 @@ final class GoController
         $code = (string) ($_GET['c'] ?? '');
         $path = (string) ($_GET['l'] ?? '');
         $codeOk = static fn(string $c) => preg_match('/^[A-Z]{3}\d{4}[A-Z]{3}(\d{4})?[cwf]?\d{3}$/', $c) === 1 || preg_match('/^[A-Z]{3}\d{4}[A-Z]{3}(\d{4})?[cwf]?\d$/', $c) === 1;
-        $wl = trim((string) \App\Services\Settings::get('fl_wl_url', '')) !== '';
+        $wlUrl = \App\Services\Flights::whiteLabel();
+        $wl = $wlUrl !== null && \App\Services\Flights::whiteLabelUp($wlUrl);
         $url = null;
         if ($codeOk($code)) {
             $url = \App\Services\Flights::liveUrl($code);
