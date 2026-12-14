@@ -34,6 +34,7 @@ $rcDiets = Restaurants::dietLabels($rc['diet'] ?? null);
   </div>
   <div class="body">
     <h3><?= e($rc['name']) ?></h3>
+    <?php if (!empty($rc['town'])): ?><p class="town" style="margin:0 0 2px;font-weight:700;font-size:13px;color:var(--muted)"><?= e($rc['town']) ?></p><?php endif; ?>
     <?php if ($rc['image_file'] && $rcCu): ?><p><?= e($rcCu) ?></p><?php elseif (!empty($rc['description'])): ?><p><?= e(ucfirst((string) $rc['description'])) ?></p><?php elseif (!$rcCu && !empty($rc['address'])): ?><p><?= e($rc['address']) ?></p><?php endif; ?>
     <?php if ((int) ($rc['rating_count'] ?? 0) > 0): ?><span class="rating-line"><?php $value = (float) $rc['rating_avg']; require APP_PATH . '/Views/partials/stars.php'; ?> <small><?= (int) $rc['rating_count'] ?></small></span><?php endif; ?>
     <?php if ($rcBooks || $rcDiets): ?><span class="tags">

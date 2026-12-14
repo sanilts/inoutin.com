@@ -219,7 +219,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
   <nav class="dtabs" id="dtabs" aria-label="On this page">
     <a href="#overview">Overview</a>
     <?php if ($things): ?><a href="#things">Things to do<small><?= $nThings ?></small></a><?php endif; ?>
-    <?php if (!empty($food)): ?><a href="#food">Where to eat<small><?= (int) $d['rest_count'] ?></small></a><?php endif; ?>
+    <?php if (!empty($food)): ?><a href="#food">Where to eat<small><?= (int) ($foodTotal ?? $d['rest_count']) ?></small></a><?php endif; ?>
     <a href="#reviews">Reviews<small><?= $nRev ?></small></a>
     <?php if ($hasTours): ?><a href="#tours">Tours</a><?php endif; ?>
     <?php if ($hasStay): ?><a href="#stay">Where to stay</a><?php endif; ?>
@@ -276,7 +276,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 
       <?php if (!empty($food)): ?>
         <section id="food" class="near" aria-labelledby="food-h">
-          <div class="sechead"><h2 id="food-h">Where to eat in <?= e($d['name']) ?></h2><a href="<?= e($base) ?>/restaurants">See all <?= (int) $d['rest_count'] ?> restaurants</a></div>
+          <div class="sechead"><h2 id="food-h"><?= !empty($foodAround) ? 'Where to eat around ' : 'Where to eat in ' ?><?= e($d['name']) ?></h2><a href="<?= e($base) ?>/restaurants">See all <?= (int) ($foodTotal ?? $d['rest_count']) ?> restaurants</a></div>
           <div class="cards">
             <?php $countrySlug = $country['slug']; $showRank = true;
             foreach ($food as $i => $rc) { $rc['rank'] = $i + 1; require APP_PATH . '/Views/partials/restaurant-card.php'; } ?>
@@ -302,6 +302,7 @@ a.gcard:hover{border-color:var(--hibiscus);transform:translateY(-2px)}
 
       <?php $toursName = $d['name']; $toursParam = 'd'; $toursId = (int) $d['id']; require APP_PATH . '/Views/partials/tours.php'; ?>
       <?php $stayName = $d['name']; $stayParam = 'd'; $stayId = (int) $d['id']; require APP_PATH . '/Views/partials/stay.php'; ?>
+      <?php $flName = $d['name']; $flLat = $d['lat']; $flLon = $d['lon']; require APP_PATH . '/Views/partials/flights-box.php'; ?>
       <div id="extras"><?php $exName = $d['name']; $exQuery = 'd=' . (int) $d['id']; $exSrc = 'destination'; require APP_PATH . '/Views/partials/extras.php'; ?></div>
 
       <?php if ($nearby): ?>

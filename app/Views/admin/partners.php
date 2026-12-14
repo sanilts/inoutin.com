@@ -6,6 +6,14 @@ $total = array_sum($clicks); ?>
   <div class="formwrap wide" style="margin-top:0">
         <p class="lead">Tours from Viator; tickets, transfers, car rental and eSIMs through Travelpayouts; and hotel booking sites shown in the "Where to stay" box on destination, attraction and planner pages. A partner appears once it is switched on and has its link and your affiliate ID. <?= $total ?> clicks in the last 30 days.</p>
 
+    <form class="box" method="post" action="<?= cb() ?>/partners/check-travelpayouts"><?= $csrf ?>
+      <h2>Hotels and flights through Travelpayouts</h2>
+      <p class="note" style="margin:0 0 12px">Booking.com, Agoda, Expedia, Hotels.com and Trip.com (for the "Where to stay" box) and Aviasales (flights) can be tracked through Travelpayouts with no affiliate ID of their own.
+        Join each brand in Travelpayouts (Programs, Programs catalog) for the inoutin project, wait for approval, then press this button: it asks Travelpayouts which ones you have joined, switches those on and keeps the rest off.
+        Clicks are only counted when a person clicks; robots that follow links are no longer counted.</p>
+      <button class="btn small" type="submit">Check which ones I have joined</button>
+    </form>
+
     <div class="box">
       <h2>How links are built</h2>
       <p class="note" style="margin:0">The link pattern is the partner's search address with these placeholders, filled in for each traveller:

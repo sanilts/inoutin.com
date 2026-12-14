@@ -14,9 +14,75 @@ use App\Repos\Partners;
  */
 final class GoController
 {
+    private const BOTS = '~bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|monitor|uptime|curl|wget|python|java/|go-http|headless|lighthouse|pingdom|scrapy|httpclient|axios|node-fetch|phantom|selenium|puppeteer|playwright|okhttp|libwww|perl|ruby|php/|guzzle|apache-http~i';
+
     public function go(string $partner): void
     {
         header('X-Robots-Tag: noindex, nofollow');
+        if (!$this->person()) {
+            $this->confirm($partner);
+            return;
+        }
+        $this->send($partner);
+    }
+
+    /** POST /go/{partner}: the "Continue" button on the confirm page (browsers that do not say a person clicked) */
+    public function confirmed(string $partner): void
+    {
+        header('X-Robots-Tag: noindex, nofollow');
+        $q = (string) ($_POST['q'] ?? '');
+        $t = (int) ($_POST['t'] ?? 0);
+        $ok = strlen($q) < 2000 && abs(time() - $t) < 3600 && preg_match(self::BOTS, (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) !== 1
+            && hash_equals($this->sign($partner, $q, $t), (string) ($_POST['s'] ?? ''));
+        if (!$ok) {
+            $this->notFound();
+            return;
+        }
+        parse_str($q, $get);
+        $_GET = is_array($get) ? $get : [];
+        $this->send($partner);
+    }
+
+    /**
+     * A person in a browser clicked this: modern browsers send Sec-Fetch-User when a person clicks a link or a
+     * button. Crawlers that ignore robots.txt (they followed every partner link thousands of times) do not.
+     */
+    private function person(): bool
+    {
+        if (preg_match(self::BOTS, (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) === 1 || empty($_SERVER['HTTP_USER_AGENT'])) {
+            return false;
+        }
+        if (($_SERVER['HTTP_SEC_FETCH_USER'] ?? '') === '?1') {
+            return true;
+        }
+        // opened from outside a page (the inoutin app's in-app browser, a typed or pasted address)
+        return ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'none' && ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') === 'navigate';
+    }
+
+    /** Older browsers and robots: a page with a Continue button instead of a redirect, and nothing counted */
+    private function confirm(string $partner): void
+    {
+        $p = Partners::bySlug($partner);
+        if (!$p || !$p['enabled'] || preg_match(self::BOTS, (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) === 1) {
+            $this->notFound();
+            return;
+        }
+        $q = http_build_query(array_filter($_GET, static fn($v) => is_scalar($v)));
+        $t = time();
+        header('Cache-Control: no-store');
+        View::render('pages/go-continue', [
+            'title' => 'Continue to ' . $p['name'], 'name' => $p['name'], 'partner' => $p['slug'],
+            'q' => $q, 't' => $t, 's' => $this->sign($p['slug'], $q, $t), 'robots' => 'noindex, nofollow',
+        ]);
+    }
+
+    private function sign(string $partner, string $q, int $t): string
+    {
+        return hash_hmac('sha256', $partner . '|' . $q . '|' . $t, \App\Services\Settings::pepper());
+    }
+
+    private function send(string $partner): void
+    {
         $p = Partners::bySlug($partner);
         if (!$p || (!$p['enabled'] && empty($_GET['test']))) {
             $this->notFound();
@@ -28,6 +94,10 @@ final class GoController
         }
         if ($p['kind'] === 'dining') {
             $this->table($p);
+            return;
+        }
+        if ($p['kind'] === 'flights') {
+            $this->flight($p);
             return;
         }
         [$place, $country, $lat, $lng, $type, $sid, $city] = $this->where();
@@ -54,6 +124,42 @@ final class GoController
         }
         if (empty($_GET['test'])) {
             Partners::click((int) $p['id'], substr($src, 0, 20), $type, $sid);
+            \App\Services\Stats::event('partner', $p['slug']);
+        }
+        header('Cache-Control: no-store');
+        header('Referrer-Policy: no-referrer');
+        header('Location: ' . $url, true, 302);
+    }
+
+    /**
+     * A flight search: c = the search code (BLR2012GOI1 style) or l = the Data API's own /search/ path for one fare.
+     * Goes to our White Label when one is set up, else to Aviasales, tracked through Travelpayouts.
+     */
+    private function flight(array $p): void
+    {
+        $code = (string) ($_GET['c'] ?? '');
+        $path = (string) ($_GET['l'] ?? '');
+        $codeOk = static fn(string $c) => preg_match('/^[A-Z]{3}\d{4}[A-Z]{3}(\d{4})?[cwf]?\d{3}$/', $c) === 1 || preg_match('/^[A-Z]{3}\d{4}[A-Z]{3}(\d{4})?[cwf]?\d$/', $c) === 1;
+        $wl = trim((string) \App\Services\Settings::get('fl_wl_url', '')) !== '';
+        $url = null;
+        if ($codeOk($code)) {
+            $url = \App\Services\Flights::liveUrl($code);
+        } elseif (preg_match('~^/search/([A-Za-z0-9]+)(\?[A-Za-z0-9=&_.%-]*)?$~', $path, $m)) {
+            $url = $wl ? \App\Services\Flights::liveUrl($m[1]) : 'https://www.aviasales.com' . $path;
+        }
+        if ($url === null) {
+            $this->notFound();
+            return;
+        }
+        $src = preg_replace('/[^a-z]/', '', (string) ($_GET['src'] ?? 'flights')) ?: 'flights';
+        $did = ctype_digit((string) ($_GET['d'] ?? '')) ? (int) $_GET['d'] : null;
+        if (parse_url($url, PHP_URL_HOST) === 'www.aviasales.com') {
+            $tracked = \App\Services\Travelpayouts::link($url, $src);
+            $marker = (int) \App\Services\Settings::get('tp_marker', '');
+            $url = $tracked ?? ($marker > 0 ? $url . (str_contains($url, '?') ? '&' : '?') . 'marker=' . $marker : $url);
+        }
+        if (empty($_GET['test'])) {
+            Partners::click((int) $p['id'], substr($src, 0, 20), $did ? 'destination' : null, $did);
             \App\Services\Stats::event('partner', $p['slug']);
         }
         header('Cache-Control: no-store');

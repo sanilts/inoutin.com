@@ -216,6 +216,51 @@ final class AdminController
         redirect(cb() . '/settings#ipzentra');
     }
 
+    public function testFlights(): void
+    {
+        $this->admin();
+        $this->post(cb() . '/settings#flights');
+        $r = \App\Services\Flights::test();
+        Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
+        redirect(cb() . '/settings#flights');
+    }
+
+    /**
+     * POST /partners/check-travelpayouts : ask Travelpayouts which hotel brands (and Aviasales) this project has joined,
+     * switch on the joined ones that are tracked through Travelpayouts, and say which still need joining.
+     */
+    public function checkTravelpayouts(): void
+    {
+        $this->admin();
+        $this->post(cb() . '/partners');
+        if (!\App\Services\Travelpayouts::configured()) {
+            Session::flash('Save the Travelpayouts API token, partner ID and project ID first (Integrations, Travelpayouts).', 'error');
+            redirect(cb() . '/partners');
+        }
+        $on = $off = [];
+        foreach (Partners::all() as $p) {
+            if (!in_array($p['kind'], ['hotels', 'flights'], true) || ($p['via'] ?? null) !== 'travelpayouts' || !str_starts_with((string) $p['link_template'], 'https://')) {
+                continue;
+            }
+            $sample = $p['kind'] === 'flights' ? 'https://www.aviasales.com/search/DEL' . gmdate('dm', time() + 20 * 86400) . 'BOM1'
+                : Partners::url(['affiliate_id' => '', 'wrap_template' => ''] + $p, ['place' => 'Goa, India', 'city' => 'Goa', 'country' => 'India', 'lat' => 15.3, 'lng' => 74.1,
+                    'checkin' => gmdate('Y-m-d', time() + 14 * 86400), 'checkout' => gmdate('Y-m-d', time() + 16 * 86400), 'nights' => 2, 'adults' => 2, 'rooms' => 1, 'label' => 'admincheck']);
+            $r = $sample ? \App\Services\Travelpayouts::test($sample) : ['ok' => false];
+            if ($r['ok']) {
+                DB::run('UPDATE partners SET enabled = 1 WHERE id = ?', [$p['id']]);
+                $on[] = $p['name'];
+            } else {
+                DB::run('UPDATE partners SET enabled = 0 WHERE id = ?', [$p['id']]);
+                $off[] = $p['name'];
+            }
+        }
+        \App\Services\Activity::log('partner.check', 'Travelpayouts', 'on: ' . implode(', ', $on));
+        $msg = ($on ? 'Switched on (joined in Travelpayouts): ' . implode(', ', $on) . '. ' : 'No hotel brand is joined in Travelpayouts yet. ')
+            . ($off ? 'Not joined yet, so kept off: ' . implode(', ', $off) . '. Join them in Travelpayouts (Programs, Programs catalog) for this project, wait for approval, then check again.' : '');
+        Session::flash(trim($msg), $on ? 'ok' : 'error');
+        redirect(cb() . '/partners');
+    }
+
     public function testSearchConsole(): void
     {
         $this->admin();

@@ -53,6 +53,9 @@ final class Settings
             'tp_project_id' => ['Project ID', 'number', 'The project these links and the script belong to: the number after t= in the script code, for example 615581.', '615581'],
             'tp_mode'       => ['When to load it', 'select:off=Off|consent=After the visitor accepts (recommended)|verify=On every page, for verification only', '', 'off'],
         ]],
+        'flights' => ['Flights (Aviasales)', 'Flight search at /flights and the flights box on destination pages, with prices from the Aviasales Data API (the cheapest fares Aviasales users found in the last few days) and links to a live search. Uses the Travelpayouts API token above; join the Aviasales program in Travelpayouts first. Switch it on or off with the Aviasales partner on the Partners page.', [
+            'fl_wl_url' => ['White Label address (optional)', 'text', 'Your Travelpayouts White Label for flights, for example https://flights.inoutin.com. When set, "See live prices" opens the full search there with your branding; when empty it opens Aviasales.', ''],
+        ]],
         'bouncebell' => ['BounceBell (sign-up email check)', 'Checks each new sign-up\'s email address with BounceBell before the account is made, so fake, mistyped and throwaway addresses are turned away and no confirmation email is sent to them. If BounceBell does not answer or has no credits, sign-up carries on as normal. In your BounceBell account: API, create a key. One credit per check; unknown results are free, and each address is checked once a month at most.', [
             'bouncebell_key'   => ['API key', 'secret', 'Stored encrypted.', ''],
             'bouncebell_mode'  => ['Use it', 'select:off=Off (sign-ups are not checked)|on=On (check every new sign-up)', '', 'off'],

@@ -43,6 +43,44 @@ final class Restaurants
         return [$rows, $total];
     }
 
+    /**
+     * Restaurants for a destination page: its own, or for a region, park or sight with none filed under it
+     * (Goa the state, a national park), the best ones in the towns around it.
+     * @return array{0: array, 1: int, 2: bool} [rows, total, borrowed from around]
+     */
+    public static function forDest(array $d, array $f = [], int $page = 1, ?int $limit = null): array
+    {
+        if ((int) ($d['rest_count'] ?? 0) > 0 || !is_numeric($d['lat'] ?? null) || !is_numeric($d['lon'] ?? null)) {
+            [$rows, $total] = self::list((int) $d['id'], $f, $page, $limit);
+            return [$rows, $total, false];
+        }
+        $km = ($d['category'] ?? '') === 'regions' ? 60 : 15;
+        [$rows, $total] = self::near((float) $d['lat'], (float) $d['lon'], $km, $f, $page, $limit);
+        return [$rows, $total, $total > 0];
+    }
+
+    /** Restaurants within $km of a point, the best of each town first */
+    public static function near(float $lat, float $lon, int $km, array $f = [], int $page = 1, ?int $limit = null): array
+    {
+        $dLat = $km / 111;
+        $dLon = $km / max(10, 111 * cos(deg2rad($lat)));
+        $where = 'r.lat BETWEEN ? AND ? AND r.lon BETWEEN ? AND ? AND r.destination_id IS NOT NULL';
+        $args = [$lat - $dLat, $lat + $dLat, $lon - $dLon, $lon + $dLon];
+        if (!empty($f['kind']) && in_array($f['kind'], ['restaurant', 'cafe'], true)) {
+            $where .= ' AND r.kind = ?';
+            $args[] = $f['kind'];
+        }
+        $total = min(300, (int) DB::run("SELECT COUNT(*) FROM restaurants r WHERE {$where}", $args)->fetchColumn());
+        $limit ??= self::PER_PAGE;
+        $offset = max(0, ($page - 1) * $limit);
+        if ($offset >= $total) {
+            return [[], $total];
+        }
+        $rows = DB::run('SELECT ' . self::COLS . ", d.name AS town FROM restaurants r LEFT JOIN destinations d ON d.id = r.destination_id WHERE {$where}
+                         ORDER BY r.rank_in_dest, r.sitelinks DESC, r.id LIMIT " . (int) $limit . ' OFFSET ' . $offset, $args)->fetchAll();
+        return [$rows, $total];
+    }
+
     /** The most common cuisines here, for the filter chips: cuisine => count */
     public static function cuisines(int $destId, int $max = 12): array
     {

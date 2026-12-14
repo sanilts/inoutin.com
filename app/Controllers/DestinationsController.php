@@ -95,7 +95,10 @@ final class DestinationsController
             'nearby'      => Places::nearby($d),
             'things'      => Things::list('destination', (int) $d['id'], null, 1, 12)[0],
             'blogPosts'   => \App\Repos\Posts::forDestination((int) $d['id'], 3),
-            'food'        => (int) $d['rest_count'] > 0 ? \App\Repos\Restaurants::list((int) $d['id'], [], 1, 8)[0] : [],
+            ...(static function () use ($d) {
+                [$food, $foodTotal, $foodAround] = \App\Repos\Restaurants::forDest($d, [], 1, 8);
+                return ['food' => $food, 'foodTotal' => $foodTotal, 'foodAround' => $foodAround];
+            })(),
             'photos'      => Places::photos($d, $c['slug']),
             'counts'      => Things::categoryCounts('destination', (int) $d['id']),
         ]);

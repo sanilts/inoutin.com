@@ -135,7 +135,7 @@ final class AppApiController
             return;
         }
         [$things] = Things::list('destination', (int) $d['id'], null, 1, 12);
-        [$rest] = Restaurants::list((int) $d['id'], [], 1, 8);
+        [$rest, $restTotal] = Restaurants::forDest($d, [], 1, 8);
         [$reviews, $total] = Reviews::forSubject('destination', (int) $d['id'], 'recent', 1, Auth::id());
         $posts = Posts::forDestination((int) $d['id'], 3);
         $this->ok([
@@ -143,9 +143,9 @@ final class AppApiController
             'type' => $d['type_label'] ?: null, 'description' => $d['description'] ? ucfirst((string) $d['description']) : null,
             'summary' => $d['summary'] ?: null, 'lat' => (float) $d['lat'], 'lon' => (float) $d['lon'],
             'photo' => $this->photo('d', $d), 'url' => $this->abs('/destinations/' . $d['country_slug'] . '/' . $d['slug']),
-            'rating' => $this->rating($d), 'things_count' => (int) $d['attr_count'], 'restaurants_count' => (int) $d['rest_count'],
+            'rating' => $this->rating($d), 'things_count' => (int) $d['attr_count'], 'restaurants_count' => (int) $restTotal,
             'things' => array_map(fn($a) => $this->thingCard($a + ['dest_name' => $d['name'], 'country' => $d['country_name']]), $this->withCredit('attractions', $things)),
-            'restaurants' => array_map(fn($r) => $this->restCard($r + ['dest_name' => $d['name'], 'country' => $d['country_name']]), $this->withCredit('restaurants', $rest)),
+            'restaurants' => array_map(fn($r) => $this->restCard($r + ['dest_name' => $r['town'] ?? $d['name'], 'country' => $d['country_name']]), $this->withCredit('restaurants', $rest)),
             'reviews' => ['total' => $total, 'items' => array_map([$this, 'review'], $reviews), 'mine' => $this->mine('destination', (int) $d['id'])],
             'posts' => array_map([$this, 'postCard'], $posts),
         ]);
@@ -175,9 +175,9 @@ final class AppApiController
             return;
         }
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        [$rows, $total] = Restaurants::list((int) $d['id'], [], $page, 24);
+        [$rows, $total] = Restaurants::forDest($d, [], $page, 24);
         $this->ok(['total' => $total, 'page' => $page, 'more' => $page * 24 < $total,
-                   'items' => array_map(fn($r) => $this->restCard($r + ['dest_name' => $d['name'], 'country' => $d['country_name']]), $this->withCredit('restaurants', $rows))]);
+                   'items' => array_map(fn($r) => $this->restCard($r + ['dest_name' => $r['town'] ?? $d['name'], 'country' => $d['country_name']]), $this->withCredit('restaurants', $rows))]);
     }
 
     /** GET things/{id} */

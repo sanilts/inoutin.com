@@ -22,10 +22,10 @@ $filtered = array_filter($f) !== [];
     <a href="/destinations/<?= e($country['slug']) ?>/<?= e($place['slug']) ?>"><?= e($place['name']) ?></a>
   </nav>
   <section class="chead">
-    <h1>Restaurants in <?= e($place['name']) ?></h1>
+    <h1>Restaurants <?= !empty($around) ? 'around' : 'in' ?> <?= e($place['name']) ?></h1>
     <p><?= $total ?> <?= $filtered ? 'matching ' : '' ?><?= $total === 1 ? 'place' : 'places' ?> to eat, with traveller reviews first, then the best known</p>
   </section>
-  <?php if ((int) $place['rest_count'] === 0): ?>
+  <?php if ((int) $place['rest_count'] === 0 && empty($around)): ?>
     <p>We have not listed restaurants here yet. <a href="/destinations/<?= e($country['slug']) ?>/<?= e($place['slug']) ?>">Back to <?= e($place['name']) ?></a></p>
   <?php else: ?>
     <div class="rfil">

@@ -31,12 +31,13 @@ final class RestaurantsController
             'kind'    => in_array($_GET['kind'] ?? '', ['restaurant', 'cafe'], true) ? (string) $_GET['kind'] : null,
         ];
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        [$rows, $total] = Restaurants::list((int) $d['id'], $f, $page);
+        [$rows, $total, $around] = Restaurants::forDest($d, $f, $page);
         $base = "/destinations/{$c['slug']}/{$d['slug']}/restaurants";
         $filtered = array_filter($f) !== [];
         View::render('restaurants/list', [
-            'title'       => "Restaurants in {$d['name']}, {$c['name']} | inoutin",
-            'description' => "Where to eat in {$d['name']}: " . ((int) $d['rest_count'] ?: 'the best') . ' restaurants and cafes with cuisine, opening hours, map and traveller reviews.',
+            'title'       => ($around ? 'Restaurants around ' : 'Restaurants in ') . "{$d['name']}, {$c['name']} | inoutin",
+            'description' => "Where to eat " . ($around ? 'around ' : 'in ') . "{$d['name']}: " . ($total ?: 'the best') . ' restaurants and cafes with cuisine, opening hours, map and traveller reviews.',
+            'around'      => $around,
             // filtered views are useful to visitors but are not separate pages for search engines
             'robots'      => $filtered ? 'noindex, follow' : Seo::robots(),
             'jsonld'      => Seo::listing(

@@ -97,8 +97,15 @@ $router->get('/media/b/{file}', [App\Controllers\BlogController::class, 'media']
 // cookieless visitor counting
 $router->post('/s', [App\Controllers\StatsController::class, 'hit']);
 
+// flights (Travelpayouts Aviasales)
+$router->get('/flights', [App\Controllers\FlightsController::class, 'index']);
+$router->get('/api/flights/places', [App\Controllers\FlightsController::class, 'places']);
+$router->get('/api/flights/calendar', [App\Controllers\FlightsController::class, 'calendar']);
+$router->get('/api/flights/popular', [App\Controllers\FlightsController::class, 'popular']);
+
 // affiliate click-outs
 $router->get('/go/{partner}', [App\Controllers\GoController::class, 'go']);
+$router->post('/go/{partner}', [App\Controllers\GoController::class, 'confirmed']);
 
 // inoutin Android app (JSON, bearer-token sign-in): see AppApiController
 (static function ($router): void {

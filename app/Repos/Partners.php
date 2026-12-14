@@ -10,7 +10,7 @@ final class Partners
 {
     public const PLACEHOLDERS = ['id', 'ref', 'place', 'city', 'country', 'country_slug', 'lat', 'lng', 'checkin', 'checkout', 'nights', 'adults', 'rooms', 'label'];
     /** What each kind of partner is called on pages, in the order they are shown */
-    public const KINDS = ['hotels' => 'Places to stay', 'tickets' => 'Tickets and passes', 'transfers' => 'Airport transfer', 'cars' => 'Car rental', 'esim' => 'eSIM mobile data', 'tours' => 'Tours', 'dining' => 'Table booking'];
+    public const KINDS = ['hotels' => 'Places to stay', 'tickets' => 'Tickets and passes', 'transfers' => 'Airport transfer', 'cars' => 'Car rental', 'esim' => 'eSIM mobile data', 'tours' => 'Tours', 'dining' => 'Table booking', 'flights' => 'Flights'];
 
     /** Partners that are switched on and have what they need to build a link */
     public static function live(string $kind = 'hotels'): array
@@ -44,7 +44,7 @@ final class Partners
     public static function extras(): array
     {
         $out = [];
-        foreach (DB::run("SELECT * FROM partners WHERE enabled = 1 AND kind NOT IN ('hotels', 'tours', 'dining') ORDER BY sort, name")->fetchAll() as $p) {
+        foreach (DB::run("SELECT * FROM partners WHERE enabled = 1 AND kind NOT IN ('hotels', 'tours', 'dining', 'flights') ORDER BY sort, name")->fetchAll() as $p) {
             if (self::ready($p)) {
                 $out[$p['kind']][] = $p;
             }

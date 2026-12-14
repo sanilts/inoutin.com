@@ -154,6 +154,7 @@ $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     <nav class="main" aria-label="Main">
       <a href="/destinations" class="mmbtn" id="mm-open" aria-expanded="false" aria-controls="mm"<?= preg_match('~^/(destinations|things-to-do)~', $uri) ? ' aria-current="page"' : '' ?>>Destinations<?= $chev ?></a>
       <a href="/plan/nearby"<?= $here('/plan/nearby') ?>>Day out near me</a>
+      <?php if (\App\Services\Flights::enabled()): ?><a href="/flights"<?= $here('/flights') ?>>Flights</a><?php endif; ?>
       <a href="/blog"<?= str_starts_with($uri, '/blog') ? ' aria-current="page"' : '' ?>>Blog</a>
     </nav>
     <nav aria-label="Account">
@@ -195,6 +196,7 @@ $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       <div class="links">
         <a href="/destinations">All destinations<span aria-hidden="true">&rsaquo;</span></a>
         <a href="/plan/nearby">Day out near me<span aria-hidden="true">&rsaquo;</span></a>
+        <?php if (\App\Services\Flights::enabled()): ?><a href="/flights">Flights<span aria-hidden="true">&rsaquo;</span></a><?php endif; ?>
         <a href="/blog">Travel blog<span aria-hidden="true">&rsaquo;</span></a>
         <a href="/search">Search<span aria-hidden="true">&rsaquo;</span></a>
         <?php $hl = \App\Services\Locale::current(); ?>

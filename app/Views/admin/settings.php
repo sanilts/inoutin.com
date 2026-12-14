@@ -114,6 +114,11 @@ $stateText = ['on' => 'Connected', 'part' => 'Partly set up', 'off' => 'Not set 
           <p class="note" style="margin:0 0 12px">Checks the key with Google and that it can see the property.</p>
           <button class="btn ghost small" type="submit">Test Search Console</button>
         </form>
+      <?php elseif ($group === 'flights'): ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-flights" ><?= $csrf ?>
+          <p class="note" style="margin:0 0 12px">Asks the Aviasales Data API for Delhi to Mumbai fares next month with the saved Travelpayouts token. Before the first use, run <code>php bin/import-flight-places.php</code> on the server once to load cities, airports and airlines.</p>
+          <button class="btn ghost small" type="submit">Test flight prices</button>
+        </form>
       <?php elseif ($group === 'ai'): ?>
         <form class="box" method="post" action="<?= cb() ?>/settings/test-ai" ><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Sends one tiny request with the saved settings (costs a fraction of a cent).</p>
