@@ -154,6 +154,50 @@ final class Flights
         return ['ok' => true, 'rows' => $rows, 'currency' => $r['currency']];
     }
 
+    /**
+     * Fares for the days closest to the chosen ones, for when nothing was found for the exact dates:
+     * departures up to $span days either side (and, for returns, trips of about the same length), cheapest first.
+     */
+    public static function nearby(string $from, string $to, string $depart, ?string $return, string $currency, bool $direct, int $span = 3): array
+    {
+        $d0 = strtotime($depart . ' 12:00 UTC');
+        $len = $return !== null ? (int) round((strtotime($return . ' 12:00 UTC') - $d0) / 86400) : null;
+        $months = [];
+        foreach ([-$span, 0, $span] as $off) {
+            $months[gmdate('Y-m', $d0 + $off * 86400)] = true;
+        }
+        $rows = [];
+        $ok = false;
+        foreach (array_keys($months) as $m) {
+            $ret = $len !== null ? gmdate('Y-m', strtotime($m . '-15 12:00 UTC') + $len * 86400) : null;
+            $r = self::fares($from, $to, $m, $ret, $currency, $direct, 100);
+            if (!($r['ok'] ?? false)) {
+                continue;
+            }
+            $ok = true;
+            foreach ($r['rows'] as $row) {
+                $dd = (int) round((strtotime(substr($row['depart'], 0, 10) . ' 12:00 UTC') - $d0) / 86400);
+                if (abs($dd) > $span) {
+                    continue;
+                }
+                if ($len !== null) {
+                    if (!$row['return']) {
+                        continue;
+                    }
+                    $rl = (int) round((strtotime(substr($row['return'], 0, 10) . ' 12:00 UTC') - strtotime(substr($row['depart'], 0, 10) . ' 12:00 UTC')) / 86400);
+                    if (abs($rl - $len) > $span) {
+                        continue;
+                    }
+                }
+                $key = $row['depart'] . '|' . $row['return'] . '|' . $row['airline'] . '|' . $row['flight'] . '|' . $row['price'];
+                $rows[$key] = $row;
+            }
+        }
+        $rows = array_values($rows);
+        usort($rows, static fn($a, $b) => $a['price'] <=> $b['price']);
+        return ['ok' => $ok, 'rows' => array_slice($rows, 0, 40)];
+    }
+
     /** Cheapest price for each day of a month: ['YYYY-MM-DD' => price] */
     public static function calendar(string $from, string $to, string $month, ?int $tripDays, string $currency): array
     {

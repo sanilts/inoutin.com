@@ -36,6 +36,7 @@ $pax = $q['adults'] + $q['children'] + $q['infants'];
 .flt h3{margin:0 0 8px;font-size:15px}.flt label{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14.5px;cursor:pointer}
 .flt input{accent-color:var(--hibiscus);width:17px;height:17px}.flt .grp{padding:10px 0;border-top:1px solid var(--line)}.flt .grp:first-child{border-top:0;padding-top:0}
 .flt small{color:var(--muted);margin-left:auto}
+.nearnote{border:1.5px solid #F7C9A9;background:#FFF6EE;color:#7A3A0C;border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:14px;line-height:1.5}.nearnote b{color:#5C2A06}
 .sorts{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .sorts button{flex:1 1 140px;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;font:inherit;cursor:pointer}
 .sorts button b{display:block;font-size:14px}.sorts button span{font-size:13px;color:var(--muted)}
@@ -118,6 +119,9 @@ $pax = $q['adults'] + $q['children'] + $q['infants'];
         <?php foreach ($airlines as $al => $n): ?><label><input type="checkbox" data-f="airline" value="<?= e($al) ?>" checked> <?= e(Flights::airline($al)) ?><small><?= $n ?></small></label><?php endforeach; ?></div>
     </aside>
     <div>
+      <?php if (!empty($nearby)): ?>
+      <div class="nearnote" role="note"><b>No fares saved for <?= e($day($q['depart'])) ?><?= $q['trip'] === 'return' && $q['return'] ? ' to ' . e($day($q['return'])) : '' ?>.</b> Here are the cheapest fares for the closest dates, up to 3 days either side. For your exact dates, use the live search.</div>
+      <?php endif; ?>
       <div class="sorts" role="group" aria-label="Sort">
         <button type="button" data-sort="price" aria-pressed="true"><b>Cheapest</b><span><?= e($money($cheapest)) ?></span></button>
         <button type="button" data-sort="time" aria-pressed="false"><b>Fastest</b><span><?= e(Flights::duration($fastest === PHP_INT_MAX ? null : $fastest)) ?></span></button>

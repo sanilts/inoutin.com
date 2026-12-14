@@ -33,6 +33,13 @@ final class FlightsController
                 $res = Flights::fares($from['code'], $to['code'], $q['depart'], $q['trip'] === 'return' ? $q['return'] : null, $cur, $q['direct'], 40);
                 $rows = $res['rows'] ?? [];
                 $month = null;
+                $nearby = false;
+                if (!$rows && ($res['ok'] ?? false)) {
+                    // nothing saved for the exact dates: full fares for the closest dates instead
+                    $near = Flights::nearby($from['code'], $to['code'], $q['depart'], $q['trip'] === 'return' ? $q['return'] : null, $cur, $q['direct']);
+                    $rows = $near['rows'];
+                    $nearby = $rows !== [];
+                }
                 if (!$rows && ($res['ok'] ?? false)) {
                     // nothing found for that exact day: the cheapest days in the same month
                     $month = Flights::fares($from['code'], $to['code'], substr($q['depart'], 0, 7), $q['trip'] === 'return' ? substr((string) $q['return'], 0, 7) : null, $cur, $q['direct'], 12)['rows'] ?? [];
@@ -41,7 +48,7 @@ final class FlightsController
                 $data = [
                     'title' => 'Flights from ' . $from['city'] . ' to ' . $to['city'] . ' | inoutin',
                     'description' => 'Cheapest flights from ' . $from['city'] . ' to ' . $to['city'] . ' found recently, with live prices from airlines and travel sites.',
-                    'from' => $from, 'to' => $to, 'rows' => $rows, 'monthRows' => $month, 'error' => ($res['ok'] ?? false) ? null : ($res['error'] ?? 'no answer'),
+                    'from' => $from, 'to' => $to, 'rows' => $rows, 'monthRows' => $month, 'nearby' => $nearby, 'error' => ($res['ok'] ?? false) ? null : ($res['error'] ?? 'no answer'),
                     'currency' => $res['currency'] ?? $cur, 'code' => $code, 'robots' => 'noindex, follow',
                 ] + $data;
             } else {
