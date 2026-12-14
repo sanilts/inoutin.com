@@ -163,6 +163,12 @@ final class Flights
             $params['max_trip_duration'] = max(1, $tripDays);
         }
         $r = self::call('/aviasales/v3/grouped_prices', $params, $currency, $from);
+        if ($tripDays !== null && (!$r['ok'] || !$r['data'])) {
+            // few travellers searched this exact trip length: take trips a few days shorter or longer
+            $params['min_trip_duration'] = max(1, $tripDays - 3);
+            $params['max_trip_duration'] = $tripDays + 3;
+            $r = self::call('/aviasales/v3/grouped_prices', $params, $currency, $from);
+        }
         $out = [];
         if ($r['ok']) {
             foreach ($r['data'] as $day => $f) {
