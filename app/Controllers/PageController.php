@@ -32,6 +32,12 @@ final class PageController
         View::render('pages/terms', ['title' => 'Terms of use | inoutin', 'description' => 'The rules for using inoutin and its member accounts.'] + $this->legal());
     }
 
+    /** Public page Google Play links to: how to delete an inoutin account and what is deleted */
+    public function deleteAccount(): void
+    {
+        View::render('pages/delete-account', ['title' => 'Delete your inoutin account | inoutin', 'description' => 'How to delete your inoutin account from the app or the website, and what is deleted.'] + $this->legal());
+    }
+
     public function credits(): void
     {
         View::render('pages/credits', ['title' => 'Sources and credits | inoutin', 'description' => 'Where the places, guide text and photos on inoutin come from.']);

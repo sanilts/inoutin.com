@@ -478,7 +478,7 @@ final class AppApiController
         }
         Throttle::hit('plan', Throttle::ip());
         $plan = Planner::plan($q);
-        $plan['results'] = array_map(fn($r) => $this->absPaths($r), $plan['results'] ?? []);
+        $plan['results'] = array_map(fn($r) => $this->absPaths($this->ref($r)), $plan['results'] ?? []);
         $this->ok($plan);
     }
 
@@ -877,6 +877,24 @@ final class AppApiController
         $uid = Auth::id();
         return ['token' => $t['token'], 'saved' => !empty($t['saved_at']) && $uid !== null && (int) ($t['user_id'] ?? 0) === $uid,
                 'mine' => $uid !== null && (int) ($t['user_id'] ?? 0) === $uid, 'share_url' => $this->abs('/trip/' . $t['token']), 'plan' => $plan];
+    }
+
+    /** Which app screen a planner idea opens: ref_type (attraction or destination) and ref_id, from its page address */
+    private function ref(array $r): array
+    {
+        $path = (string) ($r['url'] ?? '');
+        if (preg_match('~^/things-to-do/([a-z0-9-]+)/([a-z0-9-]+)$~', $path, $m)) {
+            $id = DB::run('SELECT a.id FROM attractions a JOIN countries c ON c.id = a.country_id WHERE c.slug = ? AND a.slug = ?', [$m[1], $m[2]])->fetchColumn();
+            if ($id) {
+                return $r + ['ref_type' => 'attraction', 'ref_id' => (int) $id];
+            }
+        } elseif (preg_match('~^/destinations/([a-z0-9-]+)/([a-z0-9-]+)$~', $path, $m)) {
+            $id = DB::run('SELECT d.id FROM destinations d JOIN countries c ON c.id = d.country_id WHERE c.slug = ? AND d.slug = ?', [$m[1], $m[2]])->fetchColumn();
+            if ($id) {
+                return $r + ['ref_type' => 'destination', 'ref_id' => (int) $id];
+            }
+        }
+        return $r;
     }
 
     /** Make /media and page paths in a plan item absolute so the app can load them */

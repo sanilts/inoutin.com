@@ -64,7 +64,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <ul>
 <li>see the data we hold about you and get a copy (use "Download my data" on your account page);</li>
 <li>correct it (change your name on your account page, or write to us);</li>
-<li>delete it (use "Delete my account", which removes your account and reviews straight away);</li>
+<li>delete it (see <a href="/delete-account">how to delete your account</a>; use "Delete my account", which removes your account and reviews straight away);</li>
 <li>withdraw consent, object to or restrict some uses;</li>
 <li>nominate someone to exercise your rights if you die or become unable to (India);</li>
 <li>complain to us, and then to your data protection authority (for example the Data Protection Board of India, the UK ICO or your EU authority).</li>

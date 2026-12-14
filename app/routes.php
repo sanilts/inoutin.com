@@ -82,6 +82,7 @@ $router->get('/privacy', [PageController::class, 'privacy']);
 $router->get('/terms', [PageController::class, 'terms']);
 $router->get('/review-guidelines', [PageController::class, 'guidelines']);
 $router->get('/credits', [PageController::class, 'credits']);
+$router->get('/delete-account', [PageController::class, 'deleteAccount']);
 $router->post('/locale', [App\Controllers\LocaleController::class, 'save']);
 
 // blog
