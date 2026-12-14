@@ -17,7 +17,21 @@ final class AuthController
 {
     private function page(string $view, array $data): void
     {
-        View::render($view, $data + ['robots' => 'noindex', 'flash' => Session::takeFlash()]);
+        View::render($view, $data + ['robots' => 'noindex', 'flash' => Session::takeFlash(), 'authPhoto' => self::photo()]);
+    }
+
+    /** A credited photo of a well-known destination for the side of the sign-in pages (a different one on each visit) */
+    private static function photo(): ?array
+    {
+        try {
+            $rows = DB::run("SELECT d.id, d.name, d.slug, c.slug AS country_slug, c.name AS country, d.image_author, d.image_license, d.image_license_url
+                               FROM destinations d JOIN countries c ON c.id = d.country_id
+                              WHERE d.image_file IS NOT NULL AND d.image_file <> '' AND d.image_license IS NOT NULL AND d.image_license <> ''
+                              ORDER BY d.sitelinks DESC LIMIT 40")->fetchAll();
+        } catch (\Throwable $e) {
+            return null;
+        }
+        return $rows ? $rows[array_rand($rows)] : null;
     }
 
     private function badForm(): bool

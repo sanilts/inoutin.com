@@ -78,7 +78,7 @@ input,select,textarea{min-width:0}
   els.forEach(function (el) { io.observe(el); });
 })();
 </script>
-<?php if (!is_console() && !preg_match('#^/admin(/|$)#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH))) { require APP_PATH . '/Views/partials/partner-script.php'; } ?>
+<?php if (!is_console() && !preg_match('#^/(admin|signin|signup|forgot|reset)(/|$)#', (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH))) { require APP_PATH . '/Views/partials/partner-script.php'; } ?>
 <?php if (!is_console() && !\App\Services\Stats::skip()): ?>
 <script>
 /* inoutin visitor count: no cookies, no IP stored (see /privacy) */
