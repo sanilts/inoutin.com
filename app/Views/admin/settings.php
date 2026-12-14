@@ -98,6 +98,12 @@ $stateText = ['on' => 'Connected', 'part' => 'Partly set up', 'off' => 'Not set 
           <p class="note" style="margin:0 0 12px">Asks Viator for three tours in Las Vegas with the saved key. After the first good test, run <code>php bin/viator-sync.php</code> on the server once to match Viator's destinations to ours (cron then refreshes it weekly).</p>
           <button class="btn ghost small" type="submit">Test Viator key</button>
         </form>
+      <?php elseif ($group === 'bouncebell'): ?>
+        <form class="box" method="post" action="<?= cb() ?>/settings/test-bouncebell" ><?= $csrf ?>
+          <div class="field"><label for="bbtest">Test with an email address</label><input type="email" id="bbtest" name="email" placeholder="you@example.com" required></div>
+          <p class="note" style="margin:0 0 12px">Checks this one address with the saved key (one credit, free if unknown) and says whether sign-up would accept it.</p>
+          <button class="btn ghost small" type="submit">Test BounceBell</button>
+        </form>
       <?php elseif ($group === 'ipzentra'): ?>
         <form class="box" method="post" action="<?= cb() ?>/settings/test-ipzentra" ><?= $csrf ?>
           <p class="note" style="margin:0 0 12px">Looks up 8.8.8.8 with the saved key (one lookup).</p>

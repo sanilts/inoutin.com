@@ -78,6 +78,13 @@ final class AuthController
         if (!$errors && Users::byEmail($old['email'])) {
             $errors['email'] = 'There is already an account with this email. Sign in, or reset your password.';
         }
+        if (!$errors) { // last, so a credit is only spent on a sign-up that is otherwise ready
+            $bb = \App\Services\BounceBell::signupCheck($old['email']);
+            if (!$bb['allow']) {
+                $errors['email'] = $bb['message'] . ($bb['suggestion'] ? ' Did you mean ' . $bb['suggestion'] . '?' : '');
+                \App\Services\BotGuard::log('signup-email', ['score' => 0, 'reasons' => ['BounceBell: ' . $bb['status']]], $old['email']);
+            }
+        }
         if ($errors) {
             $this->page('auth/signup', ['title' => 'Join inoutin', 'old' => $old, 'errors' => $errors, 'next' => $next]);
             return;

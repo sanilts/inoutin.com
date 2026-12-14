@@ -198,6 +198,15 @@ final class AdminController
         redirect(cb() . '/settings#viator');
     }
 
+    public function testBounceBell(): void
+    {
+        $this->admin();
+        $this->post(cb() . '/settings#bouncebell');
+        $r = \App\Services\BounceBell::test(trim((string) ($_POST['email'] ?? '')));
+        Session::flash($r['message'], $r['ok'] ? 'ok' : 'error');
+        redirect(cb() . '/settings#bouncebell');
+    }
+
     public function testIpzentra(): void
     {
         $this->admin();

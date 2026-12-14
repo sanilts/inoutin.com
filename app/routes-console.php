@@ -62,6 +62,7 @@ $router->post($P . '/settings/test-ai', [AdminController::class, 'testAi']);
 $router->post($P . '/settings/test-routes', [AdminController::class, 'testRoutes']);
 $router->post($P . '/settings/test-viator', [AdminController::class, 'testViator']);
 $router->post($P . '/settings/test-ipzentra', [AdminController::class, 'testIpzentra']);
+$router->post($P . '/settings/test-bouncebell', [AdminController::class, 'testBounceBell']);
 $router->post($P . '/settings/test-search-console', [AdminController::class, 'testSearchConsole']);
 $router->post($P . '/settings/{group}', [AdminController::class, 'saveSettings']);
 $router->get($P . '/members', [AdminController::class, 'members']);
