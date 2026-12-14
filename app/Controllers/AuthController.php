@@ -329,16 +329,7 @@ final class AuthController
             Session::flash('Your password was not right, so your account was not deleted.', 'error');
             redirect('/account#data');
         }
-        $subjects = DB::run('SELECT DISTINCT subject_type, subject_id FROM reviews WHERE user_id = ?', [$u['id']])->fetchAll();
-        $voted = DB::run('SELECT review_id FROM review_votes WHERE user_id = ?', [$u['id']])->fetchAll(\PDO::FETCH_COLUMN);
-        DB::run('DELETE FROM trips WHERE user_id = ?', [$u['id']]);
-        DB::run('DELETE FROM users WHERE id = ?', [$u['id']]); // reviews, votes and tokens go with it; reports they made stay without a name
-        foreach ($voted as $rid) {
-            DB::run('UPDATE reviews SET helpful_count = (SELECT COUNT(*) FROM review_votes WHERE review_id = ?) WHERE id = ?', [$rid, $rid]);
-        }
-        foreach ($subjects as $s) {
-            Reviews::refreshRating($s['subject_type'], (int) $s['subject_id']);
-        }
+        Users::deleteAccount((int) $u['id']);
         Auth::logout();
         Session::flash('Your account, reviews and trips have been deleted.');
         redirect('/');

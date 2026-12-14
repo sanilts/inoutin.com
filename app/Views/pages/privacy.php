@@ -48,6 +48,7 @@ $contact = $privacy !== '' ? '<a href="mailto:' . e($privacy) . '">' . e($privac
 <h2>How long we keep it</h2>
 <ul>
 <li>Account data and published reviews: until you delete them or your account.</li>
+<li>Signed-in sessions in the inoutin Android app: until you sign out, change your password or delete your account, or after 180 days without use. Only a coded (hashed) form of the sign-in key is stored with us; the key itself stays on your phone.</li>
 <li>Accounts whose email was never confirmed and that have nothing written or saved: deleted after 14 days.</li>
 <li>Sign-up and password reset attempts stopped as automated: the time, network address, email address entered and the reason, kept 30 days to block abuse (our legitimate interest in keeping the service safe).</li>
 <li>Reviews that were rejected or removed: up to 180 days after the decision, so we can handle appeals and complaints, then deleted.</li>

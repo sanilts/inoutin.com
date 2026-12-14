@@ -98,3 +98,25 @@ $router->post('/s', [App\Controllers\StatsController::class, 'hit']);
 
 // affiliate click-outs
 $router->get('/go/{partner}', [App\Controllers\GoController::class, 'go']);
+
+// inoutin Android app (JSON, bearer-token sign-in): see AppApiController
+(static function ($router): void {
+    $A = App\Controllers\AppApiController::class;
+    $p = '/api/app/v1';
+    foreach ([
+        ['get', '/config', 'config'], ['get', '/home', 'home'], ['get', '/search', 'search'],
+        ['get', '/countries', 'countries'], ['get', '/countries/{slug}', 'country'],
+        ['get', '/destinations/{id}', 'destination'], ['get', '/destinations/{id}/things', 'destinationThings'], ['get', '/destinations/{id}/restaurants', 'destinationRestaurants'],
+        ['get', '/things/{id}', 'thing'], ['get', '/restaurants/{id}', 'restaurant'],
+        ['get', '/reviews', 'reviews'], ['post', '/reviews', 'saveReview'], ['post', '/reviews/{id}/delete', 'deleteReview'],
+        ['post', '/reviews/{id}/helpful', 'helpful'], ['post', '/reviews/{id}/report', 'report'],
+        ['post', '/trips', 'buildTrip'], ['get', '/trips/{token}', 'trip'], ['post', '/trips/{token}/edit', 'editTrip'],
+        ['post', '/trips/{token}/save', 'saveTrip'], ['post', '/trips/{token}/delete', 'deleteTrip'], ['post', '/dayout', 'dayOut'],
+        ['get', '/blog', 'blog'], ['get', '/blog/{slug}', 'post'],
+        ['post', '/auth/signin', 'signin'], ['post', '/auth/signup', 'signup'], ['post', '/auth/forgot', 'forgot'], ['post', '/auth/signout', 'signout'],
+        ['get', '/me', 'me'], ['get', '/me/trips', 'myTrips'], ['get', '/me/reviews', 'myReviews'], ['post', '/me/name', 'setName'],
+        ['post', '/me/password', 'setPassword'], ['post', '/me/resend', 'resend'], ['post', '/me/delete', 'deleteAccount'],
+    ] as [$m, $path, $fn]) {
+        $router->{$m}($p . $path, [$A, $fn]);
+    }
+})($router);

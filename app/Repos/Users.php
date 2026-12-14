@@ -28,6 +28,21 @@ final class Users
         return (int) DB::pdo()->lastInsertId();
     }
 
+    /** Deletes a member and everything linked to them, and fixes the ratings and vote counts they touched */
+    public static function deleteAccount(int $id): void
+    {
+        $subjects = DB::run('SELECT DISTINCT subject_type, subject_id FROM reviews WHERE user_id = ?', [$id])->fetchAll();
+        $voted = DB::run('SELECT review_id FROM review_votes WHERE user_id = ?', [$id])->fetchAll(\PDO::FETCH_COLUMN);
+        DB::run('DELETE FROM trips WHERE user_id = ?', [$id]);
+        DB::run('DELETE FROM users WHERE id = ?', [$id]); // reviews, votes, comments, app tokens and links go with it; reports they made stay without a name
+        foreach ($voted as $rid) {
+            DB::run('UPDATE reviews SET helpful_count = (SELECT COUNT(*) FROM review_votes WHERE review_id = ?) WHERE id = ?', [$rid, $rid]);
+        }
+        foreach ($subjects as $s) {
+            Reviews::refreshRating($s['subject_type'], (int) $s['subject_id']);
+        }
+    }
+
     public static function normal(string $email): string
     {
         return strtolower(trim($email));

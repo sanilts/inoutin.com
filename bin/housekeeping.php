@@ -26,6 +26,7 @@ foreach (glob(STORAGE_PATH . '/plans/*.txt') ?: [] as $f) {
     }
 }
 $trips = DB::run('DELETE FROM trips WHERE saved_at IS NULL AND created_at < UTC_TIMESTAMP() - INTERVAL 30 DAY')->rowCount();
+DB::run('DELETE FROM app_tokens WHERE expires_at < UTC_TIMESTAMP()'); // app sign-ins unused for 180 days
 $idle = \App\Repos\SpamAccounts::purgeStale(14); // unconfirmed sign-ups with nothing written or saved
 $bl = STORAGE_PATH . '/logs/bots.log';
 if (is_file($bl)) { // keep 30 days of blocked bot attempts
