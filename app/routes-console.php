@@ -65,6 +65,7 @@ $router->post($P . '/settings/test-ipzentra', [AdminController::class, 'testIpze
 $router->post($P . '/settings/test-search-console', [AdminController::class, 'testSearchConsole']);
 $router->post($P . '/settings/{group}', [AdminController::class, 'saveSettings']);
 $router->get($P . '/members', [AdminController::class, 'members']);
+$router->post($P . '/members/spam', [AdminController::class, 'deleteSpam']);
 $router->post($P . '/members/{id}/role', [AdminController::class, 'setRole']);
 $router->get($P . '/partners', [AdminController::class, 'partners']);
 $router->post($P . '/partners/add', [AdminController::class, 'addPartner']);

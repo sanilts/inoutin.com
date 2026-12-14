@@ -26,6 +26,13 @@ foreach (glob(STORAGE_PATH . '/plans/*.txt') ?: [] as $f) {
     }
 }
 $trips = DB::run('DELETE FROM trips WHERE saved_at IS NULL AND created_at < UTC_TIMESTAMP() - INTERVAL 30 DAY')->rowCount();
+$idle = \App\Repos\SpamAccounts::purgeStale(14); // unconfirmed sign-ups with nothing written or saved
+$bl = STORAGE_PATH . '/logs/bots.log';
+if (is_file($bl)) { // keep 30 days of blocked bot attempts
+    $cut = gmdate('Y-m-d H:i:s', time() - 30 * 86400);
+    $keep = array_filter((array) file($bl), static fn($l) => substr((string) $l, 0, 19) >= $cut);
+    file_put_contents($bl, implode('', $keep), LOCK_EX);
+}
 // Viator copies are kept under a day, as Viator asks
 DB::run('DELETE FROM viator_lists WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 1 DAY');
 DB::run('DELETE FROM viator_products WHERE fetched_at < UTC_TIMESTAMP() - INTERVAL 2 DAY');
@@ -45,4 +52,4 @@ DB::run('DELETE FROM stats_visits WHERE day < UTC_DATE() - INTERVAL 25 MONTH');
 DB::run('DELETE FROM console_log WHERE created_at < UTC_TIMESTAMP() - INTERVAL 1 YEAR');
 DB::run("DELETE FROM post_comments WHERE status = 'declined' AND decided_at < UTC_TIMESTAMP() - INTERVAL 180 DAY");
 DB::run('DELETE FROM gsc_rows WHERE day < UTC_DATE() - INTERVAL 17 MONTH');
-echo gmdate('c') . " housekeeping: {$r} old declined reviews, {$t} email links, {$a} sign-in records, {$p} old plans, {$trips} unkept trips deleted\n";
+echo gmdate('c') . " housekeeping: {$r} old declined reviews, {$t} email links, {$a} sign-in records, {$p} old plans, {$trips} unkept trips, {$idle} unconfirmed idle accounts deleted\n";

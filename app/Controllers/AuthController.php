@@ -63,6 +63,18 @@ final class AuthController
         if (Throttle::tooMany('signup', Throttle::ip(), 10, 60)) {
             $errors['email'] = 'Too many sign-ups from your connection. Please try again in an hour.';
         }
+        $bot = \App\Services\BotGuard::check('signup', $old);
+        if (\App\Services\BotGuard::isBot($bot)) {
+            \App\Services\BotGuard::log('signup', $bot, $old['email']);
+            if ($bot['name'] && $bot['score'] === 3) { // only the name is odd: a person may have typed it, so ask
+                $errors['name'] = 'Please enter the name you want shown on your reviews, for example Priya S or Sam Taylor.';
+            } else {
+                // looks like the account was made, but nothing is stored and no email goes to that address
+                Throttle::hit('signup', Throttle::ip());
+                Session::flash('Welcome to inoutin. We have sent a link to ' . Users::normal($old['email']) . ' to confirm your email.');
+                redirect('/');
+            }
+        }
         if (!$errors && Users::byEmail($old['email'])) {
             $errors['email'] = 'There is already an account with this email. Sign in, or reset your password.';
         }
@@ -164,6 +176,12 @@ final class AuthController
             redirect('/forgot');
         }
         $email = Users::normal((string) ($_POST['email'] ?? ''));
+        $bot = \App\Services\BotGuard::check('forgot', ['email' => $email]);
+        if (\App\Services\BotGuard::isBot($bot)) {
+            \App\Services\BotGuard::log('forgot', $bot, $email);
+            $this->page('auth/forgot', ['title' => 'Reset your password | inoutin', 'sent' => true]);
+            return;
+        }
         if (!Throttle::tooMany('forgot', $email, 3, 60) && !Throttle::tooMany('forgot-ip', Throttle::ip(), 10, 60)) {
             Throttle::hit('forgot', $email);
             Throttle::hit('forgot-ip', Throttle::ip());

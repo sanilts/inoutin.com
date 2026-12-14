@@ -6,6 +6,7 @@ $f = static fn(string $k) => !empty($errors[$k]) ? ' err' : ''; ?>
     <p class="lead">Free. Write reviews of places you have been and help other travellers.</p>
     <form class="box" method="post" action="/signup" novalidate>
       <?= \App\Core\Session::csrfField() ?>
+      <?= \App\Services\BotGuard::fields('signup') ?>
       <input type="hidden" name="next" value="<?= e($next) ?>">
       <div class="field<?= $f('name') ?>">
         <label for="name">Your name</label>

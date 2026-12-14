@@ -8,6 +8,7 @@
       <p class="lead">Enter the email you joined with and we will send you a link.</p>
       <form class="box" method="post" action="/forgot">
         <?= \App\Core\Session::csrfField() ?>
+        <?= \App\Services\BotGuard::fields('forgot') ?>
         <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required autofocus></div>
         <button class="btn primary" type="submit">Send reset link</button>
       </form>

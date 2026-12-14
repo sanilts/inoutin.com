@@ -48,6 +48,34 @@ final class IPzentra
         ];
     }
 
+    /**
+     * Why an address looks risky for a sign-up (Tor, an open proxy, a data centre, or IPzentra's own high risk),
+     * or null when it looks fine, IPzentra is off, or the plan does not include these checks (they come back null on the Free plan).
+     */
+    public static function risk(string $ip, float $timeout = 2.0): ?string
+    {
+        if (!self::enabled() || self::paused() || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return null;
+        }
+        [$code, $d] = self::call('/v1/' . rawurlencode($ip), $timeout);
+        if ($code !== 200 || !is_array($d)) {
+            return null;
+        }
+        if (($d['is_tor'] ?? null) === true) {
+            return 'Tor network';
+        }
+        if (($d['is_proxy'] ?? null) === true) {
+            return 'proxy';
+        }
+        if (($d['is_hosting'] ?? null) === true) {
+            return 'data centre' . (!empty($d['hosting_provider']) ? ' (' . mb_substr((string) $d['hosting_provider'], 0, 40) . ')' : '');
+        }
+        if (($d['risk'] ?? null) === 'high') {
+            return 'high-risk network';
+        }
+        return null;
+    }
+
     /** Admin test: look up a well-known public address. */
     public static function test(): array
     {

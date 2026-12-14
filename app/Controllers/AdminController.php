@@ -314,7 +314,23 @@ final class AdminController
                                 (SELECT COUNT(*) FROM reviews r WHERE r.user_id = u.id) AS reviews
                          FROM users u" . ($q !== '' ? ' WHERE u.email LIKE ? OR u.display_name LIKE ?' : '') . ' ORDER BY u.created_at DESC LIMIT 200',
             $q !== '' ? ["%{$q}%", "%{$q}%"] : [])->fetchAll();
-        $this->page('admin/members', ['title' => 'Members | Console', 'rows' => $rows, 'q' => $q]);
+        $spam = \App\Repos\SpamAccounts::suspects();
+        if (($_GET['show'] ?? '') === 'spam') {
+            $rows = array_map(static fn($u) => $u + ['role' => 'member', 'email_verified_at' => null, 'last_login_at' => null, 'reviews' => 0], array_slice($spam, 0, 200));
+        }
+        $this->page('admin/members', ['title' => 'Members | Console', 'rows' => $rows, 'q' => $q, 'spam' => $spam, 'showSpam' => ($_GET['show'] ?? '') === 'spam']);
+    }
+
+    /** POST members/spam : delete the sign-ups that look like bots (unconfirmed, nothing written, machine-made details) */
+    public function deleteSpam(): void
+    {
+        $this->admin();
+        $this->post(cb() . '/members');
+        $ids = array_column(\App\Repos\SpamAccounts::suspects(), 'id');
+        $n = \App\Repos\SpamAccounts::delete($ids);
+        \App\Services\Activity::log("Deleted {$n} spam sign-ups", 'members');
+        Session::flash($n === 1 ? 'Deleted 1 spam sign-up.' : "Deleted {$n} spam sign-ups.");
+        redirect(cb() . '/members');
     }
 
     /** POST members/{id}/role : make someone a writer, editor or admin (or back to member) */
