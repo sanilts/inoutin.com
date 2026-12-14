@@ -169,16 +169,16 @@ $pax = $q['adults'] + $q['children'] + $q['infants'];
     <?php if (!empty($monthRows)): ?>
       <section class="pop" style="margin-top:28px"><h2>Cheapest days in <?= e(date('F', strtotime($q['depart']))) ?></h2><p>Fares found recently for <?= e($from['city']) ?> to <?= e($to['city']) ?>.</p>
         <div class="popg">
-        <?php foreach (array_slice($monthRows, 0, 9) as $r): $d = substr($r['depart'], 0, 10); ?>
-          <a href="/flights?<?= e(http_build_query(['from' => $from['code'], 'to' => $to['code'], 'depart' => $d, 'trip' => $q['trip'], 'return' => $q['trip'] === 'return' && $r['return'] ? substr($r['return'], 0, 10) : null, 'adults' => $q['adults'], 'children' => $q['children'], 'infants' => $q['infants'], 'class' => $q['class']])) ?>">
-            <b><?= e($day($d)) ?></b><small><?= e($stops($r['stops'])) ?> · <?= e(Flights::airline($r['airline'])) ?></small><span><?= e($money($r['price'])) ?></span></a>
+        <?php $seenDay = []; $shown = 0; foreach ($monthRows as $r): $d = substr($r['depart'], 0, 10); if (isset($seenDay[$d]) || $shown >= 9) { continue; } $seenDay[$d] = true; $shown++; $rd = $q['trip'] === 'return' && !empty($r['return']) ? substr($r['return'], 0, 10) : null; ?>
+          <a href="/flights?<?= e(http_build_query(['from' => $from['code'], 'to' => $to['code'], 'depart' => $d, 'trip' => $q['trip'], 'return' => $rd, 'adults' => $q['adults'], 'children' => $q['children'], 'infants' => $q['infants'], 'class' => $q['class']])) ?>">
+            <b><?= e($day($d)) ?><?= $rd ? ' to ' . e($day($rd)) : '' ?></b><small><?= e($stops($r['stops'])) ?> · <?= e(Flights::airline($r['airline'])) ?></small><span><?= e($money($r['price'])) ?></span></a>
         <?php endforeach; ?>
         </div></section>
     <?php endif; ?>
   <?php endif; ?>
 
 <?php else: ?>
-  <section class="pop" id="pop" hidden>
+  <section class="pop" id="pop" hidden<?php if (!empty($hub)): ?> data-code="<?= e($hub['code']) ?>" data-name="<?= e($hub['name']) ?>"<?php endif; ?>>
     <h2>Cheap flights from <span data-city></span></h2><p>The lowest fares travellers found recently. Prices can change.</p>
     <div class="popg" data-list></div>
   </section>
@@ -244,7 +244,9 @@ $pax = $q['adults'] + $q['children'] + $q['infants'];
   var pop = document.getElementById('pop');
   if (pop) {
     try {
-      var last = JSON.parse(localStorage.getItem('fl-from') || 'null');
+      var last = null;
+      try { last = JSON.parse(localStorage.getItem('fl-from') || 'null'); } catch (e) {}
+      if (!(last && last.code) && pop.dataset.code) last = { code: pop.dataset.code, name: pop.dataset.name };
       if (last && last.code) {
         fetch('/api/flights/popular?from=' + encodeURIComponent(last.code)).then(function (r) { return r.json(); }).then(function (d) {
           if (!d.routes || !d.routes.length) return;

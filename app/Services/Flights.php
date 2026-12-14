@@ -44,6 +44,24 @@ final class Flights
     }
 
     /** A city or airport by IATA code: [code, name, city name, country code, is airport, lat, lon] or null */
+    /** Main airport city of the bigger travel countries, for a first-time visitor's "Cheap flights from" list */
+    private const HUBS = ['IN' => 'DEL', 'GB' => 'LON', 'US' => 'NYC', 'AE' => 'DXB', 'LK' => 'CMB', 'SG' => 'SIN', 'MY' => 'KUL',
+        'TH' => 'BKK', 'AU' => 'SYD', 'NZ' => 'AKL', 'CA' => 'YTO', 'DE' => 'FRA', 'FR' => 'PAR', 'IT' => 'ROM', 'ES' => 'MAD',
+        'NL' => 'AMS', 'IE' => 'DUB', 'SA' => 'RUH', 'QA' => 'DOH', 'JP' => 'TYO', 'CN' => 'BJS', 'HK' => 'HKG', 'ID' => 'JKT',
+        'PH' => 'MNL', 'ZA' => 'JNB', 'BR' => 'SAO', 'MX' => 'MEX', 'TR' => 'IST', 'NP' => 'KTM', 'BD' => 'DAC', 'PK' => 'KHI'];
+
+    /** The city to show cheap flights from when this device has not searched yet: the main hub of the visitor's country */
+    public static function hub(?string $country): ?array
+    {
+        $cc = strtoupper((string) $country);
+        if (!preg_match('/^[A-Z]{2}$/', $cc)) {
+            return null;
+        }
+        $code = self::HUBS[$cc] ?? DB::run('SELECT code FROM fl_cities WHERE country_code = ? AND flightable = 1 ORDER BY airports DESC, code LIMIT 1', [$cc])->fetchColumn();
+        $p = $code ? self::place((string) $code) : null;
+        return $p ? ['code' => $p['code'], 'name' => $p['city'] . ' (' . $p['code'] . ')'] : null;
+    }
+
     public static function place(string $code): ?array
     {
         $code = strtoupper(trim($code));

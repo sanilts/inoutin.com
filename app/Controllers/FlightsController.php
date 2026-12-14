@@ -23,7 +23,8 @@ final class FlightsController
         $q = $this->query();
         $cur = Flights::currency(Locale::currency());
         $data = ['title' => 'Cheap flights: compare fares and book | inoutin', 'q' => $q, 'currency' => $cur, 'robots' => null,
-            'description' => 'Search flights to anywhere and compare the cheapest fares found by travellers in the last few days, then book on the airline or travel site.'];
+            'description' => 'Search flights to anywhere and compare the cheapest fares found by travellers in the last few days, then book on the airline or travel site.',
+            'hub' => Flights::hub(Locale::country())];
 
         if ($q['from'] && $q['to'] && $q['depart']) {
             $from = Flights::place($q['from']);
