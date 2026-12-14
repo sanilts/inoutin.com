@@ -37,7 +37,12 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const nice = (s) => new Date(s + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-  const scrollDown = () => window.scrollTo({ top: document.body.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+  // scroll to the end of the conversation (not the page: the site footer sits below it)
+  const scrollDown = () => {
+    const app = document.querySelector('.app');
+    const top = app ? app.getBoundingClientRect().bottom + window.scrollY - window.innerHeight : document.body.scrollHeight;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
 
   const AVATAR = '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M4 50 C10 45 16 45 22 49.5 C27 53 33 52.5 37 46.5 C42 40 58 34 58 22 A18 18 0 0 0 22 22 C22 34 38 40 43 46.5 C47 52.5 53 53 58 49.5 C64 45 70 45 76 50" fill="none" stroke="#F0306E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 

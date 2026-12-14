@@ -1,7 +1,9 @@
 <style>
 body{background:#FFF7F9}
-.app{max-width:860px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px var(--line)}
-.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.app{width:min(1240px,100% - 40px);margin:22px auto 0;min-height:calc(100vh - 120px);min-height:calc(100svh - 120px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:24px}
+.app .chat,.app .dock{padding-inline:max(18px,calc((100% - 860px) / 2))}
+@media (max-width:600px){.app{width:100%;margin:0;border-radius:0;border-left:0;border-right:0}}
+.bar{position:sticky;top:var(--head-h,68px);z-index:5;border-radius:24px 24px 0 0;display:flex;align-items:center;gap:14px;padding:14px 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar img{height:28px;width:auto}
 .progress{flex:1;height:6px;border-radius:99px;background:var(--hibiscus-soft);overflow:hidden}
 .progress i{display:block;height:100%;width:0;background:var(--hibiscus-btn);border-radius:99px;transition:width .5s cubic-bezier(.65,0,.35,1)}
@@ -96,9 +98,10 @@ body{background:#FFF7F9}
 .staybox small{display:block;margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.45}
 </style>
 
+<?php require APP_PATH . '/Views/partials/site-header.php'; ?>
 <div class="app">
   <header class="bar">
-    <a href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="120" height="32"></a>
+    <b style="font-size:15px;white-space:nowrap">Day out near me</b>
     <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div>
     <button type="button" class="restart" id="restart">Start over</button>
   </header>
@@ -109,3 +112,4 @@ body{background:#FFF7F9}
 <?php if (!empty($stay)): ?><script type="application/json" id="plan-stay"><?= json_encode($stay, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endif; ?><?php if (!empty($prefill)): ?><script type="application/json" id="plan-prefill"><?= json_encode($prefill, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 <?php endif; ?><script src="<?= e(asset('assets/js/planner.js')) ?>" defer></script>
+<?php require APP_PATH . '/Views/partials/site-footer.php'; ?>

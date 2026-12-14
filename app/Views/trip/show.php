@@ -12,7 +12,7 @@ $map = ['c' => [$place['lat'], $place['lon']], 'name' => $place['name'], 'colors
 <style>
 body{background:var(--bg-soft);overflow-x:clip}
 .trip [hidden]{display:none!important}
-.trip{width:min(1180px,100% - 32px);margin:22px auto 0}
+.trip{width:min(1240px,100% - 40px);margin:22px auto 0}
 .thero{position:relative;overflow:hidden;margin:-22px calc(50% - 50vw) 0;min-height:clamp(380px,56vh,540px);background:var(--ink);color:#fff;display:flex;align-items:flex-end;isolation:isolate}
 .thero img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 45%;opacity:0;transition:opacity 1.4s ease}
 .thero img.on{opacity:1;animation:tkb 12s ease-out both}

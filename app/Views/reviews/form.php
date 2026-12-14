@@ -3,7 +3,21 @@ $f = static fn(string $k) => !empty($errors[$k]) ? ' err' : '';
 $star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.5L12 17.1l-5.8 3.3 1.4-6.5-5-4.5 6.6-.7z"/></svg>';
 $words = [1 => 'Terrible', 2 => 'Poor', 3 => 'Average', 4 => 'Very good', 5 => 'Excellent'];
 $back = $subject['url']; ?>
+<style>
+.rv-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:clamp(32px,5vw,64px);align-items:start;margin-top:8px}
+.rv-grid .formwrap{max-width:none;margin:20px 0 0}
+.rv-side{position:sticky;top:90px;display:grid;gap:16px;margin-top:20px}
+.rv-card{border:1px solid var(--line);border-radius:20px;padding:18px 20px;background:#fff}
+.rv-card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:800}
+.rv-card ul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.5;color:#2D3150}
+.rv-card li{margin:6px 0}
+.rv-card li::marker{color:var(--hibiscus)}
+.rv-card p{margin:0;font-size:14.5px;line-height:1.5;color:#454962}
+.rv-card.tone{background:linear-gradient(135deg,#FFF0F5,#F3ECFF);border-color:#F3DCE6}
+@media (max-width:960px){.rv-grid{grid-template-columns:minmax(0,1fr)}.rv-side{position:static;margin-top:0}}
+</style>
 <main class="wrap">
+  <div class="rv-grid">
   <div class="formwrap wide">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="<?= e($back) ?>"><?= e($subject['name']) ?></a></nav>
     <h1><?= $mine ? 'Edit your review' : 'Write a review' ?></h1>
@@ -62,6 +76,21 @@ $back = $subject['url']; ?>
       <form method="post" action="/reviews/<?= (int) $mine['id'] ?>/delete"><?= \App\Core\Session::csrfField() ?><input type="hidden" name="back" value="<?= e($back) ?>">
         <button class="btn danger small" type="submit">Delete my review</button></form>
     <?php endif; ?>
+  </div>
+  <aside class="rv-side" aria-label="Writing a helpful review">
+    <section class="rv-card tone"><h2>What makes a great review</h2><ul>
+      <li>When you went and how long you stayed</li>
+      <li>What you liked, and what could be better</li>
+      <li>Practical tips: tickets, crowds, best time of day, getting there</li>
+      <li>Who it suits: families, couples, solo travellers</li>
+    </ul></section>
+    <section class="rv-card"><h2>What happens next</h2><p>Most reviews go live straight away. Some wait for a person to read them first, usually within a day. You can edit or delete your review any time from your account.</p></section>
+    <section class="rv-card"><h2>Please avoid</h2><ul>
+      <li>Links, phone numbers and email addresses</li>
+      <li>Reviews for a business you work for or know personally</li>
+      <li>Second-hand stories from someone else's visit</li>
+    </ul></section>
+  </aside>
   </div>
 </main>
 <script>
