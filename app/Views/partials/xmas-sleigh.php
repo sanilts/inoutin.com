@@ -8,20 +8,20 @@ $deer = static function (string $id): string {
     return '
       <g class="body">
         <path class="leg lf" d="M30 37 C 24 41, 17 43, 8 43" />
-        <path class="leg lf2" d="M35 39 C 29 45, 22 49, 13 51" />
+        <path class="leg far lf2" d="M35 39 C 29 45, 22 49, 13 51" />
         <path class="leg lb" d="M74 37 C 82 41, 90 43, 99 41" />
-        <path class="leg lb2" d="M70 39 C 78 45, 86 49, 95 50" />
+        <path class="leg far lb2" d="M70 39 C 78 45, 86 49, 95 50" />
         <path d="M27 30 C 30 21, 58 18, 73 22 C 84 25, 89 32, 85 38 C 79 44, 56 45, 39 43 C 30 42, 24 37, 27 30 Z" fill="url(#xs-fur' . $id . ')"/>
         <path d="M38 41 C 50 44, 66 44, 78 40 C 70 42, 52 42, 40 39 Z" fill="#EBD9BD" opacity=".85"/>
         <path d="M84 27 C 90 24, 94 27, 91 32 C 89 31, 87 30, 84 29 Z" fill="#F6EFE4"/>
         <path d="M31 30 C 25 24, 22 18, 21 12 L 29 9 C 31 15, 36 21, 41 25 Z" fill="url(#xs-fur' . $id . ')"/>
         <path d="M12 9 C 16 4, 27 3, 31 8 C 33 12, 30 15, 25 15 C 20 15, 15 17, 9 17 C 5 17, 4 13, 7 11 C 9 10, 10 9, 12 9 Z" fill="url(#xs-fur' . $id . ')"/>
-        <path d="M7 12 C 5 13, 5 16, 8 16.5 C 10 16, 10 13, 7 12 Z" fill="#2B1A0E"/>
+        <path d="M6 11 C 9 13, 13 16, 18 15 C 14 17, 9 17.5, 7 16.5 C 4.5 15.5, 4.5 12.5, 6 11 Z" fill="#C9A27C" opacity=".75"/><path d="M7 12 C 5 13, 5 16, 8 16.5 C 10 16, 10 13, 7 12 Z" fill="#2B1A0E"/><path d="M33 24 C 30 28, 31 33, 35 36 C 32 31, 32 27, 33 24 Z" fill="#EBD9BD" opacity=".6"/>
         <circle cx="17" cy="9.5" r="1.3" fill="#0E1024"/><circle cx="17.4" cy="9.1" r=".4" fill="#fff"/>
         <path d="M26 5 L 34 1 L 30 8 Z" fill="#6E4524"/>
         <path class="ant" d="M22 6 C 20 0, 18 -5, 12 -9 M19 -1 L 13 -2 M18 -5 L 21 -11 M25 5 C 26 -1, 30 -6, 36 -9 M28 -1 L 33 0 M31 -5 L 31 -11"/>
         <path d="M27 27 C 33 34, 42 36, 51 34" stroke="#B3122F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-        <circle cx="34" cy="32.5" r="2.1" fill="url(#xs-gold)"/><circle cx="41" cy="34.6" r="2.1" fill="url(#xs-gold)"/><circle cx="48" cy="34.6" r="2.1" fill="url(#xs-gold)"/>
+        <circle cx="41" cy="34.6" r="5" fill="#FFE9A0" opacity=".25" class="glow"/><circle cx="34" cy="32.5" r="2.1" fill="url(#xs-gold)"/><circle cx="41" cy="34.6" r="2.1" fill="url(#xs-gold)"/><circle cx="48" cy="34.6" r="2.1" fill="url(#xs-gold)"/>
       </g>';
 };
 ?>
@@ -84,10 +84,10 @@ $deer = static function (string $id): string {
   <path d="M234 47.5 H 326" stroke="#FFE9A0" stroke-width="1.2" opacity=".8"/>
   <path d="M256 62 C 264 54, 276 54, 282 62 C 288 70, 300 70, 306 62 C 310 57, 318 57, 322 62" stroke="url(#xs-goldl)" stroke-width="2" fill="none"/>
   <circle cx="282" cy="62" r="2.4" fill="url(#xs-gold)"/>
-  <path d="M248 52 C 266 50, 300 50, 330 52" stroke="#fff" stroke-width="2" opacity=".16" fill="none"/>
+  <path d="M248 52 C 266 50, 300 50, 330 52" stroke="#fff" stroke-width="2" opacity=".16" fill="none"/><ellipse cx="312" cy="58" rx="16" ry="4" fill="#fff" opacity=".18"/><path d="M228 80 C 250 84, 300 84, 336 78" stroke="#000" stroke-width="3" opacity=".18" fill="none"/>
   <path d="M262 85 v10 M318 85 v10" stroke="url(#xs-goldl)" stroke-width="3"/>
   <path d="M344 92 C 344 96, 340 98, 334 98 H 228 C 216 98, 208 92, 208 84 C 208 78, 214 76, 218 79 C 221 81, 220 85, 216 85" stroke="url(#xs-goldl)" stroke-width="3.4" fill="none" stroke-linecap="round"/>
 
-  <!-- magic dust -->
-  <g fill="#FFE9A0"><circle class="tw" cx="352" cy="88" r="2"/><circle class="tw" cx="364" cy="96" r="1.5"/><circle class="tw" cx="346" cy="100" r="1.2"/></g>
+  <!-- magic dust falling from the runners -->
+  <g fill="#FFE9A0"><circle class="spk" style="animation-delay:-0s" cx="338" cy="96" r="2.2"/><circle class="spk" style="animation-delay:-0.3s" cx="350" cy="92" r="1.6"/><circle class="spk" style="animation-delay:-0.6s" cx="330" cy="100" r="1.4"/><circle class="spk" style="animation-delay:-0.9s" cx="362" cy="98" r="1.8"/><circle class="spk" style="animation-delay:-1.2s" cx="344" cy="104" r="1.2"/><circle class="spk" style="animation-delay:-1.5s" cx="356" cy="88" r="1.3"/><circle class="spk" style="animation-delay:-1.8s" cx="326" cy="94" r="1.7"/><circle class="spk" style="animation-delay:-2.1s" cx="368" cy="94" r="1.1"/></g>
 </svg>

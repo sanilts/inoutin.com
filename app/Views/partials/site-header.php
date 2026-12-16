@@ -3,6 +3,13 @@
 .site-head .wrap{display:flex;align-items:center;gap:8px;min-height:68px}
 .site-head .logo{flex:none;display:block;margin-right:14px}
 .site-head .logo img{height:32px;width:auto}
+.site-head .logo.xmas{position:relative;line-height:0}
+.site-head .logo .xhat{position:absolute;left:4%;top:-44%;width:26%;height:auto;transform:rotate(-16deg);transform-origin:20% 90%;filter:drop-shadow(0 2px 2px rgba(14,16,36,.25));pointer-events:none;animation:hatbob 3.2s ease-in-out infinite}
+.site-head .logo:hover .xhat{animation-duration:.8s}
+@keyframes hatbob{50%{transform:rotate(-10deg)}}
+.site-head .logo .xs{animation:xs 1.8s ease-in-out infinite}.site-head .logo .xs+.xs{animation-delay:-.9s}
+@keyframes xs{50%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){.site-head .logo .xhat,.site-head .logo .xs{animation:none}}
 .site-head nav{display:flex;gap:4px;align-items:center}
 .site-head nav.main{flex:1}
 .site-head nav a,.site-head .mmbtn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap;cursor:pointer}
@@ -146,11 +153,12 @@ if ($myCc !== null && isset($navData['all'][$myCc])) {
 }
 $navCountries = array_slice($navCountries, 0, 8);
 $here = static fn(string $p) => str_starts_with($uri, $p) ? ' aria-current="page"' : '';
+$xmasHat = (int) date('n') === 12 || ((int) date('n') === 1 && (int) date('j') <= 6);
 $chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 ?>
 <header class="site-head" id="sitehead">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"></a>
+    <a class="logo<?= $xmasHat ? ' xmas' : '' ?>" href="/" aria-label="inoutin home"><img src="<?= e(asset('assets/img/logo.svg')) ?>" alt="inoutin" width="128" height="34"><?php if ($xmasHat): ?><svg class="xhat" viewBox="0 0 60 48" aria-hidden="true" focusable="false"><defs><linearGradient id="xh-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0455C"/><stop offset="1" stop-color="#A30F27"/></linearGradient><linearGradient id="xh-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9DCE6"/></linearGradient></defs><path d="M8 38 C 10 20, 22 6, 38 6 C 46 6, 52 10, 54 18 C 50 14, 44 14, 40 18 C 36 24, 38 32, 40 38 Z" fill="url(#xh-r)"/><path d="M14 30 C 18 18, 28 10, 38 9" stroke="#fff" stroke-width="2" opacity=".22" fill="none"/><rect x="4" y="34" width="40" height="10" rx="5" fill="url(#xh-w)"/><circle cx="53" cy="22" r="6" fill="url(#xh-w)"/><g fill="#fff"><circle class="xs" cx="58" cy="40" r="1.6"/><circle class="xs" cx="2" cy="20" r="1.3"/></g></svg><?php endif; ?></a>
     <nav class="main" aria-label="Main">
       <a href="/destinations" class="mmbtn" id="mm-open" aria-expanded="false" aria-controls="mm"<?= preg_match('~^/(destinations|things-to-do)~', $uri) ? ' aria-current="page"' : '' ?>>Destinations<?= $chev ?></a>
       <a href="/plan/nearby"<?= $here('/plan/nearby') ?>>Day out near me</a>
