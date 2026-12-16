@@ -4,7 +4,7 @@
 .site-head .logo{flex:none;display:block;margin-right:14px}
 .site-head .logo img{height:32px;width:auto}
 .site-head .logo.xmas{position:relative;line-height:0}
-.site-head .logo .xhat{position:absolute;left:4%;top:-44%;width:26%;height:auto;transform:rotate(-16deg);transform-origin:20% 90%;filter:drop-shadow(0 2px 2px rgba(14,16,36,.25));pointer-events:none;animation:hatbob 3.2s ease-in-out infinite}
+.site-head .logo .xhat{position:absolute;left:10%;top:-42%;width:25%;height:auto;transform:rotate(-16deg);transform-origin:20% 90%;filter:drop-shadow(0 2px 2px rgba(14,16,36,.25));pointer-events:none;animation:hatbob 3.2s ease-in-out infinite}
 .site-head .logo:hover .xhat{animation-duration:.8s}
 @keyframes hatbob{50%{transform:rotate(-10deg)}}
 .site-head .logo .xs{animation:xs 1.8s ease-in-out infinite}.site-head .logo .xs+.xs{animation-delay:-.9s}
