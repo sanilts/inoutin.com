@@ -62,12 +62,17 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .banner .feat i{width:9px;height:9px;border-radius:50%;background:var(--hibiscus-btn);animation:pulse 1.6s ease-in-out infinite}
 .banner .feat:hover{color:var(--hibiscus-dark)}
 @keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
-.sleigh{position:absolute;left:0;top:0;z-index:2;width:auto;height:clamp(46px,7vw,92px);pointer-events:none;opacity:0;transform:translate3d(var(--x0,110vw),var(--y,0),0);filter:drop-shadow(0 6px 10px rgba(14,16,36,.35))}
-.sleigh.go{animation:fly 11s linear infinite}
-@keyframes fly{0%{transform:translate3d(var(--x0),var(--y),0);opacity:0}6%{opacity:1}25%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .25),calc(var(--y) - 8px),0)}50%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .5),calc(var(--y) + 4px),0)}75%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .75),calc(var(--y) - 6px),0);opacity:1}90%{transform:translate3d(var(--x1),var(--y),0);opacity:0}100%{transform:translate3d(var(--x1),var(--y),0);opacity:0}}
-.sleigh .deer{animation:gallop .5s ease-in-out infinite alternate;transform-origin:center}
-.sleigh .deer2{animation-delay:-.25s}
-@keyframes gallop{from{transform:translateY(-1.5px)}to{transform:translateY(1.5px)}}
+.sleigh{position:absolute;left:0;top:0;z-index:2;width:auto;height:clamp(62px,9.5vw,124px);overflow:visible;pointer-events:none;opacity:0;transform:translate3d(var(--x0,110vw),var(--y,0),0);filter:drop-shadow(0 8px 12px rgba(14,16,36,.38));font-family:inherit}
+.sleigh.go{animation:fly 12s linear infinite}
+@keyframes fly{0%{transform:translate3d(var(--x0),var(--y),0);opacity:0}5%{opacity:1}25%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .25),calc(var(--y) - 10px),0)}50%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .5),calc(var(--y) + 4px),0)}72%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .78),calc(var(--y) - 6px),0)}84%{transform:translate3d(var(--x1),var(--y),0);opacity:1}100%{transform:translate3d(var(--x1),var(--y),0);opacity:0}}
+.sleigh .deer{animation:gallop .56s ease-in-out infinite alternate}
+.sleigh .d2{animation-delay:-.28s}
+@keyframes gallop{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+.sleigh .leg{fill:none;stroke:#5C361A;stroke-width:4.2;stroke-linecap:round;transform-box:fill-box;animation:kick .56s ease-in-out infinite alternate}
+.sleigh .lf,.sleigh .lf2{transform-origin:100% 0}.sleigh .lb,.sleigh .lb2{transform-origin:0 0}
+.sleigh .lf{--k:14deg}.sleigh .lf2{--k:-12deg}.sleigh .lb{--k:-14deg}.sleigh .lb2{--k:12deg}
+@keyframes kick{from{transform:rotate(0)}to{transform:rotate(var(--k))}}
+.sleigh .ant{fill:none;stroke:#E6D2A8;stroke-width:2.2;stroke-linecap:round}
 .sleigh .tw{animation:tw 1.1s ease-in-out infinite}
 .sleigh .tw:nth-of-type(2){animation-delay:-.4s}.sleigh .tw:nth-of-type(3){animation-delay:-.8s}
 @keyframes tw{50%{opacity:.15}}
@@ -234,21 +239,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       <?php endif; ?>
       <div class="inner wrap">
         <?php if ($slides): ?><a class="feat" id="feat" href="<?= e($slides[0]['url']) ?>"><i aria-hidden="true"></i><span>Featured: <span id="feat-n"><?= e($slides[0]['name']) ?></span></span></a><?php endif; ?>
-<?php if ($xmas): ?>
-        <svg class="sleigh" id="sleigh" viewBox="0 0 260 74" aria-hidden="true" focusable="false">
-          <g fill="#FFE7A3"><circle class="tw" cx="232" cy="40" r="2.4"/><circle class="tw" cx="246" cy="30" r="1.8"/><circle class="tw" cx="254" cy="46" r="1.4"/></g>
-          <path d="M70 40 C 96 34, 110 38, 128 40" stroke="#F4C542" stroke-width="1.6" fill="none"/>
-          <path d="M22 34 C 40 30, 52 34, 70 36" stroke="#F4C542" stroke-width="1.6" fill="none"/>
-          <g class="deer"><g fill="#9A6535"><ellipse cx="38" cy="38" rx="16" ry="7"/><path d="M25 35 L17 24 L21 22 L30 33 Z"/><ellipse cx="16" cy="22" rx="6" ry="4.5"/><path d="M48 40 L60 46 L58 49 L46 43 Z"/><path d="M47 37 L60 39 L60 42 L46 41 Z"/><path d="M29 41 L17 47 L15 44 L27 38 Z"/><path d="M30 39 L18 41 L18 38 L30 36 Z"/></g><circle cx="10.5" cy="23" r="2" fill="#3B2412"/><circle cx="15" cy="20.5" r="1" fill="#0E1024"/><path d="M17 18 L15 10 M15 13 L11 10 M15 13 L18 8 M20 18 L22 11 M22 13 L26 10" stroke="#E9D3A8" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M22 34 L30 33" stroke="#E0245E" stroke-width="2"/></g>
-          <g transform="translate(48 2)"><g class="deer deer2"><g fill="#8A5A2E"><ellipse cx="38" cy="38" rx="16" ry="7"/><path d="M25 35 L17 24 L21 22 L30 33 Z"/><ellipse cx="16" cy="22" rx="6" ry="4.5"/><path d="M48 40 L60 46 L58 49 L46 43 Z"/><path d="M47 37 L60 39 L60 42 L46 41 Z"/><path d="M29 41 L17 47 L15 44 L27 38 Z"/><path d="M30 39 L18 41 L18 38 L30 36 Z"/></g><circle cx="10.5" cy="23" r="2" fill="#3B2412"/><circle cx="15" cy="20.5" r="1" fill="#0E1024"/><path d="M17 18 L15 10 M15 13 L11 10 M15 13 L18 8 M20 18 L22 11 M22 13 L26 10" stroke="#E9D3A8" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M22 34 L30 33" stroke="#E0245E" stroke-width="2"/></g></g>
-          <ellipse cx="196" cy="24" rx="14" ry="13" fill="#2E7D4F"/><path d="M190 12 q6 -6 12 0" stroke="#F4C542" stroke-width="2" fill="none"/>
-          <circle cx="168" cy="28" r="11" fill="#E0245E"/><rect x="157" y="30" width="22" height="3.5" fill="#0E1024"/><rect x="166" y="29.5" width="4" height="4.5" fill="#F4C542"/>
-          <circle cx="160" cy="13" r="6.5" fill="#F6C9A8"/><path d="M153.5 13 q0 10 7 11 q6 -1 6 -8 q-6 3 -13 -3z" fill="#fff"/><circle cx="156.5" cy="11.5" r=".9" fill="#0E1024"/>
-          <path d="M153 9 q6 -9 16 -3 l8 6 l-3 2 l-6 -3 q-6 -2 -15 0z" fill="#E0245E"/><path d="M152.5 9.5 h15" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="176" cy="13" r="3" fill="#fff"/>
-          <path d="M130 30 H206 q8 0 8 8 v8 q0 6 -6 6 H142 q-10 0 -13 -10 z" fill="#C81E57"/><path d="M130 30 H206" stroke="#F4C542" stroke-width="3" stroke-linecap="round"/><path d="M140 44 H204" stroke="#F4C542" stroke-width="1.6" opacity=".8"/>
-          <path d="M146 52 v6 M200 52 v6" stroke="#F4C542" stroke-width="2.4"/><path d="M216 60 H132 q-10 0 -12 -7" stroke="#F4C542" stroke-width="3" stroke-linecap="round" fill="none"/>
-        </svg>
-        <?php endif; ?>
+<?php if ($xmas) require APP_PATH . '/Views/partials/xmas-sleigh.php'; ?>
         <h1><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Plan the perfect trip</span><span aria-hidden="true">Plan the perfect <span class="rot" id="rot"><?php foreach ($rotate as $i => $w): ?><span<?= $i === 0 ? ' class="on"' : '' ?>><?= e($w) ?></span><?php endforeach; ?></span></span></h1>
 
         <div class="sc">
