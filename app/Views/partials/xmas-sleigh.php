@@ -25,7 +25,7 @@ $deer = static function (string $id): string {
       </g>';
 };
 ?>
-<svg class="sleigh" id="sleigh" viewBox="0 -14 560 124" aria-hidden="true" focusable="false">
+<svg class="sleigh" id="sleigh" viewBox="0 -34 560 144" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="xs-furA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A56B3D"/><stop offset=".6" stop-color="#7A4A26"/><stop offset="1" stop-color="#5C361A"/></linearGradient>
     <linearGradient id="xs-furB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#98603A"/><stop offset=".6" stop-color="#6E4222"/><stop offset="1" stop-color="#523017"/></linearGradient>
@@ -58,26 +58,40 @@ $deer = static function (string $id): string {
   <g transform="translate(96 6)"><g class="deer d2"><?= $deer('B') ?></g></g>
 
   <!-- sack and gifts -->
-  <path d="M286 40 C 280 20, 296 4, 312 6 C 330 8, 338 26, 330 44 Z" fill="url(#xs-sack)"/>
-  <path d="M300 9 C 306 4, 316 4, 320 9" stroke="#5A3A1C" stroke-width="2.4" fill="none"/>
-  <rect x="314" y="18" width="16" height="16" rx="2" fill="#1F7A4D"/><path d="M322 18 v16 M314 26 h16" stroke="#E0245E" stroke-width="2.6"/>
-  <rect x="290" y="24" width="13" height="13" rx="2" fill="#2F6BD9"/><path d="M296.5 24 v13 M290 30.5 h13" stroke="#F2C14E" stroke-width="2.2"/>
+  <path d="M294 44 C 288 24, 302 8, 318 10 C 334 12, 342 28, 336 46 Z" fill="url(#xs-sack)"/>
+  <path d="M306 13 C 312 8, 320 8, 324 13" stroke="#5A3A1C" stroke-width="2.4" fill="none"/>
+  <rect x="318" y="22" width="16" height="16" rx="2" fill="#1F7A4D"/><path d="M326 22 v16 M318 30 h16" stroke="#E0245E" stroke-width="2.6"/>
+  <rect x="298" y="28" width="13" height="13" rx="2" fill="#2F6BD9"/><path d="M304.5 28 v13 M298 34.5 h13" stroke="#F2C14E" stroke-width="2.2"/>
 
-  <!-- Santa -->
-  <path d="M244 26 C 236 18, 228 30, 214 34" stroke="url(#xs-suit)" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <circle cx="213" cy="34.5" r="4.2" fill="#1B1B22"/>
+  <!-- Santa: sits on the rim (local 0,0), waves with one hand, holds the reins with the other -->
   <path d="M213 35 C 190 40, 160 44, 150 46" stroke="#6B3B16" stroke-width="1.4" fill="none"/>
-  <path d="M238 46 C 236 26, 246 14, 262 14 C 278 14, 286 28, 284 46 Z" fill="url(#xs-suit)"/>
-  <rect x="238" y="36" width="46" height="5.5" rx="1" fill="#17171D"/><rect x="256" y="35" width="8" height="7.5" rx="1" fill="none" stroke="url(#xs-goldl)" stroke-width="2"/>
-  <path d="M258 15 C 258 22, 260 30, 262 46" stroke="url(#xs-furw)" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="252" cy="4" r="8.6" fill="url(#xs-skin)"/>
-  <circle cx="246.6" cy="5.6" r="2.2" fill="#F28C8C" opacity=".55"/>
-  <path d="M244 3.4 q1.6 -1.2 3 0" stroke="#3A2A20" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-  <path d="M243.6 7 C 240 12, 241 22, 248 25 C 253 27, 259 24, 260 18 C 261 13, 259 9, 256 8 C 252 10, 247 10, 243.6 7 Z" fill="url(#xs-furw)"/>
-  <path d="M245 9 C 246 11, 249 11.5, 251 10.5" stroke="#C9CBD6" stroke-width="1" fill="none"/>
-  <path d="M243 -3 C 246 -14, 262 -15, 268 -6 C 274 0, 282 2, 288 8 L 284 11 C 278 6, 270 3, 262 -1 Z" fill="url(#xs-suit)"/>
-  <path d="M242 -2.5 C 250 -6, 258 -6, 264 -2" stroke="url(#xs-furw)" stroke-width="5.2" stroke-linecap="round" fill="none"/>
-  <circle cx="287" cy="10" r="4.4" fill="url(#xs-furw)"/>
+  <g transform="translate(262 46)">
+    <path d="M-22 0 C -25 -18, -19 -35, -2 -37 C 15 -37, 23 -22, 22 0 Z" fill="url(#xs-suit)"/>
+    <path d="M6 -36 C 14 -32, 19 -22, 19 -6" stroke="#fff" stroke-width="2" opacity=".14" fill="none"/>
+    <path d="M-6 -35 C -8 -24, -9 -12, -10 0" stroke="url(#xs-furw)" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+    <rect x="-24" y="-11" width="47" height="6.5" rx="1.5" fill="#17171D"/>
+    <rect x="-16" y="-12.4" width="9" height="9" rx="1.6" fill="none" stroke="url(#xs-goldl)" stroke-width="2.2"/>
+    <path d="M-14 -29 C -22 -26, -30 -22, -40 -15" stroke="url(#xs-suit)" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M-36 -19.5 L -38 -12.5" stroke="url(#xs-furw)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-44" cy="-13.5" r="4.6" fill="#1B1B22"/>
+    <path d="M-44 -12 C -60 -8, -80 -6, -100 -4" stroke="#6B3B16" stroke-width="1.4" fill="none"/>
+    <circle cx="4.5" cy="-48" r="2.8" fill="url(#xs-skin)"/>
+    <circle cx="-4" cy="-48" r="10" fill="url(#xs-skin)"/>
+    <path d="M-17 -45 C -21 -36, -18 -23, -9 -19 C -3 -16, 3 -19, 6 -25 C 9 -31, 8 -40, 5 -45 C 0 -41, -11 -41, -17 -45 Z" fill="url(#xs-furw)"/>
+    <path d="M-14 -35 q3 3 6 0 M-9 -29 q3 3 6 0 M-3 -35 q3 3 6 0 M-6 -24 q2.4 2.4 5 0" stroke="#C9CCD8" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <circle cx="-7" cy="-44.5" r="3" fill="#F08A8A" opacity=".5"/>
+    <path d="M-19 -41.5 C -15 -46, -11 -44.5, -9 -42.5 C -7 -45, -2 -45.5, 1.5 -41.5 C -2 -40, -6 -40, -9 -41 C -12 -39.5, -16 -39, -19 -41.5 Z" fill="#fff"/>
+    <circle cx="-12" cy="-44.5" r="2.8" fill="#E9967A"/><circle cx="-12.8" cy="-45.4" r=".9" fill="#fff" opacity=".6"/>
+    <circle cx="-10.5" cy="-49.5" r="1.25" fill="#2A1E16"/><circle cx="-3.5" cy="-50" r="1.25" fill="#2A1E16"/>
+    <circle cx="-10.2" cy="-49.9" r=".4" fill="#fff"/><circle cx="-3.2" cy="-50.4" r=".4" fill="#fff"/>
+    <g fill="none" stroke="#C9A24A" stroke-width=".9"><circle cx="-10.5" cy="-49.5" r="2.8"/><circle cx="-3.5" cy="-50" r="2.8"/><path d="M-7.7 -49.8 h1.4 M-0.7 -50 L 4 -50.5"/></g>
+    <path d="M-14 -53.5 q3 -2.4 6 -.6 M-6 -54.2 q3 -2.2 5.6 -.2" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M-15 -55 C -14 -68, 0 -74, 12 -68 C 20 -64, 27 -57, 31 -48 L 27 -46 C 21 -54, 12 -59, 6 -56 Z" fill="url(#xs-suit)"/>
+    <path d="M-6 -65 C 2 -70, 10 -69, 16 -64" stroke="#fff" stroke-width="1.6" opacity=".22" fill="none"/>
+    <path d="M-16 -55.5 C -6 -60, 2 -61, 9 -59" stroke="url(#xs-furw)" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <circle cx="30" cy="-46" r="4.8" fill="url(#xs-furw)"/>
+    <g class="wave"><animateTransform attributeName="transform" type="rotate" values="-12 12 -30;16 12 -30;-12 12 -30" dur="1.3s" repeatCount="indefinite"/><path d="M12 -30 C 21 -38, 27 -48, 30 -60" stroke="url(#xs-suit)" stroke-width="8.5" stroke-linecap="round" fill="none"/><path d="M25 -56 L 35 -58" stroke="url(#xs-furw)" stroke-width="5" stroke-linecap="round"/><path d="M27 -61 C 26 -69, 33 -71, 35 -66 C 36 -63, 35 -60, 31 -60 Z" fill="#1B1B22"/><path d="M34 -67 C 36 -71, 39 -70, 38 -66" stroke="#1B1B22" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>
+  </g>
 
   <!-- sleigh -->
   <path d="M232 46 H 326 C 338 46, 344 54, 342 66 L 340 74 C 338 81, 333 85, 324 85 H 252 C 238 85, 228 77, 224 66 C 221 58, 214 55, 209 58 C 204 61, 206 68, 212 67 C 216 66, 216 61, 212 61" fill="url(#xs-red)" stroke="url(#xs-goldl)" stroke-width="2.6" stroke-linejoin="round"/>
