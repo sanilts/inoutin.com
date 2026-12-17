@@ -62,10 +62,15 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .banner .feat i{width:9px;height:9px;border-radius:50%;background:var(--hibiscus-btn);animation:pulse 1.6s ease-in-out infinite}
 .banner .feat:hover{color:var(--hibiscus-dark)}
 @keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
-.sleigh{position:absolute;left:0;top:0;z-index:2;width:auto;height:clamp(62px,9.5vw,124px);overflow:visible;pointer-events:none;opacity:0;transform:translate3d(var(--x0,110vw),var(--y,0),0);filter:drop-shadow(0 8px 12px rgba(14,16,36,.38));font-family:inherit}
-.sleigh.go{animation:fly 13s cubic-bezier(.45,.05,.55,.95) infinite}
+.xsky{position:absolute;left:0;top:0;z-index:2;height:0;overflow:hidden;pointer-events:none;visibility:hidden}
+.xsky.go{visibility:visible}
+.sleigh{position:absolute;left:0;top:var(--pad,20px);width:auto;height:clamp(62px,9.5vw,124px);overflow:visible;pointer-events:none;transform:translate3d(var(--x0,120vw),0,0);filter:drop-shadow(0 8px 12px rgba(14,16,36,.38));font-family:inherit}
+.xsky.go .sleigh{animation:fly 13s linear infinite}
+@keyframes fly{0%{transform:translate3d(var(--x0),0,0)}72%,100%{transform:translate3d(var(--x1),0,0)}}
+.xcloud{position:absolute;left:0;top:0;z-index:3;width:auto;pointer-events:none;opacity:0;filter:drop-shadow(0 10px 16px rgba(14,16,36,.28))}
+.xcloud.go{animation:cloud 13s ease-in-out infinite}
+@keyframes cloud{0%{opacity:0;transform:scale(.9)}12%{opacity:1;transform:scale(1)}64%{transform:scale(1)}70%{transform:scale(1.07)}76%{transform:scale(.98)}82%{transform:scale(1);opacity:1}96%,100%{opacity:0;transform:scale(.94)}}
 .snow{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
-@keyframes fly{0%{transform:translate3d(var(--x0),calc(var(--y) - 40px),0) rotate(4deg);opacity:0}5%{opacity:1}22%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .3),calc(var(--y) - 12px),0) rotate(2deg)}42%{transform:translate3d(calc(var(--x0) + (var(--x1) - var(--x0)) * .65),calc(var(--y) + 6px),0) rotate(-1deg)}60%{transform:translate3d(var(--x1),var(--y),0) rotate(0)}66%{transform:translate3d(var(--x1),calc(var(--y) - 6px),0) rotate(-1deg)}72%{transform:translate3d(var(--x1),var(--y),0) rotate(0);opacity:1}94%{opacity:.9}100%{transform:translate3d(calc(var(--x1) - 260px),calc(var(--y) - 220px),0) rotate(-16deg);opacity:0}}
 .sleigh .deer{animation:gallop .56s ease-in-out infinite alternate}
 .sleigh .d2{animation-delay:-.28s}
 @keyframes gallop{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
@@ -81,7 +86,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .sleigh .tw{animation:tw 1.1s ease-in-out infinite}
 .sleigh .tw:nth-of-type(2){animation-delay:-.4s}.sleigh .tw:nth-of-type(3){animation-delay:-.8s}
 @keyframes tw{50%{opacity:.15}}
-@media (prefers-reduced-motion:reduce){.sleigh,.snow{display:none}}
+@media (prefers-reduced-motion:reduce){.xsky,.xcloud,.snow{display:none}}
 .banner h1{margin:0;color:#fff;font-size:clamp(30px,5.2vw,68px);line-height:1.02;letter-spacing:-.045em;text-shadow:0 4px 30px rgba(14,16,36,.35);max-width:820px}
 .rot{position:relative;display:inline-grid;vertical-align:bottom;color:#FFD2E0}
 .rot span{grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(60%);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -245,7 +250,9 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       <?php if ($xmas): ?><canvas class="snow" id="snow" aria-hidden="true"></canvas><?php endif; ?>
       <div class="inner wrap">
         <?php if ($slides): ?><a class="feat" id="feat" href="<?= e($slides[0]['url']) ?>"><i aria-hidden="true"></i><span>Featured: <span id="feat-n"><?= e($slides[0]['name']) ?></span></span></a><?php endif; ?>
-<?php if ($xmas) require APP_PATH . '/Views/partials/xmas-sleigh.php'; ?>
+<?php if ($xmas): ?><div class="xsky" id="xsky" aria-hidden="true"><?php require APP_PATH . '/Views/partials/xmas-sleigh.php'; ?></div>
+        <svg class="xcloud" id="xcloud" viewBox="0 0 240 130" aria-hidden="true" focusable="false"><defs><linearGradient id="xc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F4F7FB"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient><radialGradient id="xc-h" cx=".4" cy=".3" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="xc-s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g filter="url(#xc-s)" fill="url(#xc-g)"><circle cx="58" cy="78" r="34"/><circle cx="96" cy="54" r="40"/><circle cx="142" cy="48" r="36"/><circle cx="182" cy="70" r="32"/><circle cx="34" cy="92" r="24"/><circle cx="212" cy="92" r="20"/><rect x="30" y="74" width="186" height="42" rx="21"/></g><g fill="url(#xc-h)"><circle cx="92" cy="46" r="30"/><circle cx="140" cy="40" r="26"/><circle cx="56" cy="70" r="22"/></g></svg>
+        <?php endif; ?>
         <h1><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Plan the perfect trip</span><span aria-hidden="true">Plan the perfect <span class="rot" id="rot"><?php foreach ($rotate as $i => $w): ?><span<?= $i === 0 ? ' class="on"' : '' ?>><?= e($w) ?></span><?php endforeach; ?></span></span></h1>
 
         <div class="sc">
@@ -385,23 +392,34 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       ri = (ri + 1) % w.length; w[ri].classList.add('on');
     }, 2400);
   }
-  /* Christmas: the sleigh flies in from the right and lands next to the rotating word */
-  var sleigh = document.getElementById('sleigh');
-  if (sleigh && rot && !still) {
-    var inner = sleigh.parentNode;
+  /* Christmas: the sleigh flies in a straight line from the right and disappears into a cloud beside the headline */
+  var sky = document.getElementById('xsky'), sleigh = document.getElementById('sleigh'), cloud = document.getElementById('xcloud');
+  if (sky && sleigh && cloud && rot && !still) {
+    var inner = sky.parentNode;
     var place = function () {
-      var b = inner.getBoundingClientRect(), r = rot.getBoundingClientRect(), h = sleigh.getBoundingClientRect().height;
-      var sw = sleigh.getBoundingClientRect().width, x0 = Math.max(window.innerWidth, b.right) - b.left + 20;
-      var x1 = r.right - b.left + 14, y = r.top - b.top + r.height / 2 - h / 2;
-      if (x0 - x1 < 260) {
-        // small screens: no room beside the words, so it crosses the photo above the Featured label
-        var f = document.getElementById('feat'), ft = f ? f.getBoundingClientRect().top : r.top;
-        x1 = -sw - 20 - b.left; y = Math.max(-b.top + 80, ft - b.top - h - 18);
+      var b = inner.getBoundingClientRect(), r = rot.getBoundingClientRect(), sr = sleigh.getBoundingClientRect();
+      var h = sr.height, sw = sr.width, pad = Math.round(h * .25);
+      var ch = Math.round(h * 1.4), cw = Math.round(ch * 240 / 130);
+      var cx = r.right - b.left + 18 + cw / 2, cy = r.top - b.top + r.height / 2;
+      var card = inner.querySelector('.sc');
+      if (card) {
+        // keep the cloud (and the sleigh line) clear of the search box below the headline
+        var lim = card.getBoundingClientRect().top - b.top - 8;
+        if (cy + ch * .44 > lim) cy = lim - ch * .44;
       }
-      sleigh.style.setProperty('--x0', x0 + 'px');
-      sleigh.style.setProperty('--x1', x1 + 'px');
-      sleigh.style.setProperty('--y', y + 'px');
-      sleigh.classList.add('go');
+      if (window.innerWidth - (b.left + cx) < cw + 120) {
+        // small screens: the cloud sits over the photo above the Featured label
+        var f = document.getElementById('feat'), ft = f ? f.getBoundingClientRect().top : r.top;
+        cx = Math.round(b.width * .32); cy = Math.max(-b.top + 90 + h / 2, ft - b.top - h / 2 - 24);
+      }
+      sky.style.left = cx + 'px'; sky.style.top = (cy - h / 2 - pad) + 'px';
+      sky.style.width = Math.max(0, window.innerWidth - (b.left + cx)) + 'px'; sky.style.height = (h + pad * 2) + 'px';
+      sky.style.setProperty('--pad', pad + 'px');
+      sky.style.setProperty('--x0', (window.innerWidth - (b.left + cx) + 10) + 'px');
+      sky.style.setProperty('--x1', (-sw - 10) + 'px');
+      cloud.style.height = ch + 'px'; cloud.style.left = (cx - cw / 2) + 'px'; cloud.style.top = (cy - ch / 2) + 'px';
+      sky.classList.remove('go'); cloud.classList.remove('go'); void sky.offsetWidth;
+      sky.classList.add('go'); cloud.classList.add('go');
     };
     place();
     window.addEventListener('resize', place);
