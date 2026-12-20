@@ -58,12 +58,188 @@ final class BlogController
     {
         $me = Gate::require('blog.write');
         $mine = Gate::can('blog.all') ? null : (int) $me['id'];
-        $status = isset(Posts::STATUSES[$_GET['status'] ?? '']) ? (string) $_GET['status'] : null;
-        $q = trim((string) ($_GET['q'] ?? ''));
+        Posts::purgeTrash();
+        $st = (string) ($_GET['status'] ?? '');
+        $status = $st === 'trash' || isset(Posts::STATUSES[$st]) ? $st : null;
+        $f = [
+            'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100),
+            'category' => ctype_digit((string) ($_GET['category'] ?? '')) ? (int) $_GET['category'] : null,
+            'author' => $mine === null && ctype_digit((string) ($_GET['author'] ?? '')) ? (int) $_GET['author'] : null,
+            'sort' => isset(Posts::SORTS[$_GET['sort'] ?? '']) ? (string) $_GET['sort'] : 'updated',
+            'per' => in_array($per = (int) ($_GET['per'] ?? 25), [10, 25, 50, 100], true) ? $per : 25,
+        ];
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        [$rows, $total] = Posts::console($status, $mine, $q, $page);
-        $this->page('console/blog/posts', ['title' => 'Posts | Console', 'rows' => $rows, 'total' => $total, 'status' => $status, 'q' => $q, 'page' => $page,
-            'counts' => Posts::statusCounts($mine), 'mine' => $mine !== null]);
+        [$rows, $total] = Posts::console($status, $mine, $f, $page);
+        $this->page('console/blog/posts', ['title' => 'Posts | Console', 'rows' => $rows, 'total' => $total, 'status' => $status, 'f' => $f, 'page' => $page,
+            'counts' => Posts::statusCounts($mine), 'trash' => Posts::trashCount($mine), 'mine' => $mine !== null,
+            'categories' => Posts::terms('category'), 'authors' => $mine === null ? Posts::authors() : [],
+            'canPublish' => Gate::can('blog.publish')]);
+    }
+
+    /** May the signed-in person move this post to the trash (and back)? Editors: any post. Writers: their own drafts. */
+    private static function mayTrash(array $post): bool
+    {
+        return Gate::can('blog.publish') || ((int) $post['author_id'] === (int) Auth::id() && in_array($post['trashed_from'] ?? $post['status'], ['draft', 'review'], true));
+    }
+
+    /** Where to go back to after a list action: the list as it was (same tab, filters and page) */
+    private static function back(): string
+    {
+        $r = (string) ($_POST['back'] ?? '');
+        $base = cb() . '/blog';
+        return $r !== '' && str_starts_with($r, '?') && !preg_match('/[\r\n]/', $r) ? $base . $r : $base;
+    }
+
+    private function toTrash(array $post): void
+    {
+        DB::run("UPDATE posts SET trashed_from = status, status = 'trash', trashed_at = UTC_TIMESTAMP(), trashed_by = ? WHERE id = ? AND status <> 'trash'", [Auth::id(), $post['id']]);
+    }
+
+    private function fromTrash(array $post): void
+    {
+        // a scheduled post whose time passed while it was in the trash comes back as a draft, so nothing goes live by surprise
+        DB::run("UPDATE posts SET status = CASE WHEN trashed_from IN ('draft','review','published') THEN trashed_from
+                    WHEN trashed_from = 'scheduled' AND publish_at > UTC_TIMESTAMP() THEN 'scheduled' ELSE 'draft' END,
+                  trashed_at = NULL, trashed_from = NULL, trashed_by = NULL WHERE id = ? AND status = 'trash'", [$post['id']]);
+    }
+
+    /** POST /blog/{id}/delete : moves the post to the trash (it can be restored for 30 days) */
+    public function delete(string $id): void
+    {
+        Gate::require('blog.write');
+        $this->csrf(self::back());
+        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
+        if (!$post || !self::mayTrash($post)) {
+            Session::flash('You cannot move that post to the trash.', 'error');
+            redirect(self::back());
+        }
+        $this->toTrash($post);
+        Activity::log('post.trash', $post['title']);
+        Session::flash('"' . $post['title'] . '" moved to the trash. It is off the site and can be restored for ' . Posts::TRASH_DAYS . ' days.', 'ok', ['undo' => (int) $post['id']]);
+        redirect(self::back());
+    }
+
+    /** POST /blog/{id}/restore */
+    public function restore(string $id): void
+    {
+        Gate::require('blog.write');
+        $this->csrf(self::back());
+        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
+        if (!$post || $post['status'] !== 'trash' || !self::mayTrash($post)) {
+            Session::flash('You cannot restore that post.', 'error');
+            redirect(self::back());
+        }
+        $this->fromTrash($post);
+        Activity::log('post.restore', $post['title']);
+        Session::flash('"' . $post['title'] . '" restored.');
+        redirect(self::back());
+    }
+
+    /** POST /blog/{id}/destroy : deletes a trashed post for good (editors and admins) */
+    public function destroy(string $id): void
+    {
+        Gate::require('blog.publish');
+        $this->csrf(self::back());
+        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
+        if (!$post || $post['status'] !== 'trash') {
+            Session::flash('Only posts in the trash can be deleted for good.', 'error');
+            redirect(self::back());
+        }
+        DB::run('DELETE FROM posts WHERE id = ?', [$post['id']]);
+        Activity::log('post.delete', $post['title']);
+        Session::flash('"' . $post['title'] . '" deleted for good.');
+        redirect(self::back());
+    }
+
+    /** POST /blog/empty-trash */
+    public function emptyTrash(): void
+    {
+        Gate::require('blog.publish');
+        $this->csrf(cb() . '/blog?status=trash');
+        $n = DB::run("DELETE FROM posts WHERE status = 'trash'")->rowCount();
+        Activity::log('post.empty_trash', $n . ' posts');
+        Session::flash($n === 1 ? '1 post deleted for good.' : $n . ' posts deleted for good.');
+        redirect(cb() . '/blog?status=trash');
+    }
+
+    /** POST /blog/{id}/duplicate : a draft copy with the same text, cover, category, tags and places */
+    public function duplicate(string $id): void
+    {
+        $me = Gate::require('blog.write');
+        $this->csrf(self::back());
+        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
+        if (!$post || $post['status'] === 'trash' || (!Gate::can('blog.all') && (int) $post['author_id'] !== (int) $me['id'])) {
+            Session::flash('You cannot copy that post.', 'error');
+            redirect(self::back());
+        }
+        $title = mb_substr('Copy of ' . $post['title'], 0, 200);
+        DB::run("INSERT INTO posts (slug, title, excerpt, body, cover_file, cover_alt, cover_credit, status, author_id, category_id, seo_title, seo_desc, reading_min, comments_open)
+                 SELECT ?, ?, excerpt, body, cover_file, cover_alt, cover_credit, 'draft', ?, category_id, seo_title, seo_desc, reading_min, comments_open FROM posts WHERE id = ?",
+            [Posts::uniqueSlug(slugify($title)), $title, (int) $me['id'], $post['id']]);
+        $new = (int) DB::pdo()->lastInsertId();
+        DB::run('INSERT INTO post_tags (post_id, term_id) SELECT ?, term_id FROM post_tags WHERE post_id = ?', [$new, $post['id']]);
+        DB::run('INSERT INTO post_places (post_id, destination_id) SELECT ?, destination_id FROM post_places WHERE post_id = ?', [$new, $post['id']]);
+        Activity::log('post.duplicate', $title);
+        Session::flash('Copied. This is the new draft; the original is unchanged.');
+        redirect(cb() . '/blog/' . $new . '/edit');
+    }
+
+    /** POST /blog/bulk : one action for the ticked posts */
+    public function bulk(): void
+    {
+        Gate::require('blog.write');
+        $back = self::back();
+        $this->csrf($back);
+        $do = (string) ($_POST['do'] ?? '');
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])))));
+        $editor = Gate::can('blog.publish');
+        if (!$ids || !in_array($do, ['trash', 'restore', 'destroy', 'publish', 'draft', 'feature', 'unfeature'], true)) {
+            Session::flash('Tick at least one post, then choose an action.', 'error');
+            redirect($back);
+        }
+        if (in_array($do, ['destroy', 'publish', 'draft', 'feature', 'unfeature'], true) && !$editor) {
+            Session::flash('Only editors can do that.', 'error');
+            redirect($back);
+        }
+        $done = $skipped = 0;
+        foreach ($ids as $pid) {
+            $post = Posts::find($pid);
+            if (!$post) {
+                continue;
+            }
+            $ok = match ($do) {
+                'trash' => $post['status'] !== 'trash' && self::mayTrash($post),
+                'restore' => $post['status'] === 'trash' && self::mayTrash($post),
+                'destroy' => $post['status'] === 'trash',
+                'publish' => in_array($post['status'], ['draft', 'review', 'scheduled'], true),
+                'draft' => in_array($post['status'], ['review', 'scheduled', 'published'], true),
+                default => $post['status'] !== 'trash',
+            };
+            if (!$ok) {
+                $skipped++;
+                continue;
+            }
+            match ($do) {
+                'trash' => $this->toTrash($post),
+                'restore' => $this->fromTrash($post),
+                'destroy' => DB::run('DELETE FROM posts WHERE id = ?', [$pid]),
+                'publish' => DB::run("UPDATE posts SET status = 'published', publish_at = IF(publish_at IS NULL OR publish_at > UTC_TIMESTAMP(), UTC_TIMESTAMP(), publish_at),
+                                      first_published_at = COALESCE(first_published_at, UTC_TIMESTAMP()) WHERE id = ?", [$pid]),
+                'draft' => DB::run("UPDATE posts SET status = 'draft' WHERE id = ?", [$pid]),
+                'feature' => DB::run('UPDATE posts SET featured = 1 WHERE id = ?', [$pid]),
+                'unfeature' => DB::run('UPDATE posts SET featured = 0 WHERE id = ?', [$pid]),
+            };
+            $done++;
+        }
+        Activity::log('post.bulk_' . $do, $done . ' posts');
+        $verb = ['trash' => 'moved to the trash', 'restore' => 'restored', 'destroy' => 'deleted for good', 'publish' => 'published',
+            'draft' => 'moved back to draft', 'feature' => 'marked as featured', 'unfeature' => 'no longer featured'][$do];
+        $msg = ($done === 1 ? '1 post ' : $done . ' posts ') . $verb . '.';
+        if ($skipped) {
+            $msg .= ' ' . ($skipped === 1 ? '1 was' : $skipped . ' were') . ' skipped because that action does not apply to ' . ($skipped === 1 ? 'it' : 'them') . ' or you cannot change ' . ($skipped === 1 ? 'it' : 'them') . '.';
+        }
+        Session::flash($msg, $done ? 'ok' : 'error', $do === 'trash' && $done ? ['undo_ids' => $ids] : []);
+        redirect($back);
     }
 
     /* ---------------------------------------------------------------- editor */
@@ -83,6 +259,10 @@ final class BlogController
         if (!$post || (!Gate::can('blog.all') && (int) $post['author_id'] !== (int) Auth::id())) {
             Session::flash('That post was not found.', 'error');
             redirect(cb() . '/blog');
+        }
+        if ($post['status'] === 'trash') {
+            Session::flash('"' . $post['title'] . '" is in the trash. Restore it to edit it.', 'error');
+            redirect(cb() . '/blog?status=trash');
         }
         $this->editor($post, Posts::tags((int) $post['id']), Posts::places((int) $post['id']));
     }
@@ -117,6 +297,10 @@ final class BlogController
         $back = $id ? cb() . '/blog/' . $id . '/edit' : cb() . '/blog/new';
         $this->csrf($back);
         $old = $id ? Posts::find($id) : null;
+        if ($old && $old['status'] === 'trash') {
+            Session::flash('This post is in the trash. Restore it first.', 'error');
+            redirect(cb() . '/blog?status=trash');
+        }
         if ($id && (!$old || !self::mayEdit($old))) {
             Session::flash('You cannot change this post. Published posts are edited by an editor.', 'error');
             redirect(cb() . '/blog');
@@ -223,20 +407,6 @@ final class BlogController
         redirect(cb() . '/blog/' . $id . '/edit');
     }
 
-    public function delete(string $id): void
-    {
-        Gate::require('blog.write');
-        $this->csrf(cb() . '/blog');
-        $post = ctype_digit($id) ? Posts::find((int) $id) : null;
-        if (!$post || !(Gate::can('blog.publish') || ((int) $post['author_id'] === (int) Auth::id() && $post['status'] === 'draft'))) {
-            Session::flash('You cannot delete that post.', 'error');
-            redirect(cb() . '/blog');
-        }
-        DB::run('DELETE FROM posts WHERE id = ?', [$post['id']]);
-        Activity::log('post.delete', $post['title']);
-        Session::flash('"' . $post['title'] . '" deleted.');
-        redirect(cb() . '/blog');
-    }
 
     /* ---------------------------------------------------------------- photos */
     /** POST blog/upload : a photo for a post (JSON). Re-encoded as JPEG, which also strips camera data such as GPS. */

@@ -151,4 +151,4 @@ body{background:#F5F6FA}
     <div class="cs-top"><button type="button" aria-label="Menu" onclick="document.getElementById('cs').classList.toggle('open')"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>inoutin console</b></div>
     <main class="cs-main" onclick="if(event.target===this)document.getElementById('cs').classList.remove('open')">
       <?php if (!empty($heading)): ?><div class="cs-head"><h1><?= e($heading) ?></h1><?php if (!empty($headActions)): ?><div class="acts"><?= $headActions ?></div><?php endif; ?></div><?php endif; ?>
-      <?php if (!empty($flash)): ?><div class="flash <?= e($flash[0]) ?>" role="status"><?= e($flash[1]) ?></div><?php endif; ?>
+      <?php if (!empty($flash)): ?><div class="flash <?= e($flash[0]) ?>" role="status"><span><?= e($flash[1]) ?></span><?= $flashExtra ?? '' ?></div><?php endif; ?>

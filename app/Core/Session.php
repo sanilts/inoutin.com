@@ -90,10 +90,11 @@ final class Session
     }
 
     /** One-time message shown on the next page */
-    public static function flash(string $message, string $kind = 'ok'): void
+    /** $extra: optional data for the next page, for example an undo button (['undo' => id]) */
+    public static function flash(string $message, string $kind = 'ok', array $extra = []): void
     {
         self::start();
-        $_SESSION['flash'] = [$kind, $message];
+        $_SESSION['flash'] = $extra ? [$kind, $message, $extra] : [$kind, $message];
     }
 
     public static function takeFlash(): ?array

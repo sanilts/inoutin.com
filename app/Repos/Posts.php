@@ -50,10 +50,18 @@ final class Posts
         return $p ?: null;
     }
 
-    /** For the console: every post, or only $authorId's */
-    public static function console(?string $status, ?int $authorId, string $q = '', int $page = 1): array
+    /** Days a post stays in the trash before it is deleted for good */
+    public const TRASH_DAYS = 30;
+    public const SORTS = ['updated' => 'Last updated', 'published' => 'Publish date', 'views' => 'Most viewed', 'comments' => 'Most comments', 'title' => 'Title A to Z'];
+
+    /**
+     * For the console: every post, or only $authorId's. $status null = everything except the trash; 'trash' = the trash.
+     * $f: q, category (id), author (id), sort (SORTS key), per (rows per page)
+     * @return array{0: array, 1: int}
+     */
+    public static function console(?string $status, ?int $authorId, array $f = [], int $page = 1): array
     {
-        $where = '1';
+        $where = $status === 'trash' ? "p.status = 'trash'" : "p.status <> 'trash'";
         $args = [];
         if ($status !== null && isset(self::STATUSES[$status])) {
             $where .= ' AND p.status = ?';
@@ -63,24 +71,60 @@ final class Posts
             $where .= ' AND p.author_id = ?';
             $args[] = $authorId;
         }
+        $q = trim((string) ($f['q'] ?? ''));
         if ($q !== '') {
-            $where .= ' AND p.title LIKE ?';
-            $args[] = '%' . addcslashes($q, '%_\\') . '%';
+            $where .= ' AND (p.title LIKE ? OR p.slug LIKE ?)';
+            $like = '%' . addcslashes($q, '%_\\') . '%';
+            array_push($args, $like, $like);
         }
-        $from = "FROM posts p LEFT JOIN users u ON u.id = p.author_id LEFT JOIN blog_terms c ON c.id = p.category_id WHERE {$where}";
+        if (!empty($f['category'])) {
+            $where .= ' AND p.category_id = ?';
+            $args[] = (int) $f['category'];
+        }
+        if (!empty($f['author'])) {
+            $where .= ' AND p.author_id = ?';
+            $args[] = (int) $f['author'];
+        }
+        $order = match ($f['sort'] ?? 'updated') {
+            'published' => 'p.publish_at IS NULL, p.publish_at DESC',
+            'views' => 'p.views DESC',
+            'comments' => 'comments DESC',
+            'title' => 'p.title ASC',
+            default => $status === 'trash' ? 'p.trashed_at DESC' : 'p.updated_at DESC',
+        };
+        $per = in_array((int) ($f['per'] ?? 25), [10, 25, 50, 100], true) ? (int) $f['per'] : 25;
+        $from = "FROM posts p LEFT JOIN users u ON u.id = p.author_id LEFT JOIN blog_terms c ON c.id = p.category_id LEFT JOIN users tb ON tb.id = p.trashed_by WHERE {$where}";
         $total = (int) DB::run("SELECT COUNT(*) {$from}", $args)->fetchColumn();
-        $rows = DB::run('SELECT ' . self::LIST_COLS . ", (SELECT COUNT(*) FROM post_comments pc WHERE pc.post_id = p.id AND pc.status = 'published') AS comments
-                         {$from} ORDER BY p.updated_at DESC LIMIT 30 OFFSET " . max(0, ($page - 1) * 30), $args)->fetchAll();
+        $rows = DB::run('SELECT ' . self::LIST_COLS . ", p.trashed_at, p.trashed_from, p.first_published_at, tb.display_name AS trashed_by_name,
+                         (SELECT COUNT(*) FROM post_comments pc WHERE pc.post_id = p.id AND pc.status = 'published') AS comments
+                         {$from} ORDER BY {$order}, p.id DESC LIMIT {$per} OFFSET " . max(0, ($page - 1) * $per), $args)->fetchAll();
         return [$rows, $total];
     }
 
     public static function statusCounts(?int $authorId = null): array
     {
         $out = array_fill_keys(array_keys(self::STATUSES), 0);
-        foreach (DB::run('SELECT status, COUNT(*) n FROM posts' . ($authorId ? ' WHERE author_id = ' . (int) $authorId : '') . ' GROUP BY status')->fetchAll() as $r) {
+        foreach (DB::run("SELECT status, COUNT(*) n FROM posts WHERE status <> 'trash'" . ($authorId ? ' AND author_id = ' . (int) $authorId : '') . ' GROUP BY status')->fetchAll() as $r) {
             $out[$r['status']] = (int) $r['n'];
         }
         return $out;
+    }
+
+    public static function trashCount(?int $authorId = null): int
+    {
+        return (int) DB::run("SELECT COUNT(*) FROM posts WHERE status = 'trash'" . ($authorId ? ' AND author_id = ' . (int) $authorId : ''))->fetchColumn();
+    }
+
+    /** People who have written posts, for the author filter */
+    public static function authors(): array
+    {
+        return DB::run("SELECT u.id, u.display_name FROM users u WHERE EXISTS (SELECT 1 FROM posts p WHERE p.author_id = u.id) ORDER BY u.display_name")->fetchAll();
+    }
+
+    /** Deletes posts that have been in the trash longer than TRASH_DAYS. Returns how many. */
+    public static function purgeTrash(): int
+    {
+        return DB::run("DELETE FROM posts WHERE status = 'trash' AND trashed_at < UTC_TIMESTAMP() - INTERVAL " . self::TRASH_DAYS . ' DAY')->rowCount();
     }
 
     public static function uniqueSlug(string $slug, int $exceptId = 0): string

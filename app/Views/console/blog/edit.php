@@ -200,11 +200,11 @@ $ro = !$mayEdit; ?>
       </div>
 
       <?php if (!$isNew && !$ro && ($canPublish || $post['status'] === 'draft')): ?>
-        <p style="text-align:right;margin:0"><button class="btn danger small" type="submit" form="delform">Delete this post</button></p>
+        <p style="text-align:right;margin:0"><button class="btn danger small" type="submit" form="delform">Move to trash</button></p>
       <?php endif; ?>
     </div>
   </div>
 </form>
-<?php if (!$isNew): ?><form id="delform" method="post" action="<?= e(cu('/blog/' . (int) $post['id'] . '/delete')) ?>" onsubmit="return confirm('Delete this post for good?')"><?= $csrf ?></form><?php endif; ?>
+<?php if (!$isNew): ?><form id="delform" method="post" action="<?= e(cu('/blog/' . (int) $post['id'] . '/delete')) ?>" onsubmit="return confirm('Move this post to the trash? It comes off the site and can be restored for 30 days.')"><?= $csrf ?></form><?php endif; ?>
 <script src="<?= e(asset('/assets/js/console-editor.js')) ?>" defer></script>
 <?php require APP_PATH . '/Views/console/_bottom.php'; ?>
