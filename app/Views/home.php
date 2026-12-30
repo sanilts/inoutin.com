@@ -14,8 +14,8 @@ $slides = array_values($slides);
 $popular = array_slice($places, 0, 5);
 $dayPic = $places[5]['img'] ?? ($places[0]['img'] ?? null);
 $ringPins = array_slice($places, 6, 4) ?: array_slice($places, 0, 4);
-// Christmas season (1 December to 6 January): a sleigh flies across the headline
-$xmas = (int) date('n') === 12 || ((int) date('n') === 1 && (int) date('j') <= 6);
+// New Year season (26 December to 6 January): a plane tows a greeting across the headline
+$newYear = ((int) date('n') === 12 && (int) date('j') >= 26) || ((int) date('n') === 1 && (int) date('j') <= 6);
 $rotate = ['day out', 'weekend away', 'family holiday', 'road trip', 'beach break', 'city break'];
 $tryNames = array_values(array_unique(array_map(static fn($p) => $p['name'], array_slice($places, 0, 8))));
 $wave = 'M2 9 C8 4 14 4 20 8.5 C25 12 31 11.5 35 6 C39 1 45 1 50 6 C55 11 61 12 66 8 C71 4 77 4 82 8';
@@ -63,28 +63,19 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
 .banner .feat:hover{color:var(--hibiscus-dark)}
 @keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
 @property --cut{syntax:'<length>';inherits:false;initial-value:0px}
-.xsky{position:absolute;left:0;top:0;z-index:2;height:0;pointer-events:none;visibility:hidden;--cut:0px;-webkit-mask-image:linear-gradient(to right,transparent var(--cut),#000 calc(var(--cut) + 40px));mask-image:linear-gradient(to right,transparent var(--cut),#000 calc(var(--cut) + 40px));transition:--cut .5s ease}
-.xsky.go{visibility:visible}
-.sleigh{position:absolute;left:0;top:var(--pad,20px);width:auto;height:clamp(62px,9.5vw,124px);overflow:visible;pointer-events:none;transform:translate3d(var(--x0,120vw),0,0);filter:drop-shadow(0 8px 12px rgba(14,16,36,.38));font-family:inherit}
-.xsky.go .sleigh{animation:fly 12s linear infinite}
+.nysky{position:absolute;left:0;top:0;z-index:2;height:0;pointer-events:none;visibility:hidden;--cut:0px;-webkit-mask-image:linear-gradient(to right,transparent var(--cut),#000 calc(var(--cut) + 40px));mask-image:linear-gradient(to right,transparent var(--cut),#000 calc(var(--cut) + 40px));transition:--cut .5s ease}
+.nysky.go{visibility:visible}
+.flyer{position:absolute;left:0;top:var(--pad,20px);width:auto;height:clamp(62px,9.5vw,124px);overflow:visible;pointer-events:none;transform:translate3d(var(--x0,120vw),0,0);filter:drop-shadow(0 8px 12px rgba(14,16,36,.38));font-family:inherit}
+.nysky.go .flyer{animation:fly 12s linear infinite}
 @keyframes fly{0%{transform:translate3d(var(--x0),0,0)}82%,100%{transform:translate3d(var(--x1),0,0)}}
-.snow{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
-.sleigh .deer{animation:gallop .56s ease-in-out infinite alternate}
-.sleigh .d2{animation-delay:-.28s}
-@keyframes gallop{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
-.sleigh .leg{fill:none;stroke:#5C361A;stroke-width:4.2;stroke-linecap:round;transform-box:fill-box;animation:kick .56s ease-in-out infinite alternate}
-.sleigh .lf,.sleigh .lf2{transform-origin:100% 0}.sleigh .lb,.sleigh .lb2{transform-origin:0 0}
-.sleigh .lf{--k:14deg}.sleigh .lf2{--k:-12deg}.sleigh .lb{--k:-14deg}.sleigh .lb2{--k:12deg}
-@keyframes kick{from{transform:rotate(0)}to{transform:rotate(var(--k))}}
-.sleigh .leg.far{stroke:#3F2410}
-.sleigh .glow{animation:tw 1.4s ease-in-out infinite}
-.sleigh .spk{animation:spk 2.4s linear infinite}
-@keyframes spk{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(18px,26px);opacity:0}}
-.sleigh .ant{fill:none;stroke:#E6D2A8;stroke-width:2.2;stroke-linecap:round}
-.sleigh .tw{animation:tw 1.1s ease-in-out infinite}
-.sleigh .tw:nth-of-type(2){animation-delay:-.4s}.sleigh .tw:nth-of-type(3){animation-delay:-.8s}
+.sparkles{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.flyer .bit{transform-box:fill-box;transform-origin:50% 50%;animation:bit 2.4s linear infinite}
+@keyframes bit{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(30px,16px) rotate(220deg);opacity:0}}
+.flyer .glow{animation:tw 1.4s ease-in-out infinite}
+.flyer .tw{animation:tw 1.1s ease-in-out infinite}
+.flyer .tw+.tw{animation-delay:-.55s}
 @keyframes tw{50%{opacity:.15}}
-@media (prefers-reduced-motion:reduce){.xsky,.snow{display:none}}
+@media (prefers-reduced-motion:reduce){.nysky,.sparkles{display:none}}
 .banner h1{margin:0;color:#fff;font-size:clamp(30px,5.2vw,68px);line-height:1.02;letter-spacing:-.045em;text-shadow:0 4px 30px rgba(14,16,36,.35);max-width:820px}
 .rot{position:relative;display:inline-grid;vertical-align:bottom;color:#FFD2E0}
 .rot span{grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(60%);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -245,10 +236,10 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       <?php if (count($slides) > 1): ?>
         <div class="dots" role="group" aria-label="Featured photos"><?php foreach ($slides as $i => $sl): ?><button type="button" aria-label="Show <?= e($sl['name']) ?>"<?= $i === 0 ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"' ?> data-i="<?= $i ?>"></button><?php endforeach; ?></div>
       <?php endif; ?>
-      <?php if ($xmas): ?><canvas class="snow" id="snow" aria-hidden="true"></canvas><?php endif; ?>
+      <?php if ($newYear): ?><canvas class="sparkles" id="sparkles" aria-hidden="true"></canvas><?php endif; ?>
       <div class="inner wrap">
         <?php if ($slides): ?><a class="feat" id="feat" href="<?= e($slides[0]['url']) ?>"><i aria-hidden="true"></i><span>Featured: <span id="feat-n"><?= e($slides[0]['name']) ?></span></span></a><?php endif; ?>
-<?php if ($xmas): ?><div class="xsky" id="xsky" aria-hidden="true"><?php require APP_PATH . '/Views/partials/xmas-sleigh.php'; ?></div>
+<?php if ($newYear): ?><div class="nysky" id="nysky" aria-hidden="true"><?php require APP_PATH . '/Views/partials/newyear-plane.php'; ?></div>
         <?php endif; ?>
         <h1><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Plan the perfect trip</span><span aria-hidden="true">Plan the perfect <span class="rot" id="rot"><?php foreach ($rotate as $i => $w): ?><span<?= $i === 0 ? ' class="on"' : '' ?>><?= e($w) ?></span><?php endforeach; ?></span></span></h1>
 
@@ -390,9 +381,9 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
       if (onWord) onWord();
     }, 2400);
   }
-  /* Christmas: the sleigh flies in a straight line from the right and slips under the end of the headline word */
-  var sky = document.getElementById('xsky'), sleigh = document.getElementById('sleigh');
-  if (sky && sleigh && rot && !still) {
+  /* New Year: the plane flies in a straight line from the right and slips under the end of the headline word */
+  var sky = document.getElementById('nysky'), flyer = document.getElementById('flyer');
+  if (sky && flyer && rot && !still) {
     var inner = sky.parentNode, wide = true;
     var textEnd = function () {
       // right edge of the word on show, measured from the start of the word box
@@ -402,7 +393,7 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
     };
     var cut = function () { sky.style.setProperty('--cut', wide ? Math.round(textEnd() + 6) + 'px' : '0px'); };
     var place = function () {
-      var b = inner.getBoundingClientRect(), r = rot.getBoundingClientRect(), sr = sleigh.getBoundingClientRect();
+      var b = inner.getBoundingClientRect(), r = rot.getBoundingClientRect(), sr = flyer.getBoundingClientRect();
       var h = sr.height, sw = sr.width, pad = Math.round(h * .3);
       var left = r.left - b.left, cy = r.top - b.top + r.height / 2;
       var card = inner.querySelector('.sc');
@@ -430,27 +421,43 @@ $tints = [['#EAF4FB', '#1C4A66'], ['#EAF7F1', '#0B6B4F'], ['#FDF0E3', '#8A4A12']
     window.addEventListener('resize', place);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   }
-  /* Christmas: gentle snowfall over the banner photo (stops when scrolled away) */
-  var snow = document.getElementById('snow');
-  if (snow && snow.getContext && !still) {
-    var sx = snow.getContext('2d'), flakes = [], SW = 0, SH = 0, live = true, dpr = Math.min(2, window.devicePixelRatio || 1);
-    var sizeSnow = function () {
-      SW = snow.clientWidth; SH = snow.clientHeight; snow.width = SW * dpr; snow.height = SH * dpr; sx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      flakes = []; for (var i = 0, n = Math.round(Math.min(110, SW / 12)); i < n; i++) flakes.push({ x: Math.random() * SW, y: Math.random() * SH, r: .7 + Math.random() * 2.6, v: .25 + Math.random() * .8, d: Math.random() * 6.28, a: .35 + Math.random() * .55 });
+  /* New Year: occasional firework bursts over the banner photo (stops when scrolled away) */
+  var fx = document.getElementById('sparkles');
+  if (fx && fx.getContext && !still) {
+    var fc = fx.getContext('2d'), bits = [], FW = 0, FH = 0, live = true, due = 0,
+        dpr = Math.min(2, window.devicePixelRatio || 1),
+        hue = ['#FFD86B', '#FF7FB0', '#9BE7FF', '#FFFFFF', '#F0306E'];
+    var sizeFx = function () {
+      FW = fx.clientWidth; FH = fx.clientHeight; fx.width = FW * dpr; fx.height = FH * dpr;
+      fc.setTransform(dpr, 0, 0, dpr, 0, 0); bits = [];
     };
-    var fall = function () {
-      if (!live) return;
-      sx.clearRect(0, 0, SW, SH); sx.fillStyle = '#fff';
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i]; f.y += f.v; f.d += .012; f.x += Math.sin(f.d) * .35 * f.r;
-        if (f.y > SH + 4) { f.y = -4; f.x = Math.random() * SW; }
-        sx.globalAlpha = f.a; sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 6.2832); sx.fill();
+    var burstFx = function () {
+      var bx = FW * (.12 + Math.random() * .76), by = FH * (.08 + Math.random() * .34),
+          n = 26 + Math.round(Math.random() * 18), c = hue[Math.floor(Math.random() * hue.length)],
+          sp = 1.5 + Math.random() * 1.6;
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * 6.2832, v = sp * (.45 + Math.random() * .75);
+        bits.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .9 + Math.random() * 1.5, c: c, l: 1 });
       }
-      requestAnimationFrame(fall);
     };
-    sizeSnow(); window.addEventListener('resize', sizeSnow);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { var was = live; live = e[0].isIntersecting; if (live && !was) fall(); }).observe(snow);
-    fall();
+    var pop = function () {
+      if (!live) return;
+      fc.clearRect(0, 0, FW, FH);
+      var now = Date.now();
+      if (now > due && bits.length < 220) { burstFx(); due = now + 900 + Math.random() * 1700; }
+      for (var i = bits.length - 1; i >= 0; i--) {
+        var b = bits[i];
+        b.x += b.vx; b.y += b.vy; b.vy += .028; b.vx *= .985; b.vy *= .985; b.l -= .011;
+        if (b.l <= 0) { bits.splice(i, 1); continue; }
+        fc.globalAlpha = b.l * .85; fc.fillStyle = b.c;
+        fc.beginPath(); fc.arc(b.x, b.y, b.r, 0, 6.2832); fc.fill();
+      }
+      fc.globalAlpha = 1;
+      requestAnimationFrame(pop);
+    };
+    sizeFx(); window.addEventListener('resize', sizeFx);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { var was = live; live = e[0].isIntersecting; if (live && !was) pop(); }).observe(fx);
+    pop();
   }
   /* search card tabs */
   var tabs = [].slice.call(document.querySelectorAll('.sc [role=tab]'));
